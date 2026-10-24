@@ -1,0 +1,18 @@
+{
+  "description": "DL-02 Deadlock Detection benchmark: Allocation, Request and Available. P1 and P2 deadlock due to circular requests.",
+  "module": "deadlock_management",
+  "algorithm": "deadlock_detection",
+  "process_ids": ["P0", "P1", "P2"],
+  "resource_types": ["A", "B"],
+  "available": [0, 0],
+  "allocation": [
+    [0, 1],
+    [1, 0],
+    [0, 1]
+  ],
+  "request": [
+    [1, 0],
+    [0, 1],
+    [1, 0]
+  ]
+}

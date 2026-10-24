@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# OS Odyssey CLI — thin Bash wrapper around the shared Python engine.
+#
+#   ./scripts/os-odyssey cpu-schedule --algorithm round-robin --input data/sample-workloads/cpu-basic.json
+#   ./scripts/os-odyssey compare --input data/sample-workloads/cpu-basic.json --json
+#
+# Python resolution order: $ODYSSEY_PYTHON, backend/.venv, python3, python.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+if [[ -n "${ODYSSEY_PYTHON:-}" ]]; then
+  PY="$ODYSSEY_PYTHON"
+elif [[ -x "$ROOT/backend/.venv/bin/python" ]]; then
+  PY="$ROOT/backend/.venv/bin/python"
+elif [[ -x "$ROOT/backend/.venv/Scripts/python.exe" ]]; then
+  PY="$ROOT/backend/.venv/Scripts/python.exe"
+elif command -v python3 >/dev/null 2>&1; then
+  PY="python3"
+else
+  PY="python"
+fi
+
+exec "$PY" "$ROOT/backend/odyssey_cli.py" "$@"

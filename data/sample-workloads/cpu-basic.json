@@ -1,0 +1,11 @@
+{
+  "description": "Three staggered processes (API spec §4.1). Hand-verified in backend/tests.",
+  "module": "cpu_scheduling",
+  "algorithm": "round_robin",
+  "quantum": 2,
+  "processes": [
+    { "pid": "P1", "arrival_time": 0, "burst_time": 5, "priority": 2 },
+    { "pid": "P2", "arrival_time": 1, "burst_time": 3, "priority": 1 },
+    { "pid": "P3", "arrival_time": 2, "burst_time": 1, "priority": 3 }
+  ]
+}

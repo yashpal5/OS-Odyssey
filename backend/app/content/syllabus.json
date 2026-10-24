@@ -1,0 +1,524 @@
+{
+  "schema_version": "1.0",
+  "content_status": "Draft v0.1 — topic list derived from the coverage architecture in the project docs (Technical Design §8, PRD FR-07). Reconcile against the official syllabus before the Nov 9 content pass.",
+  "labs": [
+    { "id": "cpu-scheduling", "title": "CPU Scheduling Lab", "unit": 1, "status": "available", "milestone": "M1", "priority": "P0", "route": "/labs/cpu-scheduling", "summary": "FCFS, SJF, SRTF, Round Robin and Priority with Gantt chart, event replay and comparison." },
+    { "id": "memory-allocation", "title": "Contiguous Allocation Lab", "unit": 2, "status": "available", "milestone": "M2", "priority": "P0", "route": "/labs/memory-allocation", "summary": "First Fit, Best Fit and Worst Fit with block-by-block allocation decisions." },
+    { "id": "deadlock", "title": "Deadlock Lab", "unit": 2, "status": "available", "milestone": "M2", "priority": "P0", "route": "/labs/deadlock", "summary": "Banker's safety algorithm, safe-sequence trace and a deadlock detection exercise." },
+    { "id": "synchronization", "title": "Synchronization Lab", "unit": 2, "status": "planned", "milestone": "M3", "priority": "P1", "route": "/labs/synchronization", "summary": "Controlled interleavings, race conditions, semaphores and the bounded buffer." },
+    { "id": "page-replacement", "title": "Page Replacement Lab", "unit": 3, "status": "available", "milestone": "M2", "priority": "P0", "route": "/labs/page-replacement", "summary": "FIFO, LRU and Optimal with frame-by-frame hit/fault trace." },
+    { "id": "disk-scheduling", "title": "Disk Scheduling Lab", "unit": 3, "status": "planned", "milestone": "M3", "priority": "P1", "route": "/labs/disk-scheduling", "summary": "FCFS, SSTF, SCAN, C-SCAN, LOOK and C-LOOK with head-movement path." }
+  ],
+  "units": [
+    {
+      "id": "unit-1",
+      "number": 1,
+      "title": "Foundations, Processes & CPU Scheduling",
+      "summary": "What an operating system is, how it is structured, how programs request its services, and how it shares the CPU between processes.",
+      "topics": [
+        {
+          "id": "os-types",
+          "title": "Types of Operating Systems",
+          "coverage": "guided",
+          "summary": "Batch, multiprogrammed, time-sharing, real-time, distributed, embedded and mobile systems differ in what they optimise: throughput, response time, deadlines or resource sharing.",
+          "objectives": ["Distinguish batch, multiprogramming and time-sharing systems", "Explain hard versus soft real-time requirements", "Match an OS type to a deployment scenario"],
+          "key_points": ["Multiprogramming keeps the CPU busy by switching when a job waits for I/O.", "Time-sharing adds frequent switching so many users get interactive response.", "Real-time systems are judged by meeting deadlines, not by average speed."],
+          "related": ["os-structure", "real-time-scheduling"]
+        },
+        {
+          "id": "os-structure",
+          "title": "OS Structure & Services",
+          "coverage": "guided",
+          "summary": "Operating systems provide services (program execution, I/O, file systems, communication, protection) and can be organised as monolithic, layered, microkernel, modular or hybrid designs.",
+          "objectives": ["List the core services an OS provides", "Compare monolithic, layered, microkernel and modular structures", "Explain the user-mode / kernel-mode boundary"],
+          "key_points": ["Dual-mode operation protects the kernel from user programs.", "Microkernels move services to user space, trading performance for isolation.", "Linux is largely monolithic but loads modules at run time."],
+          "related": ["system-calls", "virtual-machines"]
+        },
+        {
+          "id": "system-calls",
+          "title": "System Calls",
+          "coverage": "guided",
+          "summary": "System calls are the controlled entry points through which a user program asks the kernel to perform privileged work such as I/O, process creation or memory mapping.",
+          "objectives": ["Trace the path from library call to kernel and back", "Classify system calls by category", "Explain parameter passing via registers, blocks or the stack"],
+          "key_points": ["A trap switches the CPU to kernel mode and jumps to a fixed handler.", "Categories: process control, file management, device management, information, communication, protection.", "fork(), exec(), wait() and exit() form the classic UNIX process lifecycle."],
+          "related": ["system-programs", "process-concept"]
+        },
+        {
+          "id": "system-programs",
+          "title": "System Programs",
+          "coverage": "guided",
+          "summary": "System programs (shells, file managers, compilers, loaders, status utilities) sit on top of system calls and give users a convenient environment for development and execution.",
+          "objectives": ["Distinguish system programs from system calls", "Give examples of each category of system program"],
+          "key_points": ["Most users see the OS through its system programs, not raw system calls.", "Linkers and loaders prepare programs for execution."],
+          "related": ["system-calls"]
+        },
+        {
+          "id": "virtual-machines",
+          "title": "Virtual Machines",
+          "coverage": "guided",
+          "summary": "A virtual machine abstracts hardware so several operating systems can run concurrently on one physical machine, managed by a hypervisor.",
+          "objectives": ["Compare type-1 and type-2 hypervisors", "Explain the benefits of isolation and consolidation", "Contrast VMs with containers"],
+          "key_points": ["Type-1 hypervisors run on bare metal; type-2 run on a host OS.", "Hardware support (VT-x/AMD-V) makes trapping privileged instructions efficient.", "Containers share the host kernel; VMs each have their own."],
+          "related": ["os-structure"]
+        },
+        {
+          "id": "process-concept",
+          "title": "Process Concept & State Transitions",
+          "coverage": "interactive_lab",
+          "lab_id": "cpu-scheduling",
+          "summary": "A process is a program in execution with its own state, held in a process control block. Processes move between NEW, READY, RUNNING, WAITING and TERMINATED.",
+          "objectives": ["Describe the contents of a PCB", "Draw and explain the five-state process model", "Identify which events cause each transition"],
+          "key_points": ["Dispatch moves READY → RUNNING; preemption moves RUNNING → READY.", "An I/O request moves RUNNING → WAITING; completion moves WAITING → READY.", "The CPU Scheduling Lab's event trace shows every transition it simulates."],
+          "related": ["cpu-scheduling", "threads"]
+        },
+        {
+          "id": "threads",
+          "title": "Threads",
+          "coverage": "guided",
+          "summary": "A thread is a unit of CPU utilisation within a process. Threads share code, data and open files but have their own registers and stack.",
+          "objectives": ["List what threads share and what is private", "Explain the benefits of multithreading", "Distinguish user-level and kernel-level threads"],
+          "key_points": ["Threads are cheaper to create and switch than processes.", "Responsiveness, resource sharing, economy and scalability are the main benefits."],
+          "related": ["thread-models", "process-concept"]
+        },
+        {
+          "id": "cooperating-processes",
+          "title": "Cooperating Processes",
+          "coverage": "guided",
+          "summary": "Cooperating processes share data or messages to achieve information sharing, computation speed-up, modularity and convenience; this introduces the need for IPC and synchronization.",
+          "objectives": ["Explain why processes cooperate", "Introduce the producer–consumer pattern"],
+          "key_points": ["Independent processes cannot affect each other; cooperating processes can.", "Shared data requires synchronization to remain consistent."],
+          "related": ["ipc", "critical-section"]
+        },
+        {
+          "id": "cpu-scheduling",
+          "title": "CPU Scheduling Algorithms",
+          "coverage": "interactive_lab",
+          "lab_id": "cpu-scheduling",
+          "summary": "The short-term scheduler picks which ready process runs next. FCFS, SJF, SRTF, Round Robin and Priority trade off waiting time, response time, fairness and overhead.",
+          "objectives": ["Compute completion, turnaround, waiting and response time", "Draw Gantt charts for preemptive and non-preemptive algorithms", "Compare algorithms on the same workload and explain trade-offs"],
+          "key_points": ["Turnaround = completion − arrival; waiting = turnaround − burst; response = first run − arrival.", "SJF/SRTF minimise average waiting time but need burst knowledge and can starve long jobs.", "Round Robin gives good response time; quantum size controls the overhead/response trade-off."],
+          "related": ["process-concept", "multiprocessor-scheduling", "real-time-scheduling"]
+        },
+        {
+          "id": "multiprocessor-scheduling",
+          "title": "Multiprocessor Scheduling",
+          "coverage": "guided",
+          "summary": "With multiple CPUs the scheduler must balance load, respect processor affinity and decide between a shared ready queue and per-CPU queues.",
+          "objectives": ["Contrast asymmetric and symmetric multiprocessing", "Explain processor affinity and load balancing (push/pull migration)"],
+          "key_points": ["Migrating a process loses its warm cache.", "Per-CPU run queues reduce lock contention."],
+          "related": ["cpu-scheduling"]
+        },
+        {
+          "id": "real-time-scheduling",
+          "title": "Real-Time Scheduling",
+          "coverage": "guided",
+          "summary": "Real-time schedulers must meet deadlines. Rate-monotonic assigns static priorities by period; Earliest-Deadline-First assigns dynamic priorities by deadline.",
+          "objectives": ["Distinguish hard and soft real-time scheduling", "Apply the rate-monotonic utilisation bound", "Explain EDF scheduling"],
+          "key_points": ["Rate-monotonic is optimal among static-priority schedulers.", "EDF can reach 100% utilisation in theory."],
+          "related": ["cpu-scheduling", "os-types"]
+        }
+      ]
+    },
+    {
+      "id": "unit-2",
+      "number": 2,
+      "title": "Concurrency, Deadlocks & Memory Management",
+      "summary": "How concurrent threads coordinate safely, how the system avoids or recovers from deadlock, and how main memory is shared between processes.",
+      "topics": [
+        {
+          "id": "thread-models",
+          "title": "Multithreading Models",
+          "coverage": "guided",
+          "summary": "User threads map to kernel threads using many-to-one, one-to-one or many-to-many models, which determine concurrency and blocking behaviour.",
+          "objectives": ["Compare many-to-one, one-to-one and many-to-many models", "Explain why one blocking call can stall a many-to-one process"],
+          "key_points": ["Linux and Windows use one-to-one.", "Many-to-many multiplexes user threads over a pool of kernel threads."],
+          "related": ["threads"]
+        },
+        {
+          "id": "precedence-graph",
+          "title": "Precedence Graphs",
+          "coverage": "guided",
+          "summary": "A precedence graph is a directed acyclic graph showing which statements must complete before others may start, exposing the available concurrency.",
+          "objectives": ["Draw a precedence graph for a set of statements", "Identify statements that may run concurrently"],
+          "key_points": ["An edge Si → Sj means Si must finish before Sj starts.", "Bernstein's conditions decide whether two statements can run concurrently."],
+          "related": ["fork-join"]
+        },
+        {
+          "id": "fork-join",
+          "title": "Fork–Join and Cobegin–Coend",
+          "coverage": "guided",
+          "summary": "fork/join and cobegin/coend are language constructs for expressing concurrency; they can encode precedence graphs (cobegin/coend only for properly nested graphs).",
+          "objectives": ["Translate a precedence graph into fork/join", "Translate a nested precedence graph into cobegin/coend"],
+          "key_points": ["join uses a counter that waits for a set number of branches.", "Not every precedence graph can be expressed with cobegin/coend alone."],
+          "related": ["precedence-graph"]
+        },
+        {
+          "id": "ipc",
+          "title": "Inter-Process Communication",
+          "coverage": "guided",
+          "summary": "Processes communicate through shared memory or message passing (pipes, message queues, sockets), each with different synchronization and performance properties.",
+          "objectives": ["Contrast shared memory and message passing", "Explain direct/indirect and blocking/non-blocking communication"],
+          "key_points": ["Shared memory is fast but needs explicit synchronization.", "Message passing is simpler to reason about and works across machines."],
+          "related": ["cooperating-processes"]
+        },
+        {
+          "id": "critical-section",
+          "title": "Critical Section Problem & Race Conditions",
+          "coverage": "interactive_lab",
+          "lab_id": "synchronization",
+          "summary": "When threads update shared data without coordination the result depends on interleaving — a race condition. Solutions must provide mutual exclusion, progress and bounded waiting.",
+          "objectives": ["Demonstrate a lost update caused by a race", "State the three requirements of a critical-section solution", "Explain Peterson's solution"],
+          "key_points": ["count++ is a read–modify–write sequence, not one atomic step.", "The lab uses controlled interleavings so races are reproducible."],
+          "related": ["semaphores", "synchronization-hardware"]
+        },
+        {
+          "id": "synchronization-hardware",
+          "title": "Synchronization Hardware",
+          "coverage": "guided",
+          "summary": "Atomic instructions such as test-and-set and compare-and-swap let software build locks without relying on disabling interrupts.",
+          "objectives": ["Explain test-and-set and compare-and-swap", "Build a spinlock from an atomic instruction"],
+          "key_points": ["Disabling interrupts does not scale to multiprocessors.", "Spinlocks waste CPU while waiting but avoid a context switch for short waits."],
+          "related": ["critical-section", "semaphores"]
+        },
+        {
+          "id": "semaphores",
+          "title": "Semaphores",
+          "coverage": "interactive_lab",
+          "lab_id": "synchronization",
+          "summary": "A semaphore is an integer accessed only through atomic wait (P) and signal (V). Binary semaphores give mutual exclusion; counting semaphores manage pools of resources.",
+          "objectives": ["Use semaphores for mutual exclusion and ordering", "Trace semaphore values through an interleaving"],
+          "key_points": ["wait() blocks when the value would go below zero.", "Incorrect ordering of wait() calls can cause deadlock."],
+          "related": ["classical-problems", "monitors"]
+        },
+        {
+          "id": "classical-problems",
+          "title": "Classical Synchronization Problems",
+          "coverage": "interactive_lab",
+          "lab_id": "synchronization",
+          "summary": "Bounded buffer, readers–writers and dining philosophers are standard problems used to test synchronization designs.",
+          "objectives": ["Solve the bounded-buffer problem with semaphores", "Explain starvation in readers–writers", "Explain deadlock in dining philosophers"],
+          "key_points": ["Bounded buffer uses mutex, empty and full semaphores.", "Dining philosophers illustrates circular wait."],
+          "related": ["semaphores", "deadlock-characterization"]
+        },
+        {
+          "id": "monitors",
+          "title": "Monitors",
+          "coverage": "guided",
+          "summary": "A monitor is a high-level construct that encapsulates shared data with procedures that execute under mutual exclusion, using condition variables for waiting.",
+          "objectives": ["Explain monitor mutual exclusion and condition variables", "Contrast signal-and-wait with signal-and-continue"],
+          "key_points": ["Only one thread can be active inside a monitor at a time.", "Java synchronized methods and Python's threading.Condition are monitor-like."],
+          "related": ["semaphores"]
+        },
+        {
+          "id": "deadlock-characterization",
+          "title": "Deadlock Characterization",
+          "coverage": "guided",
+          "summary": "Deadlock requires mutual exclusion, hold-and-wait, no preemption and circular wait simultaneously. Resource-allocation graphs model the situation.",
+          "objectives": ["State the four necessary conditions", "Read a resource-allocation graph", "Relate cycles to deadlock for single- and multi-instance resources"],
+          "key_points": ["With single-instance resources a cycle means deadlock.", "With multi-instance resources a cycle is necessary but not sufficient."],
+          "related": ["deadlock-strategies", "bankers-algorithm"]
+        },
+        {
+          "id": "deadlock-strategies",
+          "title": "Deadlock Prevention, Avoidance, Detection & Recovery",
+          "coverage": "guided",
+          "summary": "Prevention breaks a necessary condition; avoidance refuses unsafe allocations; detection finds deadlock after it occurs; recovery terminates or preempts to break it.",
+          "objectives": ["Keep the four strategies conceptually distinct", "Give one technique for each strategy"],
+          "key_points": ["Ordering resources globally prevents circular wait.", "An unsafe state is not necessarily a deadlock.", "Recovery chooses victims by cost."],
+          "related": ["bankers-algorithm", "deadlock-detection"]
+        },
+        {
+          "id": "bankers-algorithm",
+          "title": "Banker's Algorithm (Deadlock Avoidance)",
+          "coverage": "interactive_lab",
+          "lab_id": "deadlock",
+          "summary": "Banker's Algorithm computes Need = Max − Allocation and grants a request only if the resulting state still has a safe sequence.",
+          "objectives": ["Compute the Need matrix", "Run the safety algorithm and produce a safe sequence", "Evaluate a resource request"],
+          "key_points": ["Work starts as Available; a finishing process returns its allocation to Work.", "No safe sequence means unsafe — not necessarily deadlocked."],
+          "related": ["deadlock-detection", "deadlock-strategies"]
+        },
+        {
+          "id": "deadlock-detection",
+          "title": "Deadlock Detection",
+          "coverage": "interactive_lab",
+          "lab_id": "deadlock",
+          "summary": "Detection uses current Allocation, Request and Available to find processes that can never finish; those processes are deadlocked.",
+          "objectives": ["Run the detection algorithm on a given state", "Distinguish detection (Request) from avoidance (Need)"],
+          "key_points": ["Detection uses outstanding requests, not maximum claims.", "Running detection on every request is expensive; periodic checks are common."],
+          "related": ["bankers-algorithm"]
+        },
+        {
+          "id": "address-binding",
+          "title": "Address Spaces & Address Translation",
+          "coverage": "guided",
+          "summary": "Programs use logical addresses that the MMU translates to physical addresses; binding can happen at compile, load or execution time.",
+          "objectives": ["Distinguish logical and physical addresses", "Explain base and limit registers", "Describe dynamic loading and linking"],
+          "key_points": ["Execution-time binding requires hardware (MMU) support.", "Relocation register value is added to every logical address."],
+          "related": ["contiguous-allocation", "paging"]
+        },
+        {
+          "id": "swapping",
+          "title": "Swapping",
+          "coverage": "guided",
+          "summary": "Swapping moves whole processes between main memory and a backing store so more processes can be multiprogrammed than physically fit.",
+          "objectives": ["Explain the cost of swapping", "Relate swapping to the medium-term scheduler"],
+          "key_points": ["Swap time is dominated by transfer time and grows with process size.", "Modern systems swap pages rather than whole processes."],
+          "related": ["virtual-memory"]
+        },
+        {
+          "id": "contiguous-allocation",
+          "title": "Contiguous Memory Allocation",
+          "coverage": "interactive_lab",
+          "lab_id": "memory-allocation",
+          "summary": "Each process occupies one contiguous region. First Fit, Best Fit and Worst Fit choose a hole for each request, leading to external fragmentation.",
+          "objectives": ["Apply First, Best and Worst Fit to a request sequence", "Explain internal versus external fragmentation", "Describe compaction"],
+          "key_points": ["First Fit is fast; Best Fit leaves small unusable holes; Worst Fit leaves large holes.", "The 50-percent rule: about one-third of memory may be lost to fragmentation."],
+          "related": ["paging", "address-binding"]
+        },
+        {
+          "id": "paging",
+          "title": "Paging",
+          "coverage": "guided",
+          "summary": "Paging divides logical memory into pages and physical memory into equal-sized frames; a page table maps one to the other, eliminating external fragmentation.",
+          "objectives": ["Translate a logical address using a page table", "Explain the TLB and effective access time", "Describe hierarchical and inverted page tables"],
+          "key_points": ["Logical address = page number + offset.", "EAT = hit ratio × (TLB + memory) + miss ratio × (TLB + 2 × memory)."],
+          "related": ["segmentation", "virtual-memory"]
+        },
+        {
+          "id": "segmentation",
+          "title": "Segmentation",
+          "coverage": "guided",
+          "summary": "Segmentation divides a program into logical units (code, data, stack) of varying size, each with a base and limit in a segment table.",
+          "objectives": ["Translate a segment:offset address", "Compare segmentation with paging", "Explain segmented paging"],
+          "key_points": ["Segmentation matches the programmer's view but suffers external fragmentation.", "An offset beyond the segment limit traps to the OS."],
+          "related": ["paging", "demand-segmentation"]
+        }
+      ]
+    },
+    {
+      "id": "unit-3",
+      "number": 3,
+      "title": "Virtual Memory & I/O Management",
+      "summary": "How the OS gives processes more memory than physically exists, what happens on a page fault, and how devices and disks are managed.",
+      "topics": [
+        {
+          "id": "virtual-memory",
+          "title": "Virtual Memory",
+          "coverage": "guided",
+          "summary": "Virtual memory separates logical memory from physical memory so programs can be larger than RAM and only needed parts are resident.",
+          "objectives": ["Explain the benefits of virtual memory", "Describe copy-on-write and memory-mapped files"],
+          "key_points": ["Only the working set needs to be in memory.", "Copy-on-write makes fork() cheap."],
+          "related": ["demand-paging", "page-replacement"]
+        },
+        {
+          "id": "demand-paging",
+          "title": "Demand Paging & Performance",
+          "coverage": "guided",
+          "summary": "Pages are loaded only when referenced. A page fault traps to the OS, which loads the page and restarts the instruction; fault rate dominates effective access time.",
+          "objectives": ["List the steps of page-fault handling", "Compute effective access time with a given fault rate"],
+          "key_points": ["EAT = (1 − p) × memory access + p × page-fault service time.", "Even a fault rate of 1 in 1000 can slow memory access dramatically."],
+          "related": ["page-replacement", "thrashing"]
+        },
+        {
+          "id": "page-replacement",
+          "title": "Page Replacement Algorithms",
+          "coverage": "interactive_lab",
+          "lab_id": "page-replacement",
+          "summary": "When no frame is free the OS selects a victim page. FIFO, LRU and Optimal differ in fault count; Optimal is a theoretical baseline.",
+          "objectives": ["Trace FIFO, LRU and Optimal on a reference string", "Count hits, faults and fault ratio", "Explain Belady's anomaly"],
+          "key_points": ["Optimal evicts the page used farthest in the future — it is not implementable online.", "FIFO can suffer Belady's anomaly; LRU and Optimal cannot (stack algorithms)."],
+          "related": ["frame-allocation", "demand-paging"]
+        },
+        {
+          "id": "frame-allocation",
+          "title": "Allocation of Frames",
+          "coverage": "guided",
+          "summary": "The OS decides how many frames each process receives (equal or proportional allocation) and whether replacement is global or local.",
+          "objectives": ["Compute equal and proportional allocations", "Contrast global and local replacement"],
+          "key_points": ["Each process needs a minimum number of frames defined by the architecture.", "Global replacement improves throughput but makes performance less predictable."],
+          "related": ["thrashing", "page-replacement"]
+        },
+        {
+          "id": "thrashing",
+          "title": "Thrashing",
+          "coverage": "guided",
+          "summary": "A process thrashes when it lacks enough frames for its working set and spends more time paging than executing.",
+          "objectives": ["Explain the cause of thrashing", "Describe the working-set model and page-fault frequency control"],
+          "key_points": ["Raising multiprogramming beyond a point lowers CPU utilisation.", "Locality of reference makes working-set estimation possible."],
+          "related": ["frame-allocation"]
+        },
+        {
+          "id": "page-size",
+          "title": "Page Size & Other Considerations",
+          "coverage": "guided",
+          "summary": "Page size balances page-table size, internal fragmentation, I/O efficiency and locality; prepaging, TLB reach and program structure also affect performance.",
+          "objectives": ["Argue for larger versus smaller pages", "Explain TLB reach"],
+          "key_points": ["Larger pages: smaller tables, more internal fragmentation.", "Huge pages increase TLB reach."],
+          "related": ["paging"]
+        },
+        {
+          "id": "demand-segmentation",
+          "title": "Demand Segmentation",
+          "coverage": "guided",
+          "summary": "Demand segmentation loads segments on first reference, using a valid bit in the segment descriptor; it is used where paging hardware is limited.",
+          "objectives": ["Compare demand segmentation with demand paging"],
+          "key_points": ["Variable segment sizes make replacement and placement harder than with pages."],
+          "related": ["segmentation", "demand-paging"]
+        },
+        {
+          "id": "io-devices",
+          "title": "I/O Devices & Device Management",
+          "coverage": "guided",
+          "summary": "Devices differ by transfer unit (block/character), access (sequential/random), sharing (dedicated/shared/virtual) and speed; drivers hide these differences behind a uniform interface.",
+          "objectives": ["Classify devices by category", "Explain polling, interrupts and DMA"],
+          "key_points": ["DMA lets devices transfer blocks without CPU involvement per byte.", "Device drivers translate generic requests into device-specific commands."],
+          "related": ["buffering", "device-allocation"]
+        },
+        {
+          "id": "buffering",
+          "title": "Buffering, Caching & Spooling",
+          "coverage": "guided",
+          "summary": "Buffers smooth speed mismatches between producer and consumer; caches keep copies of hot data; spooling queues output for dedicated devices like printers.",
+          "objectives": ["Compare single, double and circular buffering", "Distinguish a buffer from a cache"],
+          "key_points": ["Double buffering lets one buffer fill while the other drains."],
+          "related": ["io-devices"]
+        },
+        {
+          "id": "device-allocation",
+          "title": "Device Allocation",
+          "coverage": "guided",
+          "summary": "The OS allocates dedicated, shared and virtual devices using device, control-unit and channel tables, choosing static or dynamic allocation policies.",
+          "objectives": ["Explain dedicated, shared and virtual devices", "Describe how spooling virtualises dedicated devices"],
+          "key_points": ["Poor device allocation can contribute to deadlock."],
+          "related": ["io-devices", "deadlock-characterization"]
+        },
+        {
+          "id": "disk-scheduling",
+          "title": "Disk Scheduling",
+          "coverage": "interactive_lab",
+          "lab_id": "disk-scheduling",
+          "summary": "Disk schedulers order pending requests to reduce seek time: FCFS, SSTF, SCAN, C-SCAN, LOOK and C-LOOK.",
+          "objectives": ["Compute total head movement for each algorithm", "Explain starvation under SSTF", "Contrast SCAN with LOOK and C-SCAN with C-LOOK"],
+          "key_points": ["SCAN travels to the disk end; LOOK reverses at the last request.", "Lower head movement on a synthetic workload does not guarantee better real performance (SSDs have no seek)."],
+          "related": ["disk-reliability"]
+        },
+        {
+          "id": "disk-reliability",
+          "title": "Disk Reliability & RAID",
+          "coverage": "guided",
+          "summary": "RAID levels combine disks for performance (striping), reliability (mirroring, parity) or both; bad-block handling and backups protect against failures.",
+          "objectives": ["Compare RAID 0, 1, 5, 6 and 10", "Compute usable capacity for a RAID level"],
+          "key_points": ["RAID is not a backup — it does not protect against deletion or corruption."],
+          "related": ["disk-scheduling"]
+        }
+      ]
+    },
+    {
+      "id": "unit-4",
+      "number": 4,
+      "title": "File Systems, Protection & Security",
+      "summary": "How files and directories are presented and stored, and how the OS protects resources and defends against threats.",
+      "topics": [
+        {
+          "id": "file-concepts",
+          "title": "File Concept & Operations",
+          "coverage": "guided",
+          "summary": "A file is a named collection of related information with attributes (name, type, size, protection, timestamps) and operations (create, open, read, write, seek, delete).",
+          "objectives": ["List file attributes and operations", "Explain the open-file table"],
+          "key_points": ["open() returns a handle that indexes the per-process open-file table."],
+          "related": ["access-methods", "directory-structures"]
+        },
+        {
+          "id": "access-methods",
+          "title": "File Access Methods",
+          "coverage": "guided",
+          "summary": "Files can be accessed sequentially, directly (random access by block number) or through an index.",
+          "objectives": ["Compare sequential, direct and indexed access"],
+          "key_points": ["Databases rely on direct and indexed access."],
+          "related": ["file-concepts"]
+        },
+        {
+          "id": "directory-structures",
+          "title": "Directory Structures",
+          "coverage": "guided",
+          "summary": "Directories organise files as single-level, two-level, tree, acyclic-graph or general-graph structures.",
+          "objectives": ["Compare directory structures", "Explain hard and symbolic links"],
+          "key_points": ["Acyclic graphs allow sharing but complicate deletion.", "Absolute paths start at the root; relative paths start at the current directory."],
+          "related": ["filesystem-structure"]
+        },
+        {
+          "id": "filesystem-structure",
+          "title": "File System Structure & Implementation",
+          "coverage": "guided",
+          "summary": "File systems are layered from device drivers up to the logical file system, using on-disk structures such as boot blocks, superblocks, inodes/FCBs and directory entries.",
+          "objectives": ["Describe file-system layers", "Explain the role of the inode / FCB", "Describe the virtual file system (VFS) layer"],
+          "key_points": ["VFS lets one kernel support many file-system types.", "Journaling protects metadata consistency after crashes."],
+          "related": ["file-allocation", "free-space-management"]
+        },
+        {
+          "id": "file-allocation",
+          "title": "File Allocation Methods",
+          "coverage": "guided",
+          "summary": "Contiguous, linked and indexed allocation trade off access speed, fragmentation and file growth.",
+          "objectives": ["Compare contiguous, linked and indexed allocation", "Explain FAT and multi-level indexes"],
+          "key_points": ["Contiguous allocation gives fast direct access but external fragmentation.", "UNIX inodes combine direct, single, double and triple indirect blocks."],
+          "related": ["free-space-management", "filesystem-structure"]
+        },
+        {
+          "id": "free-space-management",
+          "title": "Free-Space Management",
+          "coverage": "guided",
+          "summary": "Free disk blocks are tracked using bit vectors, linked lists, grouping or counting.",
+          "objectives": ["Compute bit-vector size for a disk", "Compare free-space techniques"],
+          "key_points": ["Bit vectors make finding contiguous free blocks easy but must be cached."],
+          "related": ["file-allocation"]
+        },
+        {
+          "id": "protection",
+          "title": "Protection & Access Matrix",
+          "coverage": "guided",
+          "summary": "Protection controls which subjects may perform which operations on which objects; the access matrix is implemented as access-control lists or capability lists.",
+          "objectives": ["Model rights with an access matrix", "Compare ACLs and capability lists", "Explain the principle of least privilege"],
+          "key_points": ["ACLs are stored per object; capabilities per subject."],
+          "related": ["authentication"]
+        },
+        {
+          "id": "authentication",
+          "title": "User Authentication",
+          "coverage": "guided",
+          "summary": "Authentication verifies identity using something you know, have or are; passwords should be salted and hashed, and multi-factor authentication raises assurance.",
+          "objectives": ["Explain salted password hashing", "Compare authentication factors"],
+          "key_points": ["Never store plaintext passwords.", "One-time passwords defeat replay of captured credentials."],
+          "related": ["protection", "program-threats"]
+        },
+        {
+          "id": "program-threats",
+          "title": "Program Threats",
+          "coverage": "guided",
+          "summary": "Program threats include Trojan horses, trap doors, logic bombs, buffer overflows and viruses.",
+          "objectives": ["Describe common program threats", "Explain how a stack buffer overflow works and is mitigated"],
+          "key_points": ["Mitigations include stack canaries, NX bits and ASLR."],
+          "related": ["system-threats"]
+        },
+        {
+          "id": "system-threats",
+          "title": "System & Network Threats",
+          "coverage": "guided",
+          "summary": "System threats abuse services and networks: worms, port scanning and denial-of-service attacks.",
+          "objectives": ["Distinguish worms from viruses", "Explain denial of service"],
+          "key_points": ["Worms self-propagate across networks without user action."],
+          "related": ["intrusion-detection", "program-threats"]
+        },
+        {
+          "id": "intrusion-detection",
+          "title": "Intrusion Detection",
+          "coverage": "guided",
+          "summary": "Intrusion detection systems flag suspicious activity using signature-based or anomaly-based detection, trading false positives against false negatives.",
+          "objectives": ["Compare signature and anomaly detection", "Reason about false positives and false negatives"],
+          "key_points": ["Any demonstration in OS Odyssey uses synthetic logs only."],
+          "related": ["system-threats"]
+        }
+      ]
+    }
+  ]
+}

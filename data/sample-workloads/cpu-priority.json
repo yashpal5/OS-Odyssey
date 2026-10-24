@@ -1,0 +1,14 @@
+{
+  "description": "Silberschatz priority example: all arrive at t=0, lower number = higher priority. Avg waiting = 8.2.",
+  "module": "cpu_scheduling",
+  "algorithm": "priority",
+  "quantum": 2,
+  "priority_order": "lower_first",
+  "processes": [
+    { "pid": "P1", "arrival_time": 0, "burst_time": 10, "priority": 3 },
+    { "pid": "P2", "arrival_time": 0, "burst_time": 1, "priority": 1 },
+    { "pid": "P3", "arrival_time": 0, "burst_time": 2, "priority": 4 },
+    { "pid": "P4", "arrival_time": 0, "burst_time": 1, "priority": 5 },
+    { "pid": "P5", "arrival_time": 0, "burst_time": 5, "priority": 2 }
+  ]
+}

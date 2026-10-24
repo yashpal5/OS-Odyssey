@@ -1,0 +1,10 @@
+{
+  "description": "Gap between arrivals forces the CPU to idle from t=2 to t=5.",
+  "module": "cpu_scheduling",
+  "algorithm": "fcfs",
+  "processes": [
+    { "pid": "P1", "arrival_time": 0, "burst_time": 2 },
+    { "pid": "P2", "arrival_time": 5, "burst_time": 1 },
+    { "pid": "P3", "arrival_time": 6, "burst_time": 3 }
+  ]
+}

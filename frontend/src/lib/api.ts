@@ -1,0 +1,100 @@
+import type {
+  ApiErrorBody,
+  CompareResult,
+  CpuResult,
+  CpuScheduleRequest,
+  CpuWorkload,
+  DeadlockDetectionRequest,
+  DeadlockDetectionResult,
+  DeadlockSafetyRequest,
+  DeadlockSafetyResult,
+  ErrorDetail,
+  Health,
+  MemoryAllocationRequest,
+  MemoryAllocationResult,
+  PageReplacementRequest,
+  PageReplacementResult,
+  RunMeta,
+  SyllabusOverview,
+  TopicDetail,
+} from "./types";
+
+const BASE = "/api/v1";
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string,
+    public details: ErrorDetail[] = [],
+  ) {
+    super(message);
+  }
+
+  /** Map of field path -> issue, for inline form errors. */
+  fieldErrors(prefix = ""): Record<string, string> {
+    const out: Record<string, string> = {};
+    for (const d of this.details) {
+      const field = prefix && d.field.startsWith(prefix) ? d.field.slice(prefix.length) : d.field;
+      out[field] ??= d.issue.replace(/_/g, " ");
+    }
+    return out;
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(BASE + path, {
+      ...init,
+      headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+    });
+  } catch {
+    throw new ApiError(0, "NETWORK_ERROR", "Cannot reach the OS Odyssey API. Is the backend running on port 8000?");
+  }
+  if (!res.ok) {
+    let body: ApiErrorBody | undefined;
+    try {
+      body = (await res.json()) as ApiErrorBody;
+    } catch {
+      /* non-JSON error */
+    }
+    const err = body?.error;
+    throw new ApiError(
+      res.status,
+      err?.code ?? "HTTP_ERROR",
+      err?.message ?? `Request failed (${res.status})`,
+      err?.details
+    );
+  }
+  return (await res.json()) as T;
+}
+
+export const api = {
+  health: () => request<Health>("/health"),
+  syllabus: () => request<SyllabusOverview>("/syllabus"),
+  topic: (id: string) => request<TopicDetail>(`/syllabus/${encodeURIComponent(id)}`),
+  runCpu: (body: CpuScheduleRequest) =>
+    request<CpuResult>("/simulations/cpu-scheduling", { method: "POST", body: JSON.stringify(body) }),
+  runMemoryAllocation: (body: MemoryAllocationRequest) =>
+    request<MemoryAllocationResult>("/simulations/memory-allocation", { method: "POST", body: JSON.stringify(body) }),
+  runPageReplacement: (body: PageReplacementRequest) =>
+    request<PageReplacementResult>("/simulations/page-replacement", { method: "POST", body: JSON.stringify(body) }),
+  runDeadlockSafety: (body: DeadlockSafetyRequest) =>
+    request<DeadlockSafetyResult>("/simulations/deadlock/safety", { method: "POST", body: JSON.stringify(body) }),
+  runDeadlockDetection: (body: DeadlockDetectionRequest) =>
+    request<DeadlockDetectionResult>("/simulations/deadlock/detection", { method: "POST", body: JSON.stringify(body) }),
+  compare: (module: string, algorithms: string[], workload: Record<string, unknown>) =>
+    request<CompareResult>("/simulations/compare", {
+      method: "POST",
+      body: JSON.stringify({ module, algorithms, workload }),
+    }),
+  compareCpu: (algorithms: string[], workload: CpuWorkload) =>
+    request<CompareResult>("/simulations/compare", {
+      method: "POST",
+      body: JSON.stringify({ module: "cpu_scheduling", algorithms, workload }),
+    }),
+  recentRuns: (limit = 20) => request<{ runs: RunMeta[] }>(`/runs?limit=${limit}`),
+  exportUrl: (runId: string, format: "json" | "csv") =>
+    `${BASE}/runs/${encodeURIComponent(runId)}/export?format=${format}`,
+};

@@ -1,0 +1,22 @@
+{
+  "description": "DL-01 Banker's Algorithm benchmark from test matrix and API Spec 4.3. 5 processes, 3 resource types (A, B, C). Initial available [3, 3, 2]. Safe sequence exists: P1 -> P3 -> P4 -> P0 -> P2.",
+  "module": "deadlock_management",
+  "algorithm": "bankers_safety",
+  "process_ids": ["P0", "P1", "P2", "P3", "P4"],
+  "resource_types": ["A", "B", "C"],
+  "available": [3, 3, 2],
+  "allocation": [
+    [0, 1, 0],
+    [2, 0, 0],
+    [3, 0, 2],
+    [2, 1, 1],
+    [0, 0, 2]
+  ],
+  "maximum": [
+    [7, 5, 3],
+    [3, 2, 2],
+    [9, 0, 2],
+    [2, 2, 2],
+    [4, 3, 3]
+  ]
+}

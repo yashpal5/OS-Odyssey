@@ -1,0 +1,7 @@
+{
+  "description": "PAGE-01 benchmark from test matrix: reference string [1, 2, 3, 1, 4] with 3 frames. FIFO results in 4 page faults and 1 hit.",
+  "module": "page_replacement",
+  "algorithm": "fifo",
+  "frame_count": 3,
+  "reference_string": [1, 2, 3, 1, 4]
+}
