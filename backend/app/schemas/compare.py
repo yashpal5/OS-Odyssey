@@ -4,7 +4,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-CompareModule = Literal["cpu_scheduling", "memory_allocation", "page_replacement"]
+CompareModule = Literal["cpu_scheduling", "memory_allocation", "page_replacement", "disk_scheduling"]
 
 
 class CompareRequest(BaseModel):

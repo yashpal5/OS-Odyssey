@@ -16,8 +16,9 @@ from typing import Any
 
 from . import __version__
 from .core.errors import InvalidInputError, OdysseyError
-from .services import content, runner
-from .simulations import cpu, deadlock, memory
+from .linux_lab import get_available_experiments, run_experiment
+from .services import content, quizzes, runner
+from .simulations import cpu, deadlock, disk, memory, synchronization
 
 META_KEYS = {"description", "name", "module", "algorithms"}
 
@@ -215,6 +216,37 @@ def _print_compare(result: dict[str, Any]) -> None:
         print(f"  - {note}")
 
 
+def _print_disk(result: dict[str, Any]) -> None:
+    m = result["metrics"]
+    algo = result["algorithm"]
+    title = disk.scheduler.DISK_ALGORITHM_LABELS.get(algo, algo)
+    print(f"\nOS Odyssey · Disk Scheduling · {title}")
+    print(f"run_id: {result['run_id']}\n")
+    print(f"Total Head Movement: {m['total_head_movement']} tracks")
+    print(f"Average Seek Distance: {m['average_seek_distance']} tracks/request")
+    print(f"Direction Changes: {m['direction_changes']}   Wraparounds: {m['wraparounds']}")
+    print(f"Service Order: {' -> '.join(str(t) for t in m['service_order'])}\n")
+
+
+def _print_sync(result: dict[str, Any]) -> None:
+    m = result["metrics"]
+    scen = result["algorithm"]
+    print(f"\nOS Odyssey · Synchronization Laboratory · {scen}")
+    print(f"run_id: {result['run_id']}\n")
+    print(f"Total Micro-steps: {m['total_steps']}   Context Switches: {m['context_switches']}")
+    print(f"Expected Value: {m['expected_value']}   Actual Value: {m['actual_value']}")
+    print(f"Lost Updates: {m['lost_updates']}   Race Condition: {'YES' if m['race_condition_occurred'] else 'NO'}")
+    if m.get("deadlock_detected"):
+        print("WARNING: Deadlock detected! Threads blocked on unreleased synchronization primitives.\n")
+
+
+def _print_linux(result: dict[str, Any]) -> None:
+    print(f"\nOS Odyssey · Linux Experimentation · {result['experiment_id']}")
+    print(f"Command Mimicked: {result['command_name']} {' '.join(result['args'])}")
+    print(f"Execution Time: {result['execution_time_ms']} ms   Exit Code: {result['exit_code']}\n")
+    print(result["stdout"])
+
+
 # ---------------------------------------------------------------- commands
 
 def cmd_health(args: argparse.Namespace) -> int:
@@ -307,6 +339,59 @@ def cmd_deadlock_check(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_disk(args: argparse.Namespace) -> int:
+    payload = _load(args.input)
+    if args.algorithm:
+        payload["algorithm"] = _algo(args.algorithm)
+    if args.head is not None:
+        payload["head"] = args.head
+    if args.direction:
+        payload["direction"] = args.direction
+    result = runner.run_disk(payload, source="cli")
+    _emit_json(result) if args.json else _print_disk(result)
+    return 0
+
+
+def cmd_sync(args: argparse.Namespace) -> int:
+    payload = _load(args.input) if args.input else {}
+    if args.scenario:
+        payload["scenario"] = _algo(args.scenario)
+    if args.threads is not None:
+        payload["threads"] = args.threads
+    if args.iterations is not None:
+        payload["iterations"] = args.iterations
+    result = runner.run_synchronization(payload, source="cli")
+    _emit_json(result) if args.json else _print_sync(result)
+    return 0
+
+
+def cmd_linux_probe(args: argparse.Namespace) -> int:
+    params = _load(args.params) if args.params else {}
+    result = run_experiment(args.experiment, params)
+    if args.json:
+        _emit_json(result.model_dump())
+    else:
+        _print_linux(result.model_dump())
+    return 0
+
+
+def cmd_quiz(args: argparse.Namespace) -> int:
+    qs = quizzes.get_quiz_questions(unit=args.unit, limit=args.limit or 20)
+    if args.json:
+        _emit_json([q.model_dump() for q in qs])
+    else:
+        print(f"\nOS Odyssey · Quiz Bank (Unit {args.unit or 'All'}) — {len(qs)} Questions\n")
+        for i, q in enumerate(qs, 1):
+            print(f"[{i}] ({q.id}) [{q.difficulty.upper()}] {q.prompt}")
+            if q.options:
+                for opt in q.options:
+                    print(f"    - {opt}")
+            else:
+                print("    [Numerical answer required]")
+            print()
+    return 0
+
+
 def cmd_compare(args: argparse.Namespace) -> int:
     data = _load(args.input)
     module = args.module or data.get("module") or "cpu_scheduling"
@@ -344,6 +429,8 @@ def _default_algorithms(module: str, workload: dict[str, Any]) -> list[str]:
         return list(memory.ALLOCATION_ALGORITHMS)
     elif module == "page_replacement":
         return list(memory.PAGE_ALGORITHMS)
+    elif module == "disk_scheduling":
+        return list(disk.scheduler.DISK_ALGORITHMS)
     return []
 
 
@@ -384,10 +471,30 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("deadlock-check", cmd_deadlock_check, "run Banker's Algorithm or Deadlock Detection")
     p.add_argument("--input", required=True, help="deadlock matrices JSON file")
 
+    p = add("disk-schedule", cmd_disk, "run disk head scheduling simulation")
+    p.add_argument("--input", required=True, help="disk workload JSON file")
+    p.add_argument("--algorithm", help="fcfs | sstf | scan | c_scan | look | c_look")
+    p.add_argument("--head", type=int, help="initial cylinder / track")
+    p.add_argument("--direction", choices=["up", "down"], help="sweep direction")
+
+    p = add("sync-run", cmd_sync, "run controlled thread interleaving synchronization simulation")
+    p.add_argument("--input", help="optional synchronization config JSON file")
+    p.add_argument("--scenario", choices=["race_condition", "mutex_counter", "bounded_buffer"])
+    p.add_argument("--threads", type=int, help="number of concurrent threads")
+    p.add_argument("--iterations", type=int, help="iterations per thread")
+
+    p = add("linux-probe", cmd_linux_probe, "run an allowlisted bounded Linux experiment")
+    p.add_argument("--experiment", required=True, choices=["process_tree", "memory_stats", "cpu_info", "file_descriptors", "disk_usage"])
+    p.add_argument("--params", help="optional parameters JSON file")
+
+    p = add("quiz", cmd_quiz, "retrieve practice questions from question bank")
+    p.add_argument("--unit", type=int, choices=[1, 2, 3, 4], help="filter by syllabus unit")
+    p.add_argument("--limit", type=int, help="max questions to return")
+
     p = add("compare", cmd_compare, "compare algorithms on the same workload")
     p.add_argument("--input", required=True, help="workload JSON file")
     p.add_argument(
-        "--module", choices=["cpu_scheduling", "memory_allocation", "page_replacement"]
+        "--module", choices=["cpu_scheduling", "memory_allocation", "page_replacement", "disk_scheduling"]
     )
     p.add_argument("--algorithms", help="comma-separated list (default: all applicable)")
     return parser

@@ -8,14 +8,23 @@ import type {
   DeadlockDetectionResult,
   DeadlockSafetyRequest,
   DeadlockSafetyResult,
+  DiskResult,
+  DiskScheduleRequest,
   ErrorDetail,
   Health,
+  LinuxExperimentDescriptor,
+  LinuxRunResult,
   MemoryAllocationRequest,
   MemoryAllocationResult,
   PageReplacementRequest,
   PageReplacementResult,
+  QuizGradeResult,
+  QuizQuestionOut,
+  QuizSubmission,
   RunMeta,
   SyllabusOverview,
+  SyncResult,
+  SynchronizationRequest,
   TopicDetail,
 } from "./types";
 
@@ -84,6 +93,28 @@ export const api = {
     request<DeadlockSafetyResult>("/simulations/deadlock/safety", { method: "POST", body: JSON.stringify(body) }),
   runDeadlockDetection: (body: DeadlockDetectionRequest) =>
     request<DeadlockDetectionResult>("/simulations/deadlock/detection", { method: "POST", body: JSON.stringify(body) }),
+  runDisk: (body: DiskScheduleRequest) =>
+    request<DiskResult>("/simulations/disk-scheduling", { method: "POST", body: JSON.stringify(body) }),
+  runSynchronization: (body: SynchronizationRequest) =>
+    request<SyncResult>("/simulations/synchronization", { method: "POST", body: JSON.stringify(body) }),
+  getQuizzes: (params?: { unit?: number; topic_id?: string; difficulty?: string; limit?: number }) => {
+    const q = new URLSearchParams();
+    if (params?.unit) q.set("unit", String(params.unit));
+    if (params?.topic_id) q.set("topic_id", params.topic_id);
+    if (params?.difficulty) q.set("difficulty", params.difficulty);
+    if (params?.limit) q.set("limit", String(params.limit));
+    const qs = q.toString();
+    return request<QuizQuestionOut[]>(`/quizzes${qs ? `?${qs}` : ""}`);
+  },
+  gradeQuiz: (submissions: QuizSubmission[]) =>
+    request<QuizGradeResult>("/quizzes/grade", { method: "POST", body: JSON.stringify({ submissions }) }),
+  getLinuxExperiments: () =>
+    request<LinuxExperimentDescriptor[]>("/experiments/linux"),
+  runLinuxExperiment: (id: string, params: Record<string, unknown> = {}) =>
+    request<LinuxRunResult>(`/experiments/linux/${encodeURIComponent(id)}/run`, {
+      method: "POST",
+      body: JSON.stringify(params),
+    }),
   compare: (module: string, algorithms: string[], workload: Record<string, unknown>) =>
     request<CompareResult>("/simulations/compare", {
       method: "POST",

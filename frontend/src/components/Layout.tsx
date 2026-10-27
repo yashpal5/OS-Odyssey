@@ -44,11 +44,27 @@ export const Layout: React.FC = () => {
             <span className="nav-dot" />
             <span>Deadlock Lab</span>
           </NavLink>
+          <NavLink to="/labs/disk" className={({ isActive }) => (isActive ? "active" : "")}>
+            <span className="nav-dot" />
+            <span>Disk Lab</span>
+          </NavLink>
+          <NavLink to="/labs/synchronization" className={({ isActive }) => (isActive ? "active" : "")}>
+            <span className="nav-dot" />
+            <span>Sync Lab</span>
+          </NavLink>
+          <NavLink to="/labs/linux" className={({ isActive }) => (isActive ? "active" : "")}>
+            <span className="nav-dot" />
+            <span>Linux Lab</span>
+          </NavLink>
 
           <div style={{ padding: "8px 12px 2px", fontSize: "11px", fontWeight: 700, color: "var(--muted)", letterSpacing: "0.08em" }}>
-            BENCHMARK
+            EXAM & BENCHMARK
           </div>
 
+          <NavLink to="/practice" className={({ isActive }) => (isActive ? "active" : "")}>
+            <span className="nav-dot" />
+            <span>Exam Practice</span>
+          </NavLink>
           <NavLink to="/compare" className={({ isActive }) => (isActive ? "active" : "")}>
             <span className="nav-dot" />
             <span>Compare</span>

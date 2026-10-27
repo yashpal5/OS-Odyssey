@@ -63,3 +63,32 @@ def test_cli_syllabus(capsys):
     assert main(["syllabus", "--unit", "1"]) == 0
     out = capsys.readouterr().out
     assert "UNIT 01" in out and "UNIT 02" not in out
+
+
+def test_cli_disk_schedule(tmp_path, capsys):
+    f = tmp_path / "disk.json"
+    f.write_text(json.dumps({"algorithm": "sstf", "head": 53, "requests": [98, 183, 37, 122, 14, 124, 65, 67]}))
+    assert main(["disk-schedule", "--input", str(f)]) == 0
+    out = capsys.readouterr().out
+    assert "Total Head Movement: 236" in out
+    assert "Shortest Seek Time First" in out
+
+
+def test_cli_sync_run(capsys):
+    assert main(["sync-run", "--scenario", "race_condition", "--threads", "2", "--iterations", "2"]) == 0
+    out = capsys.readouterr().out
+    assert "Synchronization Laboratory" in out
+    assert "Total Micro-steps:" in out
+
+
+def test_cli_linux_probe(capsys):
+    assert main(["linux-probe", "--experiment", "cpu_info"]) == 0
+    out = capsys.readouterr().out
+    assert "Linux Experimentation · cpu_info" in out
+    assert "Architecture:" in out
+
+
+def test_cli_quiz(capsys):
+    assert main(["quiz", "--unit", "1", "--limit", "2"]) == 0
+    out = capsys.readouterr().out
+    assert "Quiz Bank (Unit 1)" in out

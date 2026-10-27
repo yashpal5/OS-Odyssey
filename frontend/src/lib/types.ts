@@ -333,6 +333,7 @@ export interface TopicDetail {
   key_points: string[];
   related: { id: string; title: string }[];
   lab: Lab | null;
+  lesson_markdown?: string | null;
 }
 
 export interface Health {
@@ -352,4 +353,153 @@ export interface RunMeta {
   status: string;
   elapsed_ms: number;
   source: string;
+}
+
+
+// ---------------------------------------------------------------- Disk Scheduling
+
+export type DiskAlgorithm = "fcfs" | "sstf" | "scan" | "c_scan" | "look" | "c_look";
+export type DiskDirection = "up" | "down";
+
+export interface DiskScheduleRequest {
+  algorithm: DiskAlgorithm;
+  head: number;
+  requests: number[];
+  disk_min?: number;
+  disk_max?: number;
+  direction?: DiskDirection | null;
+  count_wraparound?: boolean;
+}
+
+export interface DiskMetrics {
+  total_head_movement: number;
+  average_seek_distance: number;
+  request_count: number;
+  service_order: number[];
+  direction_changes: number;
+  wraparounds: number;
+  max_single_seek: number;
+}
+
+export interface DiskStep {
+  step: number;
+  track: number;
+  from: number;
+  distance: number;
+}
+
+export type DiskResult = SimulationResult<
+  DiskMetrics,
+  { path: number[]; service_steps: DiskStep[]; final_head: number }
+>;
+
+// ---------------------------------------------------------------- Synchronization
+
+export type SyncScenario = "race_condition" | "mutex_counter" | "bounded_buffer";
+export type SyncScheduleMode = "preemptive" | "cooperative" | "custom";
+
+export interface SynchronizationRequest {
+  scenario: SyncScenario;
+  threads?: number;
+  iterations?: number;
+  schedule_mode?: SyncScheduleMode;
+  custom_schedule?: string[] | null;
+  buffer_size?: number;
+  invert_buffer_locks?: boolean;
+}
+
+export interface SyncStep {
+  time: number;
+  tid: string;
+  op: string;
+  target: string;
+  program_counter: number;
+  local_reg?: number;
+  counter?: number;
+  item?: number;
+}
+
+export interface SyncMetrics {
+  total_steps: number;
+  context_switches: number;
+  lost_updates: number;
+  deadlock_detected: boolean;
+  expected_value: number;
+  actual_value: number;
+  race_condition_occurred: boolean;
+}
+
+export type SyncResult = SimulationResult<
+  SyncMetrics,
+  {
+    counter: number;
+    buffer: number[];
+    threads: Record<string, { tid: string; role: string; state: string; completed_iterations: number; local_reg: number; blocked_on: string | null }>;
+    steps: SyncStep[];
+    mutex_holder: string | null;
+  }
+>;
+
+// ---------------------------------------------------------------- Quizzes
+
+export type QuestionType = "mcq" | "numerical";
+export type DifficultyLevel = "beginner" | "intermediate" | "advanced";
+
+export interface QuizQuestionOut {
+  id: string;
+  unit: number;
+  topic_id: string;
+  type: QuestionType;
+  prompt: string;
+  options?: string[] | null;
+  difficulty: DifficultyLevel;
+}
+
+export interface QuizSubmission {
+  question_id: string;
+  answer: string | number;
+}
+
+export interface QuestionGradingResult {
+  question_id: string;
+  is_correct: boolean;
+  user_answer: string | number;
+  correct_answer: string | number;
+  explanation: string;
+}
+
+export interface QuizGradeResult {
+  total_questions: number;
+  correct_count: number;
+  score_percent: number;
+  results: QuestionGradingResult[];
+}
+
+// ---------------------------------------------------------------- Linux Lab
+
+export type LinuxExperimentId =
+  | "process_tree"
+  | "memory_stats"
+  | "cpu_info"
+  | "file_descriptors"
+  | "disk_usage";
+
+export interface LinuxExperimentDescriptor {
+  id: LinuxExperimentId;
+  name: string;
+  description: string;
+  category: string;
+  command_mimicked: string;
+  supported_params: string[];
+}
+
+export interface LinuxRunResult {
+  experiment_id: LinuxExperimentId;
+  command_name: string;
+  args: string[];
+  stdout: string;
+  exit_code: number;
+  execution_time_ms: number;
+  parsed_data: Record<string, any>;
+  notes: string[];
 }

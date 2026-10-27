@@ -2,6 +2,7 @@ import React from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAsync } from "../lib/hooks";
 import { api } from "../lib/api";
+import { MarkdownLesson } from "../components/MarkdownLesson";
 
 export const TopicView: React.FC = () => {
   const { topicId } = useParams<{ topicId: string }>();
@@ -75,6 +76,13 @@ export const TopicView: React.FC = () => {
           </ul>
         </section>
       </div>
+
+      {/* Comprehensive Syllabus Lesson Content & Diagrams */}
+      {topic.lesson_markdown && (
+        <section className="panel stack" style={{ gap: "16px", padding: "28px" }}>
+          <MarkdownLesson content={topic.lesson_markdown} />
+        </section>
+      )}
 
       {/* Lab Banner if present */}
       {topic.lab && (

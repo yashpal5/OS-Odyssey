@@ -95,8 +95,38 @@ export const Dashboard: React.FC = () => {
                 </Link>
                 {unit.number === 1 && (
                   <Link to="/labs/cpu-scheduling" className="btn btn-sm btn-ghost" style={{ color: "var(--orange-ink)" }}>
-                    Open CPU Lab
+                    CPU Lab →
                   </Link>
+                )}
+                {unit.number === 2 && (
+                  <>
+                    <Link to="/labs/synchronization" className="btn btn-sm btn-ghost" style={{ color: "var(--orange-ink)" }}>
+                      Sync Lab →
+                    </Link>
+                    <Link to="/labs/deadlock" className="btn btn-sm btn-ghost">
+                      Deadlock →
+                    </Link>
+                  </>
+                )}
+                {unit.number === 3 && (
+                  <>
+                    <Link to="/labs/disk" className="btn btn-sm btn-ghost" style={{ color: "var(--orange-ink)" }}>
+                      Disk Lab →
+                    </Link>
+                    <Link to="/labs/page-replacement" className="btn btn-sm btn-ghost">
+                      Paging →
+                    </Link>
+                  </>
+                )}
+                {unit.number === 4 && (
+                  <>
+                    <Link to="/labs/linux" className="btn btn-sm btn-ghost" style={{ color: "var(--orange-ink)" }}>
+                      Linux Lab →
+                    </Link>
+                    <Link to="/practice" className="btn btn-sm btn-ghost">
+                      Exam Practice →
+                    </Link>
+                  </>
                 )}
               </div>
             </div>

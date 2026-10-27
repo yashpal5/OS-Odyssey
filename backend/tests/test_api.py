@@ -172,3 +172,78 @@ def test_activity_log_records_success_and_failure(isolated_data_dir):
     assert entries[0]["status"] == "success" and entries[0]["run_id"].startswith("run_")
     assert entries[1]["status"] == "failure" and entries[1]["error_code"] == "DOMAIN_CONSTRAINT_VIOLATION"
     assert "processes" not in entries[0]["input_summary"]
+
+
+def test_api_disk_scheduling():
+    payload = {
+        "algorithm": "sstf",
+        "head": 53,
+        "requests": [98, 183, 37, 122, 14, 124, 65, 67],
+        "disk_min": 0,
+        "disk_max": 199,
+    }
+    r = client.post("/api/v1/simulations/disk-scheduling", json=payload)
+    assert r.status_code == 200
+    data = r.json()
+    assert data["module"] == "disk_scheduling"
+    assert data["metrics"]["total_head_movement"] == 236
+    assert data["metrics"]["service_order"] == [65, 67, 37, 14, 98, 122, 124, 183]
+
+
+def test_api_synchronization():
+    payload = {
+        "scenario": "race_condition",
+        "threads": 2,
+        "iterations": 2,
+        "schedule_mode": "preemptive",
+    }
+    r = client.post("/api/v1/simulations/synchronization", json=payload)
+    assert r.status_code == 200
+    data = r.json()
+    assert data["module"] == "synchronization"
+    assert data["metrics"]["lost_updates"] > 0
+    assert data["metrics"]["race_condition_occurred"] is True
+
+
+def test_api_quizzes():
+    r = client.get("/api/v1/quizzes?unit=1&limit=5")
+    assert r.status_code == 200
+    qs = r.json()
+    assert len(qs) >= 3
+    q1 = qs[0]
+    assert "prompt" in q1
+    assert "correct_answer" not in q1  # must not leak
+
+    # Test grading
+    grade_req = {
+        "submissions": [
+            {"question_id": q1["id"], "answer": "dummy_wrong_ans"}
+        ]
+    }
+    r_grade = client.post("/api/v1/quizzes/grade", json=grade_req)
+    assert r_grade.status_code == 200
+    grade_res = r_grade.json()
+    assert grade_res["total_questions"] == 1
+    assert grade_res["results"][0]["question_id"] == q1["id"]
+    assert "explanation" in grade_res["results"][0]
+
+
+def test_api_linux_lab():
+    r_list = client.get("/api/v1/experiments/linux")
+    assert r_list.status_code == 200
+    exps = r_list.json()
+    assert any(e["id"] == "cpu_info" for e in exps)
+
+    r_run = client.post("/api/v1/experiments/linux/cpu_info/run", json={})
+    assert r_run.status_code == 200
+    run_data = r_run.json()
+    assert run_data["exit_code"] == 0
+    assert "Architecture:" in run_data["stdout"]
+
+
+def test_api_topic_with_lesson_markdown():
+    r = client.get("/api/v1/syllabus/cpu-scheduling")
+    assert r.status_code == 200
+    data = r.json()
+    assert data["lesson_markdown"] is not None
+    assert "# CPU Scheduling Algorithms" in data["lesson_markdown"]

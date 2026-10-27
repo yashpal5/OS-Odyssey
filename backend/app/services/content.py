@@ -72,10 +72,13 @@ def get_topic(topic_id: str) -> dict[str, Any]:
     for unit in data["units"]:
         for topic in unit["topics"]:
             if topic["id"] == topic_id:
+                lesson_path = CONTENT_DIR / "lessons" / f"{topic_id}.md"
+                lesson_md = lesson_path.read_text(encoding="utf-8") if lesson_path.is_file() else None
                 return {
                     **topic,
                     "unit_title": unit["title"],
                     "related": [{"id": r, "title": titles.get(r, r)} for r in topic.get("related", [])],
+                    "lesson_markdown": lesson_md,
                 }
     raise NotFoundError(f"Topic '{topic_id}' was not found.")
 

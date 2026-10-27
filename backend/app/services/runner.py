@@ -18,8 +18,10 @@ from ..core.results import new_run_id
 from ..schemas.compare import CompareRequest
 from ..schemas.cpu import CpuScheduleRequest, CpuWorkload
 from ..schemas.deadlock import DeadlockDetectionRequest, DeadlockSafetyRequest
+from ..schemas.disk import DiskScheduleRequest
 from ..schemas.memory import MemoryAllocationRequest, PageReplacementRequest
-from ..simulations import cpu, deadlock, memory
+from ..schemas.synchronization import SynchronizationRequest
+from ..simulations import cpu, deadlock, disk, memory, synchronization
 from .history import store
 
 # Metrics meaningful for comparison, per module: (key path, label, lower_is_better)
@@ -46,6 +48,12 @@ COMPARE_METRICS: dict[str, list[tuple[str, str, bool]]] = {
         ("page_hits", "Page hits", False),
         ("fault_rate", "Fault rate", True),
         ("hit_rate", "Hit rate", False),
+    ],
+    "disk_scheduling": [
+        ("total_head_movement", "Total head movement", True),
+        ("average_seek_distance", "Avg seek distance", True),
+        ("direction_changes", "Direction changes", True),
+        ("wraparounds", "Wraparounds", True),
     ],
 }
 
@@ -183,6 +191,57 @@ def run_deadlock_detection(
     return _timed(deadlock.banker.MODULE, "deadlock_detection", source, lambda: _deadlock_detect_core(req))
 
 
+# ---------------------------------------------------------------- Disk Scheduling
+
+def _disk_core(request: DiskScheduleRequest) -> dict[str, Any]:
+    config = disk.scheduler.DiskConfig(
+        algorithm=request.algorithm,
+        head=request.head,
+        disk_min=request.disk_min,
+        disk_max=request.disk_max,
+        direction=request.direction,
+        count_wraparound=request.count_wraparound,
+    )
+    return disk.scheduler.simulate(request.requests, config).to_dict()
+
+
+def run_disk(request: DiskScheduleRequest | dict[str, Any], source: str = "api") -> dict[str, Any]:
+    if isinstance(request, dict):
+        try:
+            request = DiskScheduleRequest.model_validate(request)
+        except ValidationError as exc:
+            raise validation_error_from_pydantic(exc) from None
+    req = request
+    return _timed(disk.scheduler.MODULE, req.algorithm, source, lambda: _disk_core(req))
+
+
+# ---------------------------------------------------------------- Synchronization
+
+def _sync_core(request: SynchronizationRequest) -> dict[str, Any]:
+    config = synchronization.SyncConfig(
+        scenario=request.scenario,
+        threads=request.threads,
+        iterations=request.iterations,
+        schedule_mode=request.schedule_mode,
+        custom_schedule=request.custom_schedule,
+        buffer_size=request.buffer_size,
+        invert_buffer_locks=request.invert_buffer_locks,
+    )
+    return synchronization.simulate_synchronization(config).to_dict()
+
+
+def run_synchronization(
+    request: SynchronizationRequest | dict[str, Any], source: str = "api"
+) -> dict[str, Any]:
+    if isinstance(request, dict):
+        try:
+            request = SynchronizationRequest.model_validate(request)
+        except ValidationError as exc:
+            raise validation_error_from_pydantic(exc) from None
+    req = request
+    return _timed(synchronization.interleaving.MODULE, req.scenario, source, lambda: _sync_core(req))
+
+
 # ---------------------------------------------------------------- Compare
 
 def _get_path(data: dict[str, Any], path: str) -> Any:
@@ -268,6 +327,41 @@ def compare(request: CompareRequest | dict[str, Any], source: str = "api") -> di
             for a in algorithms
         ]
         labels = memory.paging.PAGE_ALGORITHM_LABELS
+        workload_out = request.workload
+
+    elif request.module == "disk_scheduling":
+        unknown = [a for a in algorithms if a not in disk.scheduler.DISK_ALGORITHMS]
+        if unknown:
+            raise DomainConstraintError(
+                f"Unknown disk scheduling algorithm(s): {', '.join(unknown)}.",
+                [detail("algorithms", "unknown_algorithm")],
+            )
+        try:
+            head = int(request.workload.get("head", 53))
+            requests = [int(r) for r in request.workload.get("requests", [])]
+            disk_min = int(request.workload.get("disk_min", 0))
+            disk_max = int(request.workload.get("disk_max", 199))
+            direction = request.workload.get("direction", "up")
+            count_wraparound = bool(request.workload.get("count_wraparound", True))
+        except Exception as exc:
+            raise InvalidInputError(f"Invalid disk workload: {exc}") from None
+
+        results = [
+            run_disk(
+                DiskScheduleRequest(
+                    algorithm=a,
+                    head=head,
+                    requests=requests,
+                    disk_min=disk_min,
+                    disk_max=disk_max,
+                    direction=direction,
+                    count_wraparound=count_wraparound,
+                ),
+                source,
+            )
+            for a in algorithms
+        ]
+        labels = disk.scheduler.DISK_ALGORITHM_LABELS
         workload_out = request.workload
 
     else:

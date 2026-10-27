@@ -1,0 +1,76 @@
+[
+  {
+    "id": "u2-q01",
+    "unit": 2,
+    "topic_id": "critical-section",
+    "type": "mcq",
+    "prompt": "Which of the following is NOT one of the three mandatory criteria required to solve the Critical Section Problem?",
+    "options": [
+      "Starvation Freedom via strict FIFO order",
+      "Mutual Exclusion",
+      "Progress",
+      "Bounded Waiting"
+    ],
+    "correct_answer": "Starvation Freedom via strict FIFO order",
+    "explanation": "The three formal requirements specified by Dijkstra and Silberschatz are Mutual Exclusion, Progress, and Bounded Waiting. Strict FIFO order is one possible implementation mechanism, but is not a mandatory requirement of the general problem definition.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u2-q02",
+    "unit": 2,
+    "topic_id": "bankers-algorithm",
+    "type": "mcq",
+    "prompt": "In Banker's Algorithm, what does an 'Unsafe State' signify?",
+    "options": [
+      "Deadlock is not guaranteed yet, but the OS cannot prevent eventual deadlock under worst-case requests",
+      "The system is currently deadlocked with circular waiting",
+      "A segmentation fault has occurred in memory",
+      "Resource allocation has exceeded the physical capacity"
+    ],
+    "correct_answer": "Deadlock is not guaranteed yet, but the OS cannot prevent eventual deadlock under worst-case requests",
+    "explanation": "An unsafe state is NOT synonymous with deadlock; rather, an unsafe state is one from which the system might enter deadlock if all processes simultaneously demand their maximum declared resource allocations.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u2-q03",
+    "unit": 2,
+    "topic_id": "semaphores",
+    "type": "numerical",
+    "prompt": "A counting semaphore S is initialized to 7. Then, 20 wait() operations and 15 signal() operations are performed on S. What is the final value of semaphore S?",
+    "correct_answer": 2.0,
+    "explanation": "Initial value = 7. Each wait() decrements by 1: 7 - 20 = -13. Each signal() increments by 1: -13 + 15 = 2.0.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u2-q04",
+    "unit": 2,
+    "topic_id": "contiguous-allocation",
+    "type": "mcq",
+    "prompt": "In dynamic memory partition allocation, which algorithm searches the entire list of free holes and selects the smallest hole that is large enough to satisfy the request?",
+    "options": [
+      "Best-Fit",
+      "First-Fit",
+      "Worst-Fit",
+      "Next-Fit"
+    ],
+    "correct_answer": "Best-Fit",
+    "explanation": "Best-Fit searches the entire memory hole list to locate the smallest hole that satisfies the process size. While this minimizes leftover space in that partition, it produces tiny, unusable external fragments.",
+    "difficulty": "beginner"
+  },
+  {
+    "id": "u2-q05",
+    "unit": 2,
+    "topic_id": "deadlock-characterization",
+    "type": "mcq",
+    "prompt": "Which of the following is NOT one of Coffman's four necessary conditions for deadlock?",
+    "options": [
+      "Preemption of allocated resources by lower priority tasks",
+      "Mutual Exclusion",
+      "Hold and Wait",
+      "Circular Wait"
+    ],
+    "correct_answer": "Preemption of allocated resources by lower priority tasks",
+    "explanation": "Coffman's four conditions are: 1. Mutual Exclusion, 2. Hold and Wait, 3. No Preemption (resources cannot be forcibly taken away), and 4. Circular Wait. Preemption breaks deadlock rather than causing it.",
+    "difficulty": "beginner"
+  }
+]

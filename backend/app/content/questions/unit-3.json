@@ -1,0 +1,64 @@
+[
+  {
+    "id": "u3-q01",
+    "unit": 3,
+    "topic_id": "page-replacement",
+    "type": "numerical",
+    "prompt": "Given an initially empty memory with 3 physical frames and the page reference string: 7, 0, 1, 2, 0, 3, 0, 4, 2, 3. How many page faults occur under the FIFO page replacement algorithm?",
+    "correct_answer": 9.0,
+    "explanation": "1. 7 (fault, [7]), 2. 0 (fault, [7,0]), 3. 1 (fault, [7,0,1]), 4. 2 (fault, evict 7 -> [2,0,1]), 5. 0 (hit, [2,0,1]), 6. 3 (fault, evict 0 -> [2,3,1]), 7. 0 (fault, evict 1 -> [2,3,0]), 8. 4 (fault, evict 2 -> [4,3,0]), 9. 2 (fault, evict 3 -> [4,2,0]), 10. 3 (fault, evict 0 -> [4,2,3]). Total page faults = 9.",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "u3-q02",
+    "unit": 3,
+    "topic_id": "paging",
+    "type": "numerical",
+    "prompt": "In a paging system, the memory access time is 100 ns. Searching an associative TLB takes 20 ns. If the TLB hit ratio is 80% and a page table lookup requires 1 memory access, what is the Effective Access Time (EAT) in nanoseconds?",
+    "correct_answer": 140.0,
+    "explanation": "EAT = Hit_Ratio * (TLB_time + Mem_time) + (1 - Hit_Ratio) * (TLB_time + 2 * Mem_time) = 0.8 * (20 + 100) + 0.2 * (20 + 200) = 0.8 * 120 + 0.2 * 220 = 96 + 44 = 140.0 ns.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u3-q03",
+    "unit": 3,
+    "topic_id": "disk-scheduling",
+    "type": "numerical",
+    "prompt": "A disk head is currently at track 50. The request queue is [82, 170, 43, 140, 24]. Using FCFS disk scheduling, what is the total head movement in tracks?",
+    "correct_answer": 460.0,
+    "explanation": "Movement: |82-50| + |170-82| + |43-170| + |140-43| + |24-140| = 32 + 88 + 127 + 97 + 116 = 460 - wait! Let's compute: 82-50=32; 170-82=88; |43-170|=127; |140-43|=97; |24-140|=116. Sum: 32 + 88 + 127 + 97 + 116 = 460.0.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u3-q04",
+    "unit": 3,
+    "topic_id": "thrashing",
+    "type": "mcq",
+    "prompt": "What primary condition causes 'thrashing' in a virtual memory system?",
+    "options": [
+      "The sum of the working-set sizes of active processes exceeds the total physical memory capacity",
+      "The disk head becomes physically stuck at track 0",
+      "Page size is configured smaller than the TLB entry width",
+      "Processes generate purely sequential memory references"
+    ],
+    "correct_answer": "The sum of the working-set sizes of active processes exceeds the total physical memory capacity",
+    "explanation": "Thrashing occurs when the total demand for physical frames across active processes (sum of working sets) exceeds available physical frames. The OS spends virtually all its time swapping pages in and out rather than executing instructions.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u3-q05",
+    "unit": 3,
+    "topic_id": "disk-scheduling",
+    "type": "mcq",
+    "prompt": "How does the LOOK algorithm differ from the standard SCAN (Elevator) algorithm?",
+    "options": [
+      "LOOK reverses direction at the furthest pending request in that direction, without travelling all the way to the disk boundary",
+      "LOOK services requests in random order to prevent starvation",
+      "LOOK only scans in the downward direction towards track 0",
+      "LOOK disables rotational latency optimizations"
+    ],
+    "correct_answer": "LOOK reverses direction at the furthest pending request in that direction, without travelling all the way to the disk boundary",
+    "explanation": "Standard SCAN sweeps all the way to the edge of the disk (track 0 or track max) before reversing, whereas LOOK 'looks' ahead and reverses immediately at the last request in the current direction, avoiding unnecessary seeks to disk boundaries.",
+    "difficulty": "beginner"
+  }
+]

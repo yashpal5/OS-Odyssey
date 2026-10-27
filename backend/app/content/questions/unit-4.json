@@ -1,0 +1,76 @@
+[
+  {
+    "id": "u4-q01",
+    "unit": 4,
+    "topic_id": "file-allocation",
+    "type": "mcq",
+    "prompt": "Which file allocation method suffers from severe external fragmentation and requires files to declare their maximum size upon creation?",
+    "options": [
+      "Contiguous Allocation",
+      "Linked Allocation",
+      "Indexed Allocation",
+      "Multi-level Inode Allocation"
+    ],
+    "correct_answer": "Contiguous Allocation",
+    "explanation": "Contiguous allocation stores each file in a contiguous set of disk blocks. As files are created and deleted, free disk space becomes fragmented into unusable disjoint blocks (external fragmentation).",
+    "difficulty": "beginner"
+  },
+  {
+    "id": "u4-q02",
+    "unit": 4,
+    "topic_id": "directory-structures",
+    "type": "mcq",
+    "prompt": "In an acyclic graph directory structure, what mechanism prevents dangling pointers when a shared file is deleted?",
+    "options": [
+      "Reference counting (hard link count) maintained in the file's inode metadata",
+      "Immediate recursive deletion of all parent directories",
+      "Moving the file to a hidden swap partition",
+      "Re-formatting the filesystem journal"
+    ],
+    "correct_answer": "Reference counting (hard link count) maintained in the file's inode metadata",
+    "explanation": "UNIX-style file systems maintain a reference count (link count) in the inode. Deleting a directory entry decrements the link count; the file blocks are deallocated only when the link count reaches zero and no open file handles remain.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u4-q03",
+    "unit": 4,
+    "topic_id": "protection",
+    "type": "mcq",
+    "prompt": "In the Access Matrix model, what is a column-wise decomposition representing the set of domains authorized to access a specific object called?",
+    "options": [
+      "Access Control List (ACL)",
+      "Capability List (C-List)",
+      "Lock and Key Table",
+      "Privilege Token Vector"
+    ],
+    "correct_answer": "Access Control List (ACL)",
+    "explanation": "Decomposing the Access Matrix by columns associates each object with an Access Control List (ACL), defining which domains/users can perform which operations on that object.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u4-q04",
+    "unit": 4,
+    "topic_id": "disk-reliability",
+    "type": "numerical",
+    "prompt": "A storage array consists of 5 disks of 1 TB each configured in RAID 5 (block-level striping with distributed parity). What is the usable storage capacity of this array in TB?",
+    "correct_answer": 4.0,
+    "explanation": "In RAID 5 with N disks, the equivalent capacity of 1 disk is dedicated to distributed parity. Usable capacity = (N - 1) * Capacity = (5 - 1) * 1 TB = 4.0 TB.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u4-q05",
+    "unit": 4,
+    "topic_id": "program-threats",
+    "type": "mcq",
+    "prompt": "What security mechanism randomizes the memory addresses of the stack, heap, and shared libraries to prevent reliable exploitation of buffer overflow vulnerabilities?",
+    "options": [
+      "Address Space Layout Randomization (ASLR)",
+      "Translation Lookaside Buffer (TLB)",
+      "Cyclic Redundancy Check (CRC)",
+      "Static Inode Mapping"
+    ],
+    "correct_answer": "Address Space Layout Randomization (ASLR)",
+    "explanation": "ASLR arranges key data areas randomly within the address space of a process, making it difficult for an attacker to predict target memory addresses for Return-Oriented Programming (ROP) or shellcode execution.",
+    "difficulty": "intermediate"
+  }
+]

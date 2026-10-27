@@ -1,0 +1,86 @@
+[
+  {
+    "id": "u1-q01",
+    "unit": 1,
+    "topic_id": "cpu-scheduling",
+    "type": "mcq",
+    "prompt": "Which of the following scheduling algorithms is provably optimal with respect to minimizing average waiting time for a set of processes arriving simultaneously?",
+    "options": [
+      "First-Come, First-Served (FCFS)",
+      "Shortest Job First (SJF / non-preemptive)",
+      "Round Robin with small quantum",
+      "Highest Priority First without aging"
+    ],
+    "correct_answer": "Shortest Job First (SJF / non-preemptive)",
+    "explanation": "Shortest Job First (SJF) is provably optimal because scheduling shorter jobs ahead moves smaller burst times into the waiting calculation of fewer processes, mathematically minimizing the sum of waiting times.",
+    "difficulty": "beginner"
+  },
+  {
+    "id": "u1-q02",
+    "unit": 1,
+    "topic_id": "cpu-scheduling",
+    "type": "numerical",
+    "prompt": "Consider three processes P1, P2, P3 arriving at time 0 with CPU burst times 24ms, 3ms, and 3ms respectively. Under FCFS scheduling (order P1, P2, P3), what is the average waiting time in milliseconds?",
+    "correct_answer": 17.0,
+    "explanation": "P1 waits 0ms. P2 waits 24ms. P3 waits 24 + 3 = 27ms. Average waiting time = (0 + 24 + 27) / 3 = 51 / 3 = 17.0 ms.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u1-q03",
+    "unit": 1,
+    "topic_id": "cpu-scheduling",
+    "type": "numerical",
+    "prompt": "Consider two processes arriving at t=0: P1 (burst 6) and P2 (burst 4). Using Round Robin with time quantum q = 3 (order P1, P2), what is the completion time of process P1?",
+    "correct_answer": 9.0,
+    "explanation": "t=0..3: P1 executes 3 units (remaining: 3). t=3..6: P2 executes 3 units (remaining: 1). t=6..9: P1 executes remaining 3 units and finishes at t=9... wait! P2 had remaining 1. At t=6..9 P1 finishes. At t=9..10 P2 finishes. So completion time of P1 is 9.0 ms.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u1-q04",
+    "unit": 1,
+    "topic_id": "system-calls",
+    "type": "mcq",
+    "prompt": "How does a user-space application trigger a transition into kernel mode to request an OS service?",
+    "options": [
+      "By executing a software trap / software interrupt instruction",
+      "By directly overwriting the program counter with the kernel handler address",
+      "By disabling hardware interrupts in the CPU flags register",
+      "By writing to physical memory page 0"
+    ],
+    "correct_answer": "By executing a software trap / software interrupt instruction",
+    "explanation": "System calls are invoked via software interrupts or dedicated CPU trap instructions (e.g. `syscall`, `sysenter`, `int 0x80`). This causes the hardware to switch the CPU privilege ring and jump to a pre-registered kernel interrupt vector.",
+    "difficulty": "beginner"
+  },
+  {
+    "id": "u1-q05",
+    "unit": 1,
+    "topic_id": "threads",
+    "type": "mcq",
+    "prompt": "Which of the following resources is typically SHARED between peer threads belonging to the same process?",
+    "options": [
+      "Heap memory and global variables",
+      "Register state and program counter",
+      "Call stack and local activation frames",
+      "Thread ID and stack pointer"
+    ],
+    "correct_answer": "Heap memory and global variables",
+    "explanation": "Threads in the same process share the virtual address space (including code, global data, and heap) as well as open file descriptors. However, each thread must possess its own program counter, register set, and stack.",
+    "difficulty": "beginner"
+  },
+  {
+    "id": "u1-q06",
+    "unit": 1,
+    "topic_id": "process-concept",
+    "type": "mcq",
+    "prompt": "When a process changes state from RUNNING to WAITING/BLOCKED, what event typically precipitated this transition?",
+    "options": [
+      "Issuing a blocking I/O request or waiting for a synchronization primitive",
+      "Expiration of the CPU time quantum",
+      "Arrival of a higher-priority process in the ready queue",
+      "Calling `exit()` to terminate"
+    ],
+    "correct_answer": "Issuing a blocking I/O request or waiting for a synchronization primitive",
+    "explanation": "A running process transitions to WAITING when it cannot continue execution until an external event completes (such as disk I/O, network packet, or acquiring a semaphore). Time-slice expiration transitions a process to READY.",
+    "difficulty": "beginner"
+  }
+]

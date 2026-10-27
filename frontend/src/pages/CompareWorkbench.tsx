@@ -7,6 +7,7 @@ const MODULE_OPTIONS = [
   { id: "cpu_scheduling", label: "CPU Scheduling" },
   { id: "memory_allocation", label: "Contiguous Memory Allocation" },
   { id: "page_replacement", label: "Page Replacement" },
+  { id: "disk_scheduling", label: "Disk Scheduling" },
 ];
 
 const MODULE_ALGORITHMS: Record<string, string[]> = {
@@ -20,6 +21,7 @@ const MODULE_ALGORITHMS: Record<string, string[]> = {
   ],
   memory_allocation: ["first_fit", "best_fit", "worst_fit"],
   page_replacement: ["fifo", "lru", "optimal"],
+  disk_scheduling: ["fcfs", "sstf", "scan", "c_scan", "look", "c_look"],
 };
 
 const DEFAULT_WORKLOADS: Record<string, Record<string, unknown>> = {
@@ -51,6 +53,14 @@ const DEFAULT_WORKLOADS: Record<string, Record<string, unknown>> = {
   page_replacement: {
     frame_count: 3,
     reference_string: [7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1],
+  },
+  disk_scheduling: {
+    head: 53,
+    requests: [98, 183, 37, 122, 14, 124, 65, 67],
+    disk_min: 0,
+    disk_max: 199,
+    direction: "up",
+    count_wraparound: true,
   },
 };
 
