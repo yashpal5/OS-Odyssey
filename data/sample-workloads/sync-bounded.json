@@ -1,0 +1,9 @@
+{
+  "description": "Producer-Consumer bounded buffer simulation (4 threads, 2 iterations, buffer capacity 2)",
+  "module": "synchronization",
+  "scenario": "bounded_buffer",
+  "threads": 4,
+  "iterations": 2,
+  "buffer_size": 2,
+  "invert_buffer_locks": false
+}

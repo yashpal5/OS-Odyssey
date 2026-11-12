@@ -1,0 +1,8 @@
+{
+  "description": "Lost update concurrency race condition (2 threads, 2 iterations, preemptive)",
+  "module": "synchronization",
+  "scenario": "race_condition",
+  "threads": 2,
+  "iterations": 2,
+  "schedule_mode": "preemptive"
+}

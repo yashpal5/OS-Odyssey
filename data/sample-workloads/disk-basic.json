@@ -1,0 +1,11 @@
+{
+  "description": "Standard textbook disk workload (Silberschatz chapter 11)",
+  "module": "disk_scheduling",
+  "algorithm": "sstf",
+  "head": 53,
+  "disk_min": 0,
+  "disk_max": 199,
+  "direction": "up",
+  "count_wraparound": true,
+  "requests": [98, 183, 37, 122, 14, 124, 65, 67]
+}

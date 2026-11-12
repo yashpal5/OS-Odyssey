@@ -340,26 +340,32 @@ def cmd_deadlock_check(args: argparse.Namespace) -> int:
 
 
 def cmd_disk(args: argparse.Namespace) -> int:
-    payload = _load(args.input)
+    data = _load(args.input)
+    payload = {k: v for k, v in data.items() if k not in META_KEYS}
     if args.algorithm:
         payload["algorithm"] = _algo(args.algorithm)
     if args.head is not None:
         payload["head"] = args.head
     if args.direction:
         payload["direction"] = args.direction
+    if "algorithm" not in payload:
+        raise InvalidInputError("Pass --algorithm or include 'algorithm' in input file.")
     result = runner.run_disk(payload, source="cli")
     _emit_json(result) if args.json else _print_disk(result)
     return 0
 
 
 def cmd_sync(args: argparse.Namespace) -> int:
-    payload = _load(args.input) if args.input else {}
+    data = _load(args.input) if args.input else {}
+    payload = {k: v for k, v in data.items() if k not in META_KEYS}
     if args.scenario:
         payload["scenario"] = _algo(args.scenario)
     if args.threads is not None:
         payload["threads"] = args.threads
     if args.iterations is not None:
         payload["iterations"] = args.iterations
+    if "scenario" not in payload:
+        payload["scenario"] = "race_condition"
     result = runner.run_synchronization(payload, source="cli")
     _emit_json(result) if args.json else _print_sync(result)
     return 0

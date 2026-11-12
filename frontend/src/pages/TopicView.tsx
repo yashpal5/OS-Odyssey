@@ -45,8 +45,8 @@ export const TopicView: React.FC = () => {
             <span className={`chip ${topic.coverage === "interactive_lab" ? "chip-lab" : "chip-guided"}`}>
               {topic.coverage === "interactive_lab" ? "Interactive Lab Available" : "Conceptual Topic"}
             </span>
-            {topic.lab?.id === "cpu-scheduling" && (
-              <Link to="/labs/cpu-scheduling" className="btn btn-accent btn-sm">
+            {topic.lab && topic.lab.status === "available" && (
+              <Link to={topic.lab.route} className="btn btn-accent btn-sm">
                 Launch Interactive Lab
               </Link>
             )}

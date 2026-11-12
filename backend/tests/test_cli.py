@@ -92,3 +92,18 @@ def test_cli_quiz(capsys):
     assert main(["quiz", "--unit", "1", "--limit", "2"]) == 0
     out = capsys.readouterr().out
     assert "Quiz Bank (Unit 1)" in out
+
+
+def test_cli_sample_workloads_disk_and_sync(capsys):
+    assert main(["disk-schedule", "--input", str(SAMPLES / "disk-basic.json")]) == 0
+    out = capsys.readouterr().out
+    assert "Total Head Movement: 236" in out
+
+    assert main(["sync-run", "--input", str(SAMPLES / "sync-basic.json")]) == 0
+    out = capsys.readouterr().out
+    assert "race_condition" in out
+    assert "Race Condition: YES" in out
+
+    assert main(["sync-run", "--input", str(SAMPLES / "sync-bounded.json")]) == 0
+    out = capsys.readouterr().out
+    assert "bounded_buffer" in out

@@ -27,6 +27,7 @@ export const App: React.FC = () => {
           <Route path="labs/page-replacement" element={<PageReplacementLab />} />
           <Route path="labs/deadlock" element={<DeadlockLab />} />
           <Route path="labs/disk" element={<DiskSchedulingLab />} />
+          <Route path="labs/disk-scheduling" element={<DiskSchedulingLab />} />
           <Route path="labs/synchronization" element={<SynchronizationLab />} />
           <Route path="labs/linux" element={<LinuxLab />} />
           <Route path="practice" element={<ExamPractice />} />
