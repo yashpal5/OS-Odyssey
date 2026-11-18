@@ -30,7 +30,7 @@ import type {
   TopicDetail,
 } from "./types";
 
-const BASE = "/api/v1";
+const BASE = import.meta.env.VITE_API_BASE_URL || "/api/v1";
 
 export class ApiError extends Error {
   constructor(
@@ -61,7 +61,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
     });
   } catch {
-    throw new ApiError(0, "NETWORK_ERROR", "Cannot reach the OS Odyssey API. Is the backend running on port 8000?");
+    throw new ApiError(
+      0,
+      "NETWORK_ERROR",
+      "Cannot reach the OS Odyssey API. Please check your network connection or verify that the backend service is running."
+    );
   }
   if (!res.ok) {
     let body: ApiErrorBody | undefined;
