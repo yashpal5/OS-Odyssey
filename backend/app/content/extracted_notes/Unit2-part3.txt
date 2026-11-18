@@ -1,0 +1,813 @@
+--- PAGE 1 ---
+OPERATING SYSTEMS
+ENCS303 - UNIT 2 - PART III
+Deadlocks
+System Model, Characterization, Prevention, A voidance, Detection and Recovery
+Beginner-friendly classroom notes: every major concept is explained in easy language
+with a daily-life example, a technical example, diagrams, comparison tables, step-by-step
+Banker’s Algorithm, deadlock detection and recovery examples, exam points, and classroom-
+ready explanations.
+B.Tech Computer Science and Engineering
+Unit 2 scope: Part III only
+
+--- PAGE 2 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+Part III Learning Map
+WHAT YOU WILL LEARN
+By the end of this part, you should be able to:
+• explain what adeadlock is and why it occurs;
+• explain thesystem model, resource types and resource instances;
+• draw and interpret aResource-Allocation Graph (RAG);
+• explain all four necessary deadlock conditions;
+• compare deadlock prevention, avoidance, detection and recov-
+ery;
+• solve a beginner-levelBanker’s Algorithmsafety example step by
+step;
+• explain deadlock detection and recovery using simple examples;
+• distinguish deadlock, starvation and unsafe statecorrectly.
+What is Deadlock? Why Does It Occur? Four Conditions How Can OS Handle It?
+Prevention / Avoidance Detection / Recovery
+Figure 1: Learning sequence for Unit 2 - Part III.
+IMPORTANT
+Connection with Part II:In synchronization, we learned how processes share resources safely. A deadlock is a different problem: processes may
+become permanently stuck because each one is waiting for a resource held by another.
+Page 1 of 45
+
+--- PAGE 3 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+1. Deadlock - Basic Idea
+DEFINITION
+A deadlock is a situation in which a set of processes is permanently blocked because each process is waiting for a resource or event that can be
+provided only by another blocked process in the same set.
+IN SIMPLE WORDS
+Imagine several processes saying:“I cannot continue until you give me your resource.”But every other process is saying the same thing. Nobody
+can move forward, so the system is stuck.
+DAILY-LIFE EXAMPLE
+Two students are doing a practical. Student A has theprojector
+remote and needs theHDMI adapter. Student B has the HDMI
+adapter and needs the projector remote. Neither is willing to release
+what they already hold until they get the other item. Both wait
+forever.
+TECHNICAL EXAMPLE
+Process P1 holds resource R1 and requests R2. Process P2 holds R2
+and requests R1. If neither resource can be taken away automatically,
+P1 and P2 can never continue.
+P1 R1
+P2R2
+held by
+requests
+held by
+requests
+Figure 2: P1 and P2 are waiting for resources held by each other.
+Page 2 of 45
+
+--- PAGE 4 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+2. System Model: Processes, Resources and Instances
+IN SIMPLE WORDS
+To understand deadlock, first identifywho needs what. Processes need resources such as CPU-related objects, files, locks, printers, database
+connections, memory blocks, or devices. A resource type may have one or many instances.
+Term Easy meaning Example
+Process A running program that may request resources P1 = print job; P2 = file-copy program
+Resource Type Category of a resource Printer, database connection, mutex lock
+Resource Instance One actual usable unit of that type Printer 1, Printer 2, Connection 1
+Available Instance Resource currently free One printer not being used
+Allocated Instance Resource currently held by a process Printer assigned to P1
+DAILY-LIFE EXAMPLE
+A university lab has3 projectors. “Projector” is the resource type.
+The three physical projectors are three resource instances. If two are
+in use and one is free, then Available = 1 for that resource type.
+TECHNICAL EXAMPLE
+A server may maintain a pool of 10 database connections. “Database
+connection” is one resource type; the pool contains 10 instances. Each
+process may request one or more connections.
+EXAM POINT
+When a question says “resource R has three instances,” draw or imagine three separate units of R. A cycle in a graph behaves differently when
+resource types have multiple instances.
+Page 3 of 45
+
+--- PAGE 5 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+3. Normal Resource-Use Sequence
+DEFINITION
+A process normally uses a resource in three stages:Request -> Use -> Release.
+1. REQUEST
+Ask for resource
+2. USE
+Perform work
+3. RELEASE
+Return resource
+Figure 3: Normal life cycle of resource usage.
+DAILY-LIFE EXAMPLE
+A student borrows a library book:request the book,use/read it,
+then return/release it. Trouble starts when a student keeps one
+book while waiting indefinitely for another book held by someone
+who is also waiting.
+TECHNICAL EXAMPLE
+A process requests a mutex lock, enters the protected section, performs
+its update, and then unlocks it. If processes acquire multiple locks in
+inconsistent order, deadlock can occur.
+IMPORTANT
+Deadlock does not occur merely because resources are shared. The problem appears when the pattern of allocation and waiting satisfies all necessary
+deadlock conditions together.
+Page 4 of 45
+
+--- PAGE 6 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+4. Resource-Allocation Graph (RAG)
+DEFINITION
+A Resource-Allocation Graph (RAG)is a directed graph used to show processes, resources, requests and allocations.
+Symbol / Edge Meaning How to read it
+Circle: P1 Process node P1 is a process
+Rectangle: R1 Resource-type node R1 is a resource type
+P1→ R1 Request edge P1 is waiting for R1
+R1→ P1 Assignment edge An instance of R1 is allocated to P1
+P1 R1
+P2 R2
+request
+assignment
+Figure 4: Request edge and assignment edge in a Resource-Allocation Graph.
+DAILY-LIFE EXAMPLE
+Think of students and lab equipment. An arrow from a student to a projector means “student is asking for projector.” An arrow from projector to
+student means “projector is currently given to that student.”
+Page 5 of 45
+
+--- PAGE 7 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+5. Reading a RAG: No Deadlock Example
+TECHNICAL EXAMPLE
+Suppose P1 holds R1 and requests R2. R2 is currently free. The OS can allocate R2 to P1; P1 finishes and releases both resources. P2 can then use
+them. There is waiting, but there is no permanent circular dependency.
+R1 P1 R2
+P2
+Figure 5: P1 can get free R2, finish, and release R1. The wait can resolve.
+DAILY-LIFE EXAMPLE
+Student A has a calculator and needs a ruler. The ruler is lying free on the table. A can take it, complete the work, then return both items. Student
+B waiting for the calculator will eventually get it.
+KEY POINT
+A process can be waiting without deadlock. Ask:Can some waiting process eventually obtain what it needs and finish?If yes, the chain
+may resolve.
+Page 6 of 45
+
+--- PAGE 8 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+6. RAG with a Deadlock Cycle
+TECHNICAL EXAMPLE
+P1 holds R1 and requests R2. P2 holds R2 and requests R1. Each resource has only one instance. Neither process can continue, so the cycle
+represents deadlock.
+P1 R1
+P2R2
+requests
+allocated
+requests
+allocated
+Figure 6: Cycle P1 -> R1 -> P2 -> R2 -> P1. With one instance per resource, this is deadlock.
+DAILY-LIFE EXAMPLE
+Two people are at a narrow passage. Person A refuses to move until B moves; person B refuses to move until A moves. Their dependency is circular
+and no one can progress.
+EXAM POINT
+Forone instance per resource type: a cycle in the RAG is both necessary and sufficient for deadlock. Formultiple instances: a cycle indicates
+the possibility of deadlock, not always certainty.
+Page 7 of 45
+
+--- PAGE 9 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+7. Important Point: Cycle Does Not Always Mean Deadlock
+IN SIMPLE WORDS
+If a resource type has multiple instances, one process outside the cycle may finish and release an instance. That new instance can break the waiting
+chain. Therefore, a cycle may exist without actual deadlock.
+DAILY-LIFE EXAMPLE
+Two students are waiting for a calculator, but the lab owns three
+identical calculators. Even if two are currently occupied, a third may
+become available and allow one student to finish. The visible waiting
+loop may break.
+TECHNICAL EXAMPLE
+If R1 has two instances and one is held by a process that can finish
+independently, its released instance may satisfy another request. So
+the graph must be analyzed more carefully than the single-instance
+case.
+Single instance: Cycle⇒ Deadlock. Multiple instances: Cycle ⇒ Deadlock may or
+may not exist.
+Page 8 of 45
+
+--- PAGE 10 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+8. Four Necessary Conditions for Deadlock
+DEFINITION
+A deadlock can occur only ifall fourof the following conditions hold at the same time.
+Deadlock
+Conditions
+1. Mutual
+Exclusion
+2. Hold
+and Wait
+3. No
+Preemption
+4. Circular
+Wait
+Figure 7: All four conditions must be present for deadlock to be possible.
+IMPORTANT
+These are commonly called theCoffman conditions. Prevention works by making sure that at least one of these conditions can never hold.
+Page 9 of 45
+
+--- PAGE 11 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+9. Condition 1 - Mutual Exclusion
+DEFINITION
+Mutual Exclusionmeans at least one resource is non-shareable: only one process can use that resource at a time.
+DAILY-LIFE EXAMPLE
+One washroom with one key can be used by only one person at a time. Two people cannot use the same physical washroom simultaneously.
+TECHNICAL EXAMPLE
+A mutex lock can be owned by only one thread at a time. If P1 holds the lock, P2 must wait until P1 releases it.
+KEY POINT
+Some resources are naturally shareable, such as a read-only file. Such resources do not require mutual exclusion for reading and therefore do not
+contribute to deadlock in the same way.
+Page 10 of 45
+
+--- PAGE 12 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+10. Condition 2 - Hold and Wait
+DEFINITION
+Hold and Waitmeans a process is holding at least one resource while waiting to obtain one or more additional resources held by other processes.
+DAILY-LIFE EXAMPLE
+Student A keeps the projector remote while waiting for the HDMI adapter. Student B keeps the adapter while waiting for the remote. Both are
+holding something and waiting for something else.
+TECHNICAL EXAMPLE
+P1 holds Lock A and requests Lock B. Instead of releasing Lock A first, P1 continues to hold it while waiting for Lock B.
+EXAM POINT
+If a process holds nothing while waiting, then the Hold-and-Wait condition is not satisfied.
+Page 11 of 45
+
+--- PAGE 13 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+11. Condition 3 - No Preemption
+DEFINITION
+No Preemptionmeans a resource cannot be forcibly taken away from a process; the process must release it voluntarily after completing its work.
+DAILY-LIFE EXAMPLE
+A person has borrowed a physical lab key. Another student cannot simply take the key from their hand. The holder must return it voluntarily.
+TECHNICAL EXAMPLE
+A process holding a mutex normally releases it explicitly. The OS does not arbitrarily transfer the protected lock ownership to another process in
+the middle of the critical operation.
+COMMON CONFUSION
+CPU preemption and resource preemption are different ideas. The OS may preempt CPU time from a running process, but a deadlock discussion
+often concerns resources such as locks or devices that cannot safely be taken away in the same manner.
+Page 12 of 45
+
+--- PAGE 14 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+12. Condition 4 - Circular Wait
+DEFINITION
+Circular Waitmeans a circular chain of processes exists in which each process is waiting for a resource held by the next process in the chain.
+P1 P2
+P3P4
+waits for
+waits for
+waits for
+waits for
+Figure 8: Circular dependency among four processes.
+DAILY-LIFE EXAMPLE
+Four students sit in a circle. Each holds one required tool and waits for the next student’s tool. Nobody releases what they already hold. The
+waiting forms a circle.
+TECHNICAL EXAMPLE
+P1 waits for a lock held by P2, P2 waits for a lock held by P3, and P3 waits for a lock held by P1.
+Page 13 of 45
+
+--- PAGE 15 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+13. How the Four Conditions Work Together
+Condition Daily-life picture Technical picture
+Mutual Exclusion One key can be held by one person One mutex has one owner
+Hold and Wait Hold remote, wait for adapter Hold Lock A, request Lock B
+No Preemption Key cannot be snatched away safely Lock/resource released voluntarily
+Circular Wait A waits for B, B for C, C for A Cyclic process-resource dependency
+IMPORTANT
+All four must hold together.If the OS or programmer breaks even one condition, deadlock cannot occur under that policy.
+EXAM POINT
+A common 5-mark question is:“State and explain the four necessary conditions of deadlock with suitable examples.”Write the exact condition
+name, one-line meaning, and one short example for each.
+Page 14 of 45
+
+--- PAGE 16 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+14. Methods for Handling Deadlocks
+IN SIMPLE WORDS
+Operating systems can deal with deadlocks using four broad strategies. The strategies differ in how much they restrict resource use and how much
+runtime work they require.
+Handling
+Deadlocks
+Ignore
+(Ostrich approach) Prevention
+Avoidance Detection and Recovery
+Figure 9: Four broad approaches to deadlock handling.
+Approach Main idea
+Ignore Assume deadlock is rare; do not run special deadlock logic continuously
+Prevention Design rules so at least one necessary condition can never occur
+Avoidance Grant a request only if the system remains in a safe state
+Detection + Re-
+covery
+Allow deadlock possibility, detect it, then recover
+Page 15 of 45
+
+--- PAGE 17 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+15. Ignoring Deadlocks - Ostrich Approach
+DEFINITION
+The Ostrich approachmeans the system does not actively prevent or detect every possible deadlock because the cost of doing so may be greater
+than the practical benefit for some environments.
+DAILY-LIFE EXAMPLE
+A small office knows that two people may very rarely request the same meeting-room equipment in an awkward order. Instead of designing a
+complex control system, they simply resolve the rare conflict manually when it occurs.
+TECHNICAL EXAMPLE
+General-purpose systems may not run a heavyweight global deadlock-avoidance algorithm for every type of user-level resource. Applications and
+users may need to handle rare lockups or restart affected programs.
+KEY POINT
+Ignoring deadlocks doesnot mean deadlocks are impossible. It means the system chooses not to spend continuous overhead preventing or detecting
+all of them.
+Page 16 of 45
+
+--- PAGE 18 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+16. Deadlock Prevention - Main Idea
+DEFINITION
+Deadlock Preventionguarantees that deadlock cannot occur by structurally denying at least one of the four necessary deadlock conditions.
+IN SIMPLE WORDS
+If deadlock needs four ingredients, remove at least one ingredient from the recipe.
+DAILY-LIFE EXAMPLE
+If four students could deadlock by picking tools in any order, the teacher can impose a rule:“Always take Tool 1 before Tool 2.”That breaks
+circular waiting.
+TECHNICAL EXAMPLE
+A lock-ordering rule can require every thread to acquire locks according to a fixed global order, for example L1 before L2 before L3.
+Page 17 of 45
+
+--- PAGE 19 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+17. Prevention by Attacking Mutual Exclusion
+IN SIMPLE WORDS
+If a resource can safely be shared, do not make it exclusive. This removes the Mutual-Exclusion condition for that resource.
+DAILY-LIFE EXAMPLE
+A notice board can be read by many students at the same time. There is no reason to give one student exclusive ownership just to read it.
+TECHNICAL EXAMPLE
+A read-only file can be opened by many processes simultaneously. Shared read access reduces unnecessary exclusive-resource waiting.
+LIMITATIONS
+Many resources are inherently non-shareable: a physical printer at a particular moment, a mutex, or an update operation on shared state. Therefore,
+Mutual Exclusion cannot always be removed.
+Page 18 of 45
+
+--- PAGE 20 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+18. Prevention by Attacking Hold and Wait
+IN SIMPLE WORDS
+Require a process to requestall needed resources at oncebefore it starts, or require it to release currently held resources before requesting new
+ones.
+DAILY-LIFE EXAMPLE
+Before starting a lab activity, a student must collect the calculator, adapter and cable together. If all are not available, the student takes none and
+waits.
+TECHNICAL EXAMPLE
+A program can request Lock A and Lock B together through a higher-level mechanism rather than holding A while separately waiting for B.
+LIMITATIONS
+Resources may remain unused for long periods, and a process may not know all future resource needs in advance. Utilization can decrease and
+waiting can increase.
+Page 19 of 45
+
+--- PAGE 21 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+19. Prevention by Allowing Resource Preemption
+IN SIMPLE WORDS
+If a process requests a resource that is unavailable, force it to release some resources it already holds. It can try again later when the full required
+set becomes available.
+DAILY-LIFE EXAMPLE
+A teacher says:“If you cannot get the second required lab tool now, return the first tool so another student can use it. You may collect both later.”
+TECHNICAL EXAMPLE
+This idea can work for resources whose state can be saved and restored, such as some CPU or memory-related resources. It is difficult for resources
+that cannot be safely interrupted or rolled back.
+LIMITATIONS
+Not every resource is safely preemptable. For example, forcibly taking a printer in the middle of a physical print operation can produce incorrect
+output.
+Page 20 of 45
+
+--- PAGE 22 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+20. Prevention by Breaking Circular Wait
+DEFINITION
+Assign a fixed order to resource types and require processes to request resources only in increasing order.
+Example global order: R1 < R2 < R3 < R4
+DAILY-LIFE EXAMPLE
+In a lab, everyone must collect equipment in this order:ID card -> key -> adapter -> projector. Nobody is allowed to hold a later item and
+then request an earlier item. Circular waiting cannot form.
+TECHNICAL EXAMPLE
+If Lock A is numbered 1 and Lock B is numbered 2, all threads must acquire A before B. A thread holding B is not allowed to request A.
+ADVANTAGES
+Simple rule and widely useful for lock ordering.
+LIMITATIONS
+The chosen order may be inconvenient or reduce concurrency in some programs.
+Page 21 of 45
+
+--- PAGE 23 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+21. Deadlock Prevention - Comparison
+Condition at-
+tacked
+Prevention idea Main limitation
+Mutual Exclu-
+sion
+Make resources shareable where possible Many resources cannot be shared safely
+Hold and Wait Request all at once, or release before requesting more Low utilization; future needs may be unknown
+No Preemption Take/reclaim resources when request cannot be satisfied Many resources cannot be safely preempted
+Circular Wait Impose a total ordering on resource requests Can restrict flexibility/concurrency
+EXAM POINT
+Prevention asks:Which necessary condition are we breaking?Always connect each prevention method to the specific condition it attacks.
+Page 22 of 45
+
+--- PAGE 24 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+22. Deadlock Avoidance - Safe and Unsafe States
+DEFINITION
+Deadlock Avoidanceexamines each resource request and grants it only if the resulting system state remainssafe.
+IN SIMPLE WORDS
+Avoidance does not ban the four conditions completely. Instead, it looks ahead and asks:“If I grant this request now, is there still some order in
+which every process can eventually finish?”
+State Meaning
+Safe State At least one safe sequence exists in which all processes can finish
+Unsafe State No guaranteed safe sequence exists; deadlock is possible in the future
+Deadlocked State Processes are already permanently stuck in a circular/resource dependency
+IMPORTANT
+Unsafe does not mean deadlocked.Unsafe means the OS has lost the guarantee that all processes can finish safely.
+Page 23 of 45
+
+--- PAGE 25 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+23. Why Is It Called Banker’s Algorithm?
+DAILY-LIFE EXAMPLE
+Imagine a bank with limited cash. Several customers have maximum possible loan limits. The bank does not give money only because cash is
+availableright now; it also checks whether, after granting the loan, it can still satisfy customers in some safe order. If yes, grant. If not, make the
+customer wait.
+TECHNICAL EXAMPLE
+The OS knows each process’s maximum possible resource demand. Before granting a new request, it performs a safety test. If the state remains
+safe, the allocation may be allowed.
+Process requests
+resources
+Pretend to allocate
+and test safety Safe?
+YES: Grant
+NO: Wait
+Figure 10: Basic decision used in deadlock avoidance.
+Page 24 of 45
+
+--- PAGE 26 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+24. Banker’s Algorithm - Important Data Structures
+Assume there aren processes and m resource types.
+Name Meaning Simple interpretation
+Available Number of free instances of each resource type What the system can give right now
+Max Maximum demand declared by each process Most that process may ever need
+Allocation Resources currently given to each process What process already holds
+Need Remaining resources that process may still require N eed = M ax− Allocation
+IMPORTANT
+Always calculateNeed = Max - Allocationfirst. Most Banker’s Algorithm mistakes begin with an incorrect Need matrix.
+Page 25 of 45
+
+--- PAGE 27 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+25. Safety Algorithm - Step by Step
+1. Set Work = Available.
+2. Mark every process asFinish = falseinitially.
+3. Find a process whoseNeed≤ Workand Finish is false.
+4. Pretend that process finishes. Add its allocation back:Work = Work + Allocation.
+5. Mark that process Finish = true.
+6. Repeat until all processes finish or no suitable process can be found.
+Work = Available
+Find Need≤ Work
+Pretend process finishes
+Work = Work + Allocation
+Repeat
+Figure 11: Safety-check logic.
+KEY POINT
+If all processes can be placed into some completion order, that order is called asafe sequence.
+Page 26 of 45
+
+--- PAGE 28 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+26. Banker’s Algorithm - Solved Example: Given Data
+There are five processes P0-P4 and three resource types A, B and C.
+Allocation Max Need = Max - Allocation
+Process A B C A B C A B C
+P0 0 1 0 7 5 3 7 4 3
+P1 2 0 0 3 2 2 1 2 2
+P2 3 0 2 9 0 2 6 0 0
+P3 2 1 1 2 2 2 0 1 1
+P4 0 0 2 4 3 3 4 3 1
+Available = (3, 3, 2) so initiallyWork = (3, 3, 2).
+IN SIMPLE WORDS
+Now compare each process’s Need with Work. A process can temporarily “finish” in our safety test when every Need component is less than or
+equal to the corresponding Work component.
+Page 27 of 45
+
+--- PAGE 29 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+27. Banker’s Algorithm - Safety Check: First Processes
+Initial Work = (3,3,2).
+Process Need Can finish? Reason / New Work
+P0 (7,4,3) No Need exceeds Work
+P1 (1,2,2) Yes (1, 2, 2)≤ (3, 3, 2)
+When P1 finishes, it returns its Allocation (2,0,0):
+W ork = (3, 3, 2) + (2, 0, 0) = (5 , 3, 2)
+Now P3 has Need (0,1,1), so P3 can finish:
+(0, 1, 1)≤ (5, 3, 2)
+P3 returns Allocation (2,1,1):
+W ork = (5, 3, 2) + (2, 1, 1) = (7 , 4, 3)
+KEY POINT
+Safe sequence so far:P1 -> P3
+Page 28 of 45
+
+--- PAGE 30 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+28. Banker’s Algorithm - Safety Check: Complete Sequence
+Current Work = (7,4,3).
+P4 Need = (4,3,1), so P4 can finish:
+W ork = (7, 4, 3) + Allocation(P 4) (0, 0, 2) = (7 , 4, 5)
+P0 Need = (7,4,3), so P0 can finish:
+W ork = (7, 4, 5) + Allocation(P 0) (0, 1, 0) = (7 , 5, 5)
+P2 Need = (6,0,0), so P2 can finish:
+W ork = (7, 5, 5) + Allocation(P 2) (3, 0, 2) = (10 , 5, 7)
+Safe Sequence = P1 -> P3 -> P4 -> P0 -> P2
+IMPORTANT
+The safe sequence is not necessarily the exact CPU execution order. It is proof that there exists at least one order in which all processes can obtain
+their remaining resources and finish.
+Page 29 of 45
+
+--- PAGE 31 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+29. Resource-Request Check - Easy Example
+Suppose P1 now requestsRequest1 = (1,0,2).
+Step 1: Check against Need.P1 Need = (1,2,2). Since
+(1, 0, 2)≤ (1, 2, 2),
+the request is within P1’s declared maximum.
+Step 2: Check against Available.Available = (3,3,2). Since
+(1, 0, 2)≤ (3, 3, 2),
+the resources are currently available.
+Step 3: Pretend to allocate.
+Available ′ = (2, 3, 0), Allocation ′ 1 = (3, 0, 2), N eed ′ 1 = (0, 2, 0)
+Step 4: Run the safety test.Start with W ork = (2, 3, 0). P1 can finish first because(0, 2, 0)≤ (2, 3, 0), so Work becomes(5, 3, 2). Then P3, P4, P0
+and P2 can finish in sequence.
+New state is safe. One safe sequence is:P1 -> P3 -> P4 -> P0 -> P2. Therefore the
+request can be granted.
+DAILY-LIFE EXAMPLE
+A bank customer asks for an additional loan. The bank checks both:Is the request within the customer’s approved limit?and Does
+granting it still leave the bank in a safe financial position?
+Page 30 of 45
+
+--- PAGE 32 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+30. Prevention vs Avoidance
+Point Deadlock Prevention Deadlock Avoidance
+Main idea Break at least one necessary condition Grant requests only if state remains safe
+Future demand
+info
+Usually not required in full Typically requires maximum-demand information
+Resource use Often conservative/restrictive More flexible, but safety checks are required
+Example Fixed lock ordering Banker’s Algorithm
+Main cost Lower utilization / less flexibility Runtime checking and demand information
+DAILY-LIFE EXAMPLE
+Prevention: College makes a fixed rule that everyone must collect lab equipment in one order.Avoidance: Lab assistant examines each new
+request and approves it only if enough equipment remains to let everyone finish eventually.
+Page 31 of 45
+
+--- PAGE 33 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+31. Deadlock Detection - Main Idea
+DEFINITION
+Deadlock Detectionallows resource allocation to occur normally, then periodically checks whether a deadlock has actually formed.
+DAILY-LIFE EXAMPLE
+Traffic is allowed to flow normally. If a junction becomes completely blocked, a traffic officer examines who is blocking whom and identifies the
+circular dependency.
+TECHNICAL EXAMPLE
+The OS may inspect process-resource dependencies. For single-instance resources, a Wait-for Graph can be used. For multiple instances, a
+matrix-based detection algorithm similar in spirit to the safety algorithm can be used.
+KEY POINT
+Detection does not stop deadlock from happening. It discovers the problem after or while it exists, so the system can recover.
+Page 32 of 45
+
+--- PAGE 34 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+32. Wait-for Graph - Single Instance Resources
+DEFINITION
+A Wait-for Graphcontains only process nodes. An edge P1→ P2 means P1 is waiting for a resource currently held by P2.
+P1 P2
+P3
+waits for
+waits forwaits for
+Figure 12: Cycle in a Wait-for Graph indicates deadlock for single-instance resources.
+DAILY-LIFE EXAMPLE
+A waits for B to return a key, B waits for C, and C waits for A. Remove the physical keys from the drawing and keep only “who waits for whom.”
+That is the idea of a Wait-for Graph.
+Page 33 of 45
+
+--- PAGE 35 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+33. Detection with Multiple Resource Instances
+IN SIMPLE WORDS
+When resources have several instances, simple cycle checking is not enough. The OS can use data similar to:
+• Available: free resource instances;
+• Allocation: resources currently held by each process;
+• Request: resources each process is currently waiting for.
+The algorithm repeatedly finds a process whose current Request can be satisfied with available Work, assumes it finishes, and returns its Allocation.
+If some processes can never be marked finished, they are deadlocked.
+DAILY-LIFE EXAMPLE
+Suppose several students hold and request multiple identical lab kits. The lab assistant checks whether any waiting student’s current request can be
+met. If one can finish, its kit is returned, possibly allowing another student to finish. If a group remains that can never be satisfied, that group is
+deadlocked.
+EXAM POINT
+Do not confuseNeed in Banker’s avoidance withRequest in detection. Need is remaining possible maximum demand; Request is what the process
+is currently waiting for.
+Page 34 of 45
+
+--- PAGE 36 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+34. Recovery from Deadlock
+IN SIMPLE WORDS
+After detecting a deadlock, the system must break the dependency. Two broad recovery methods are:
+1. terminate one or more processes;
+2. preempt/reclaim resources where possible.
+Deadlock Detected
+Terminate
+Process(es)
+Preempt / Reclaim
+Resource(s)
+Figure 13: Two main recovery directions.
+Page 35 of 45
+
+--- PAGE 37 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+35. Recovery by Process Termination
+DEFINITION
+Break the deadlock by aborting processes so that their resources are released.
+Two approaches:
+1. Abort all deadlocked processes- simple but expensive.
+2. Abort one process at a timeuntil the deadlock cycle disappears - less wasteful but requires repeated checking.
+DAILY-LIFE EXAMPLE
+At a blocked traffic junction, authorities may ask one vehicle to leave/reverse first. Once that vehicle moves, the chain can begin to clear.
+TECHNICAL EXAMPLE
+If P1 and P2 are deadlocked on two locks, terminating P2 releases its lock. P1 can then obtain the lock and continue.
+IMPORTANT
+Victim selection may consider process priority, work already completed, resources held, resources still needed, and cost of restarting the process.
+Page 36 of 45
+
+--- PAGE 38 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+36. Recovery by Resource Preemption
+DEFINITION
+Take a resource from a selected process and give it to another process, if the resource can be safely reclaimed and the affected process can later be
+restarted or rolled back.
+DAILY-LIFE EXAMPLE
+A lab supervisor temporarily takes a reusable adapter from one student’s paused setup and gives it to another student who can finish quickly. Later,
+the first student’s work is resumed.
+TECHNICAL EXAMPLE
+For preemptable resources, the OS may save process state, reclaim the resource, allow another process to finish, then restore/retry the victim
+process.
+Issue Question to consider
+Victim selection Which process/resource should be preempted at lowest cost?
+Rollback How far must the process roll back before restarting safely?
+Starvation Will the same process be chosen as victim again and again?
+Page 37 of 45
+
+--- PAGE 39 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+37. Deadlock vs Starvation vs Livelock
+Concept Easy meaning Daily-life example
+Deadlock Processes are stuck waiting for each other; no one in the set
+can progress
+Two people each hold one required key and wait for the other’s
+key
+Starvation One process waits indefinitely because others repeatedly get
+the resource
+One student is repeatedly skipped in a canteen queue
+Livelock Processes keep changing state/responding but still make no
+useful progress
+Two polite people repeatedly step aside in the same direction
+and still block each other
+TECHNICAL EXAMPLE
+Deadlock: threads hold locks in a circular dependency.Starvation: a low-priority thread never gets CPU/lock because others repeatedly win.
+Livelock: threads continually retry and back off in response to each other but never complete useful work.
+Page 38 of 45
+
+--- PAGE 40 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+38. Safe, Unsafe and Deadlocked State - Final Clarification
+SAFE STATES UNSAFE STATES
+DEADLOCKED
+Figure 14: Deadlocked states are unsafe, but an unsafe state is not automatically deadlocked.
+DAILY-LIFE EXAMPLE
+Safe: lab has a clear equipment plan that lets everyone finish.Unsafe: current allocations leave no guaranteed completion order, though nobody
+may be stuck yet.Deadlocked: a group is already waiting forever in a closed dependency.
+Page 39 of 45
+
+--- PAGE 41 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+39. Complete Comparison of Deadlock Handling Methods
+Method When it acts Main requirement Main trade-off
+Ignore No continuous action Accept rare risk Minimal overhead, but deadlocks can oc-
+cur
+Prevention Before allocation patterns form Break a necessary condition Restrictive; can waste resources
+Avoidance At each important request Know maximum demand and test safetyBetter utilization, but runtime checks
+Detection + Re-
+covery
+After allocation / periodically Detection logic + recovery mechanism Allows flexible allocation, but recovery
+can be costly
+EXAM POINT
+For a compare question, write:timing, main idea, information needed, advantage, limitation, and example algorithm. This makes the
+answer complete.
+Page 40 of 45
+
+--- PAGE 42 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+40. Common Mistakes Students Make
+Common mistake Correct idea
+“Any waiting process is deadlocked.” Waiting is normal; deadlock requires an unresolvable dependency among
+processes/resources.
+“A cycle always means deadlock.” True for one instance per resource type; not always for multiple instances.
+“Unsafe state = deadlock.” Unsafe means no guaranteed safe sequence; deadlock may occur later
+but may not exist yet.
+“Prevention and avoidance are the same.” Prevention breaks a condition; avoidance checks safe state before grant-
+ing.
+“Banker’s safe sequence is CPU scheduling order.” It is a proof-of-completion order for resources, not necessarily CPU
+execution order.
+“No preemption means CPU cannot be preempted.” It refers to relevant resources that cannot be forcibly taken away safely.
+Page 41 of 45
+
+--- PAGE 43 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+41. Part III Quick Recap
+QUICK RECAP
+• Deadlock = processes permanently waiting on one another’s resources.
+• Resource use normally follows Request -> Use -> Release.
+• RAG shows request and assignment relationships.
+• Four necessary conditions: Mutual Exclusion, Hold and Wait, No
+Preemption, Circular Wait.
+• Prevention breaks at least one necessary condition.
+• Avoidance grants requests only if state remains safe.
+• Banker’s Algorithm is a classic avoidance technique.
+• Safe sequence proves all processes can eventually finish.
+• Detection lets deadlock occur, then identifies it.
+• Recovery uses process termination or resource preemption.
+• Deadlock, starvation and livelock are different problems.
+Important Full Forms and Terms
+Term Full form / expansion Meaning
+RAG Resource-Allocation Graph Graph of processes, resources, requests and allocations
+PCB Process Control Block OS record containing process state information
+Safe Sequence - Order in which all processes can finish safely
+Preemption - Forcibly reclaiming a resource where safe/possible
+Rollback - Returning process to an earlier safe state before retrying
+Page 42 of 45
+
+--- PAGE 44 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+42. Check Your Understanding
+1. Define deadlock in your own words and give one daily-life example.
+2. Draw a RAG for two processes and two resources that forms a deadlock.
+3. State and explain all four necessary deadlock conditions.
+4. Why does a cycle not always prove deadlock when resource types have multiple instances?
+5. Differentiate deadlock prevention and deadlock avoidance.
+6. Define safe state, unsafe state and deadlocked state.
+7. What are Available, Max, Allocation and Need in Banker’s Algorithm?
+8. Explain the role of a Wait-for Graph in deadlock detection.
+9. Explain two recovery methods after deadlock detection.
+10. Differentiate deadlock and starvation with one example each.
+EXAM POINT
+High-value exam diagrams: Resource-Allocation Graph, four-condition diagram, deadlock-handling methods, Banker’s safety flow, Wait-for Graph,
+and recovery methods.
+Page 43 of 45
+
+--- PAGE 45 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+43. Short Practice and Answer Check
+A. Very Short Questions
+1. Which condition means a process holds one resource while requesting another?
+2. Which prevention technique is commonly implemented using a global resource ordering?
+3. Does unsafe state always mean deadlock already exists?
+4. What is the formula for Need in Banker’s Algorithm?
+5. In a Wait-for Graph, what does P1→ P2 mean?
+ANSWER CHECK
+1. Hold and Wait. 2. Breaking Circular Wait. 3. No. 4. Need = Max - Allocation. 5. P1 is waiting for a resource held by P2.
+B. Mini Reasoning Exercise
+P1 holds R1 and requests R2. P2 holds R2 and requests R1. Both resources have one instance and cannot be forcibly taken away.
+Answer: Mutual Exclusion, Hold and Wait, No Preemption and Circular Wait are all present. The dependency forms a cycle, so P1 and P2 are
+deadlocked.
+Page 44 of 45
+
+--- PAGE 46 ---
+ENCS303 - Operating Systems | Unit 2 - Part III Deadlocks
+44. Part III at a Glance
+Deadlock
+Permanent waiting
+4 Conditions
+ME, H&W, NP, CW
+Handling
+Methods
+Prevention Avoidance Banker’s Detection + Recovery
+Figure 15: Complete learning map for Unit 2 - Part III.
+IMPORTANT
+Next Part:Unit 2 can next move toMemory Management: background, logical vs physical address space, swapping, contiguous allocation,
+paging, segmentation, and segmentation with paging.
+End of Unit 2 - Part III
+Deadlocks
+Page 45 of 45

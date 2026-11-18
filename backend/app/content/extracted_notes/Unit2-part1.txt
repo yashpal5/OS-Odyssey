@@ -1,0 +1,742 @@
+--- PAGE 1 ---
+OPERATING SYSTEMS
+ENCS303 - UNIT 2 - PART I
+Threads and Multithreading
+Beginner-friendly classroom notes: Thread overview, process vs thread, benefits, user
+and kernel threads, multithreading models, precedence graphs, Fork-Join, and Cobegin-Coend -
+explained with simple language, diagrams, daily-life examples, technical examples, and step-by-
+step illustrations.
+B.Tech Computer Science and Engineering
+Unit 2 scope: Part I only
+
+--- PAGE 2 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+Part I Learning Map
+WHAT YOU WILL LEARN
+By the end of this part, you should be able to:
+• explain what athread is and why a process may contain multiple
+threads;
+• distinguish aprocess from athread;
+• explain the mainbenefits of multithreading;
+• distinguish User-Level Threads (ULTs) from Kernel-Level
+Threads (KLTs);
+• explain Many-to-One, One-to-One, and Many-to-Manythread
+models;
+• read a simpleprecedence graph;
+• explain Fork-Join and Cobegin-Coend constructs using simple
+examples.
+What is a Thread? Why Multiple Threads? User vs Kernel Threads Thread Models
+Precedence Graph Fork-Join / Cobegin-Coend
+Figure 1: Learning sequence for Unit 2 - Part I.
+IMPORTANT
+Connection with Unit 1:In Unit 1, a thread was introduced only as the smallest execution path inside a process. In Unit 2, we now study
+threads in more detail: their benefits, where they are managed, and how multiple threads are mapped to the operating system kernel.
+Page 1 of 32
+
+--- PAGE 3 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+1. Thread - Overview
+DEFINITION
+A Thread is the smallest sequence of instructions that can be scheduled for execution inside a process. A process may contain one thread or many
+threads.
+IN SIMPLE WORDS
+Think of aprocess as a running applicationand threads as the different lines of work happening inside that application. The threads belong to
+the same process, so they can share many process resources.
+From Program to Process to Thread
+1. A program is a file containing instructions.
+2. When the program starts running, it becomes aprocess.
+3. Inside that process, execution happens through one or morethreads.
+DAILY-LIFE EXAMPLE
+Think of a restaurant kitchen as one process. Different workers may
+simultaneously prepare vegetables, cook food, and pack orders. The
+kitchen is one unit, but several activities are happening inside it.
+Those activities are like threads.
+Program
+Browser File
+Process
+Running
+Browser
+Thread 1
+User Interface
+Thread 2
+Network Work
+Thread 3
+Rendering
+Figure 2: A running process can contain multiple threads.
+Page 2 of 32
+
+--- PAGE 4 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+2. Single-Threaded and Multithreaded Processes
+Single-Threaded Process
+A single-threaded processhas only one execution path. It performs
+one sequence of instructions at a time.
+Single-Threaded Process
+Thread 1
+Figure 3: One process with one thread.
+Example: A very simple command-line program may read input, calcu-
+late a result, print it, and then finish using only one thread.
+Multithreaded Process
+A multithreaded processhas two or more threads. Different threads
+may work on different activities of the same application.
+Multithreaded Process
+Thread 1 Thread 2 Thread 3
+Figure 4: One process with multiple threads.
+Example: A browser may use different threads for user-interface work,
+page rendering, network operations, and other tasks.
+COMMON CONFUSION
+Multithreading does not automatically mean everything runs at exactly the same instant.On one CPU core, threads can make
+progress by taking turns very quickly. On multiple cores, some threads may actually execute in parallel.
+Page 3 of 32
+
+--- PAGE 5 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+3. What Does a Thread Have? What Does It Share?
+IN SIMPLE WORDS
+Threads of the same process share many process resources, but each thread also needs some private execution information so that the CPU can stop
+and later continue that thread correctly.
+Shared by Threads:Code / Program Instructions
+Shared by Threads:Data, Heap, Open Files and Process Resources
+Thread 1
+Thread ID
+Program Counter
+Registers
+Stack
+Thread 2
+Thread ID
+Program Counter
+Registers
+Stack
+Thread 3
+Thread ID
+Program Counter
+Registers
+Stack
+Figure 5: Threads share process resources but keep private execution state.
+Page 4 of 32
+
+--- PAGE 6 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+Item Shared among threads of same process? Meaning in simple words
+Code / Text Yes All threads can execute instructions belonging to the
+same program.
+Data and Heap Yes Threads can work with the same process data and
+dynamically allocated memory.
+Open Files Yes Threads can use files opened by their process.
+Program Counter No Each thread must remember its own next instruction.
+CPU Registers No Each thread needs its own saved CPU working values.
+Stack No Each thread needs its own function calls, local variables
+and return information.
+IMPORTANT
+Because threads share memory, communication between them can be efficient. But shared data must later be handled carefully to avoid incorrect
+simultaneous updates - that synchronization topic belongs toUnit 2 - Part II.
+Page 5 of 32
+
+--- PAGE 7 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+4. Process vs Thread
+Point Process Thread
+Basic meaning A program that is currently running An execution path inside a process
+Resource ownership Owns its process resources such as address space and open
+resources
+Uses many resources of the process to which it belongs
+Memory Different processes normally have separate address spacesThreads of the same process share the process address
+space
+Private execution
+state
+Has process-level state Each thread has its own program counter, registers and
+stack
+Creation / switching
+cost
+Generally heavier Generally lighter than creating or switching complete
+processes
+Communication Often needs IPC mechanisms between processes Can share process memory directly
+Failure effect One process is isolated from another more strongly A serious fault in one thread can affect the whole process
+Example Browser application process Rendering thread, UI thread, network-related thread in-
+side it
+DAILY-LIFE ANALOGY
+Process = one office.It has its own room, files and resources.Threads = employees inside that office.Employees share office resources but
+each employee has a separate current task and working notes.
+EXAM POINT
+A common exam statement is:Threads are lightweight compared with processes because threads of the same process share many
+resources. Do not write that a thread has no private information - it still has its own program counter, registers and stack.
+Page 6 of 32
+
+--- PAGE 8 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+5. Why Do We Need Multiple Threads?
+DEFINITION
+Multithreading means using multiple threads within a process so that the application can organize multiple activities and potentially improve
+responsiveness, resource use, and parallel execution.
+Benefits of
+Multithreading
+Responsiveness
+Resource Sharing
+Economy
+Better CPU / Core Use
+Parallelism on Multicore
+Organized Application Design
+Figure 6: Main benefits of multithreading.
+Page 7 of 32
+
+--- PAGE 9 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+6. Benefits of Threads - Explained One by One
+1. Responsiveness
+One part of an application can remain responsive while another part is
+busy.
+Example: A word processor can keep accepting typing while another
+thread checks spelling or saves data.
+2. Resource Sharing
+Threads of the same process naturally share code, data and open resources.
+Example: Two threads can work on different parts of the same in-memory
+document.
+3. Economy
+Creating and switching threads is usually less expensive than creating and
+switching full processes because many process resources are already shared.
+Meaning: Less additional system work may be required.
+4. Better Utilization
+If one thread is waiting for an operation, another thread may be able to
+perform useful work.
+Example: While one thread waits for network data, another thread can
+update the user interface.
+5. Scalability and Parallelism
+On a multicore processor, different runnable threads may execute on different
+CPU cores at the same time.
+Example: Four independent image-processing threads may use four CPU
+cores.
+6. Better Program Organization
+A complex application can be divided into separate logical activities.
+Example: A server can have different threads handling different client
+requests.
+COMMON CONFUSION
+Threads do not guarantee faster execution.Performance also depends on the number of CPU cores, the amount of independent work,
+synchronization overhead, memory behavior, and operating-system scheduling.
+Page 8 of 32
+
+--- PAGE 10 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+7. Multithreading - Real and Technical Examples
+Application Possible thread activities Why multiple threads help
+Web Browser User interface, network requests, page rendering, back-
+ground tasks
+A slow network request should not freeze the whole inter-
+face.
+Word Processor Typing/UI, auto-save, spell checking, background format-
+ting
+Background work can happen while the user continues
+editing.
+Media Player Read data, decode audio/video, display output, user con-
+trols
+Different activities form a pipeline and need timely re-
+sponse.
+Web Server Separate request-handling activities Multipleclientscanbeservedwithoutonerequestblocking
+all others.
+Game / Simulation Input, physics, rendering, audio, background loading Independent work can be organized and may use multiple
+cores.
+CLASSROOM ANALOGY
+Suppose a teacher has three assistants: one checks attendance, one distributes answer sheets, and one prepares the projector. If these activities are
+independent, they can make progress together instead of the teacher doing all three sequentially.
+KEY POINT
+The main idea is not “more threads are always better.” The useful idea is:separate work into suitable concurrent activities when doing so
+improves responsiveness or system use.
+Page 9 of 32
+
+--- PAGE 11 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+8. Concurrency vs Parallelism
+Concurrency
+DEFINITION
+Concurrency means multiple tasks make progress during overlap-
+ping periods of time.
+On one CPU core, the OS may rapidly switch between threads. They are
+not necessarily executing at the exact same instant, but their progress
+overlaps in time.
+Time
+T1 T2 T1 T2
+Figure 7: Concurrent progress by taking turns on one core.
+Parallelism
+DEFINITION
+Parallelism means two or more tasks actually execute at the same
+time using different processing units or cores.
+A multicore CPU can execute different runnable threads simultaneously if
+the program and workload allow it.
+Core 1
+Core 2
+Thread 1 executes
+Thread 2 executes
+Time
+Figure 8: Two threads executing simultaneously on two cores.
+IMPORTANT
+Concurrency is about dealing with multiple activities; parallelism is about simultaneous execution.A multithreaded program may be
+concurrent even on one core, and may become parallel on multiple cores.
+Page 10 of 32
+
+--- PAGE 12 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+9. Simple Numerical Illustration - Why Parallel Threads Can Help
+IN SIMPLE WORDS
+This is an idealized classroom illustration, not a CPU-scheduling formula. It assumes independent tasks and ignores thread-creation,
+synchronization and memory overhead.
+Given: Four independent tasks require 3 ms each.
+Case A - One worker executes them one after another
+Tsequential = 3 + 3 + 3 + 3 = 12 ms
+Case B - Four threads execute on four available cores
+If each thread gets one core and all four tasks are independent:
+Tideal parallel = max(3, 3, 3, 3) = 3 ms
+Ideal speedup
+Speedup = Tsequential
+Tparallel
+= 12 3 = 4×
+IMPORTANT
+In a real computer, the time will usually be more than 3 ms because thread management, synchronization, cache effects and other overheads exist.
+Therefore, 4 threads on 4 cores does not guarantee exactly 4x speedup.
+EXAM POINT
+Use this example only to understand the difference between sequential and ideal parallel execution. Do not treat it as a universal performance
+formula.
+Page 11 of 32
+
+--- PAGE 13 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+10. User-Level Threads and Kernel-Level Threads
+IN SIMPLE WORDS
+The main question is:Who knows about and manages the threads?A thread library in user space can manage user-level threads, while the
+operating-system kernel directly knows and schedules kernel-level threads.
+User Space- Applications and Thread Libraries
+Kernel Space- Operating System Kernel
+ULT 1
+ULT 2
+ULT 3
+KLT 1 KLT 2
+Figure 9: Threads may be managed in user space or directly by the kernel.
+Page 12 of 32
+
+--- PAGE 14 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+11. User-Level Threads (ULTs)
+DEFINITION
+ULT - User-Level Thread:A thread managed primarily by a thread library in user space rather than being individually managed as a kernel
+thread by the operating system.
+How it works:
+1. The application uses a user-space thread library.
+2. The library creates and manages user threads.
+3. The library decides which user thread should run on its available kernel
+execution context(s), depending on the model.
+4. Some thread operations can be completed without entering the kernel.
+ADVANTAGES
+• User-space thread operations can be very fast.
+• Thread policy can be customized by a runtime/library.
+• Some operations need less kernel involvement.
+ULT 1 ULT 2 ULT 3
+User-Space Thread Library / Runtime
+Operating-System Kernel
+Figure 10: User-level thread management occurs above the kernel.
+LIMITATIONS
+Limitations depend strongly on the mapping model. For example, in
+a pure Many-to-One model, blocking of the single kernel thread can
+block all mapped user threads, and true multicore parallelism is not
+available through that single kernel thread.
+KEY POINT
+Do not memorize “ULTs always block together.” That limitation specifically becomes severe in theMany-to-One model. The behavior depends on
+how user threads are mapped to kernel threads.
+Page 13 of 32
+
+--- PAGE 15 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+12. Kernel-Level Threads (KLTs)
+DEFINITION
+KLT - Kernel-Level Thread:A thread that is directly visible to and managed by the operating-system kernel as a schedulable execution entity.
+How it works:
+1. The kernel knows each kernel thread.
+2. The OS scheduler can schedule kernel threads.
+3. If one thread blocks, another thread may still be scheduled.
+4. Different kernel threads may run on different CPU cores.
+ADVANTAGES
+• Better support for multicore parallelism.
+• The kernel can schedule threads independently.
+• One blocked thread does not necessarily stop other threads of the
+process.
+Application / Process
+KLT 1 KLT 2 KLT 3
+Kernel Scheduler Knows the Threads
+Figure 11: Kernel threads are directly known to the OS kernel.
+LIMITATIONS
+Creating, switching, or managing kernel threads can require more
+operating-system involvement than operations performed entirely in
+user space.
+Page 14 of 32
+
+--- PAGE 16 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+13. User-Level vs Kernel-Level Threads
+Point User-Level Threads Kernel-Level Threads
+Main manager User-space library/runtime Operating-system kernel
+Kernel visibility Kernel may not individually see each ULT, depending on
+mapping
+Kernel directly knows each KLT
+Thread operations Can often be performed quickly in user space Usually involve kernel-managed objects/operations
+Blocking behavior Depends on mapping model; Many-to-One has strong
+blocking limitation
+Other kernel threads can normally still be scheduled
+Multicore use Depends on how ULTs map to KLTs Multiple KLTs can be scheduled on different cores
+Flexibility Runtime/library can implement custom management Scheduling is controlled by kernel mechanisms
+Overhead User-space operations can be lower overhead More kernel involvement generally means higher manage-
+ment cost
+COMMON CONFUSION
+ULT vs KLT is not the same as Process vs Thread.ULT and KLT describewhere/how threads are managed. Process vs thread
+describes the relationship between a resource-owning process and its execution paths.
+Page 15 of 32
+
+--- PAGE 17 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+14. Multithreading Models - Basic Idea
+DEFINITION
+A multithreading modeldescribes how user-level threads are mapped to kernel-level threads.
+Thread
+Models
+Many-to-One One-to-One
+Many-to-Many
+Figure 12: Three standard multithreading models.
+IN SIMPLE WORDS
+The easiest way to understand the models is to count the threads on theuser sideand thekernel side, then look at the mapping arrows.
+Page 16 of 32
+
+--- PAGE 18 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+15. Many-to-One Model
+DEFINITION
+In theMany-to-One model, many user-level threads are mapped to one kernel-level thread.
+ULT 1 ULT 2 ULT 3 ULT 4
+KLT 1
+Figure 13: Many user threads mapped to one kernel thread.
+ADVANTAGES
+• User thread management can be fast in user space.
+• The kernel manages only one kernel thread for this mapping.
+LIMITATIONS
+• If the single kernel thread blocks, all mapped user threads are
+unable to execute through it.
+• Multiple mapped user threads cannot execute truly in parallel on
+different cores through only one KLT.
+EXAM POINT
+Memory trick:Many ULTs→ One KLT. Easy to manage, but the single kernel thread becomes the main limitation.
+Page 17 of 32
+
+--- PAGE 19 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+16. One-to-One Model
+DEFINITION
+In theOne-to-One model, each user-level thread is mapped to its own kernel-level thread.
+ULT 1 ULT 2 ULT 3
+KLT 1 KLT 2 KLT 3
+Figure 14: Each user thread maps to a separate kernel thread.
+ADVANTAGES
+• Good support for multicore parallelism.
+• If one thread blocks, other kernel threads may still run.
+• Kernel can schedule each mapped thread independently.
+LIMITATIONS
+• Creating many user threads also creates many kernel-thread map-
+pings.
+• Kernel management cost can be higher than a pure user-level
+scheme.
+KEY POINT
+One-to-One is conceptually simple:one user thread gets one corresponding kernel thread.
+Page 18 of 32
+
+--- PAGE 20 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+17. Many-to-Many Model
+DEFINITION
+In theMany-to-Many model, many user-level threads are multiplexed over a set of kernel-level threads.
+ULT 1 ULT 2 ULT 3 ULT 4 ULT 5
+KLT 1 KLT 2 KLT 3
+Figure 15: Multiple user threads mapped across multiple kernel threads.
+ADVANTAGES
+• Can support many user threads without requiring one KLT for
+every ULT.
+• Can support parallel execution using multiple KLTs.
+• More flexible mapping than Many-to-One.
+LIMITATIONS
+• Mapping and runtime management are more complex.
+• The runtime and OS must coordinate available execution resources
+carefully.
+Page 19 of 32
+
+--- PAGE 21 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+18. Comparison of Multithreading Models
+Point Many-to-One One-to-One Many-to-Many
+Mapping Many ULTs→ 1 KLT 1 ULT → 1 KLT Many ULTs → multiple KLTs
+Kernel threads One for the mapped set Same count as mapped user threads A chosen pool/set of KLTs
+True multicore
+parallelism
+No, through the single KLT Yes Yes, up to available mapped KLTs/-
+cores
+Blocking concern Strong: single KLT may block all
+mapped ULTs
+Other KLTs can run Other KLTs can run
+Management com-
+plexity
+Simple conceptually Simple mapping, more kernel objects More complex mapping
+Main strength Low user-space management overhead Strong kernel scheduling and paral-
+lelism
+Flexibility and scalable mapping
+Main limitation Single-KLT bottleneck More kernel-thread overhead More complex implementation
+EXAM POINT
+If a question asks you todraw and explain multithreading models, always draw separate User Thread and Kernel Thread levels and show the
+mapping arrows. The arrows make the answer much clearer.
+Page 20 of 32
+
+--- PAGE 22 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+19. Precedence Graph
+DEFINITION
+A Precedence Graphis a directed graph that shows which tasks must finish before other tasks can start.
+IN SIMPLE WORDS
+Each node represents a task. An arrowT1→ T2 means T1 must complete beforeT2 can start. If two tasks have no dependency between them,
+they may be able to execute concurrently.
+T1
+T2 T3
+T4
+Figure 16: T2 and T3 can start afterT1; T4 waits for bothT2 and T3.
+DAILY-LIFE EXAMPLE
+To make tea: first boil water (T1). After that, you may prepare cups (T2) and arrange biscuits (T3) in parallel. Serving everything (T4) waits until
+the required earlier tasks are complete.
+Page 21 of 32
+
+--- PAGE 23 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+20. Precedence Graph - Step-by-Step Example
+Given: T1 = 2 ms. After T1, tasks T2 = 3 ms and T3 = 4 ms can start. TaskT4 = 1 ms starts only after bothT2 and T3 finish.
+Task Time Dependency
+T1 2 ms None
+T2 3 ms After T1
+T3 4 ms After T1
+T4 1 ms After both T2 and T3
+Step 1 - RunT1: T1 runs from 0 to 2 ms.
+Step 2 - Run independent tasks:After time 2,T2 and T3 can run together. T2 finishes at 5 ms;T3 finishes at 6 ms.
+Step 3 - Check the dependency ofT4: T4 needs both predecessors, so it cannot start at 5 ms. It waits untilT3 also finishes at 6 ms.
+Step 4 - FinishT4: T4 runs from 6 to 7 ms.
+Ideal completion time = 7 ms
+IMPORTANT
+If all tasks were forced to run sequentially, total work would be2 + 3 + 4 + 1 = 10 ms. The graph shows where parallel work is possible, but
+dependencies still limit the final completion time.
+Page 22 of 32
+
+--- PAGE 24 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+21. Fork-Join Concept
+DEFINITION
+Fork-Joinis a parallel-programming pattern in which one flow of executionforks into multiple concurrent tasks and laterjoins after those tasks
+finish.
+IN SIMPLE WORDS
+Fork = split the work. Join = wait and continue after all required child tasks finish.
+Main Task
+FORK
+Worker A Worker B Worker C
+JOIN
+Continue Main Task
+Figure 17: Fork creates parallel work; Join waits for the parallel work to finish.
+Page 23 of 32
+
+--- PAGE 25 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+22. Fork-Join - Easy Example
+DAILY-LIFE EXAMPLE
+A teacher has 90 answer sheets. She divides them among three assistants. This is thefork. Each assistant checks 30 sheets. The teacher waits until
+all three assistants finish, collects the checked sheets, and prepares the final result. This waiting/recombination point is thejoin.
+Technical example - Sum an array in parts
+Suppose an array is divided into three sections:
+1. Fork three worker tasks.
+2. Worker 1 sums section A.
+3. Worker 2 sums section B.
+4. Worker 3 sums section C.
+5. Join waits until all three partial sums are available.
+6. Main task adds the three partial sums.
+Section A
+Partial Sum SA
+Section B
+Partial Sum SB
+Section C
+Partial Sum SC
+JOIN and compute
+S = SA + SB + SC
+Figure 18: Fork-Join can split a large calculation into independent parts.
+COMMON CONFUSION
+Fork-Join is a programming/parallel-work pattern.Do not automatically confuse the word “fork” here with the Unix/Linuxfork() system
+call that creates a new process.
+Page 24 of 32
+
+--- PAGE 26 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+23. Cobegin-Coend Construct
+DEFINITION
+Cobegin-Coend is a notation used to show that a group of statements or tasks can execute concurrently. Execution continues aftercoend only
+when all tasks in the block are complete.
+cobegin
+Task A;
+Task B;
+Task C;
+coend;
+Continue with next statement;
+Meaning step by step:
+1. cobegin marks the beginning of concurrent activities.
+2. Task A, Task B and Task C are allowed to proceed concurrently if resources permit.
+3. coend acts like a meeting point.
+4. The next statement is executed after all activities inside the block finish.
+DAILY-LIFE EXAMPLE
+For a classroom event, three students simultaneously arrange chairs, connect the projector, and distribute handouts. The lecture begins only after
+all three preparation tasks are complete. The start is likecobegin; the common completion point is likecoend.
+Page 25 of 32
+
+--- PAGE 27 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+24. Cobegin-Coend - Visual Execution
+COBEGIN
+Task A Task B Task C
+COEND
+Next Statement
+Figure 19: Cobegin-Coend represents a concurrent block followed by a common continuation point.
+IMPORTANT
+The notation expresseslogical concurrency. Whether the tasks truly execute at the same instant depends on available CPU cores and the
+system’s scheduling/runtime behavior.
+Page 26 of 32
+
+--- PAGE 28 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+25. Fork-Join vs Cobegin-Coend
+Point Fork-Join Cobegin-Coend
+Main idea Dynamically split work into tasks and later wait/join Mark a block of tasks/statements that may proceed con-
+currently
+Start point Fork operation creates/splits parallel work cobegin starts the concurrent block
+Completion point Join waits for required child tasks coend waits for all tasks in the block
+Typical mental pic-
+ture
+Tree-like splitting and joining Parallel statements between two markers
+Easy analogy Divide answer sheets among assistants, then collect Several classroom preparations start together, then class
+begins
+KEY POINT
+Both concepts help express concurrent work. The important beginner idea is the same:some tasks can proceed independently, but later
+execution may need to wait until all required tasks finish.
+Page 27 of 32
+
+--- PAGE 29 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+26. Common Mistakes Students Make
+Common mistake Correct idea
+“A thread is a small process with
+completely separate memory.”
+Threads belong to a process and share many process resources.
+“Every thread shares everything.”Threads share code/data/resources but have private program counters, registers and stacks.
+“Multithreading always makes a
+program faster.”
+Speed depends on cores, workload, dependencies and overhead.
+“Concurrency and parallelism
+mean exactly the same thing.”
+Concurrency means overlapping progress; parallelism means simultaneous execution.
+“ULT means the operating system
+can never use multiple cores.”
+Multicore use depends on the ULT-to-KLT mapping; Many-to-Many can use multiple KLTs.
+“Many-to-One can use many CPU
+cores at once.”
+Its many ULTs share one KLT, so that mapping cannot provide true parallel execution through multiple
+KLTs.
+“In a precedence graph, all nodes
+can run together.”
+Dependencies shown by arrows must be respected.
+“Fork-Join fork is always the Unix
+fork() system call.”
+The syllabus concept here is a parallel work pattern; Unixfork() is a process-creation system call.
+Page 28 of 32
+
+--- PAGE 30 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+27. Part I Quick Recap
+QUICK RECAP
+• A thread is an execution path inside a process.
+• Threads of the same process share code, data, heap and open resources.
+• Each thread has its own thread ID, program counter, registers and
+stack.
+• Multithreadingcanimproveresponsiveness, organizationandmulticore
+use.
+• ULTsare managed mainly in user space;KLTsare directly managed
+by the kernel.
+• Many-to-One: many ULTs map to one KLT.
+• One-to-One: each ULT maps to one KLT.
+• Many-to-Many: many ULTs are mapped across multiple KLTs.
+• A precedence graphshows task dependencies.
+• Fork-Joinsplits work and later waits for completion.
+• Cobegin-Coend marks a block of concurrent tasks and a common
+completion point.
+Important Full Forms and Terms
+Term Full Form Meaning
+ULT User-Level Thread Thread managed mainly in user space by a library/runtime
+KLT Kernel-Level Thread Thread directly visible to and managed by the OS kernel
+PC Program Counter Holds the location of the next instruction for a thread
+CPU Central Processing Unit Executes program instructions
+Concurrency - Multiple activities make progress in overlapping time
+Parallelism - Multiple activities execute simultaneously
+Page 29 of 32
+
+--- PAGE 31 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+28. Check Your Understanding
+1. Define a thread in simple words. What does a thread share with other threads of the same process?
+2. Write any four benefits of multithreading with one example.
+3. Differentiate User-Level Threads and Kernel-Level Threads.
+4. Draw and explain Many-to-One, One-to-One and Many-to-Many models.
+5. What does an arrowT1→ T2 mean in a precedence graph?
+6. Explain Fork-Join using one daily-life example.
+7. What is the purpose ofcoend in a Cobegin-Coend construct?
+8. Distinguish concurrency from parallelism.
+EXAM POINT
+High-value exam diagrams:Process with multiple threads, shared/private thread resources, ULT vs KLT, all three multithreading models,
+precedence graph, Fork-Join, and Cobegin-Coend.
+Page 30 of 32
+
+--- PAGE 32 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+29. Short Practice and Answer Check
+A. Very Short Questions
+1. Which memory area is private to each thread: heap or stack?
+2. In which model do many user threads map to one kernel thread?
+3. Which model gives each ULT its own KLT?
+4. If T1→ T2, can T2 start before T1 finishes?
+5. What operation waits for forked tasks to finish?
+Answer Check
+1. Stack.
+2. Many-to-One.
+3. One-to-One.
+4. No.
+5. Join.
+B. Mini Precedence Exercise
+A = 2 ms. After A, tasks B = 2 ms and C = 5 ms can run in parallel. TaskD = 1 ms starts after both finish. Assume enough processing resources and
+ignore overhead.
+Answer: A finishes at 2 ms.B finishes at 4 ms;C finishes at 7 ms.D waits for C, then runs 7-8 ms. Therefore, ideal completion time= 8 ms .
+KEY POINT
+For classroom teaching, ask students first:“Which tasks are independent, and which task is waiting for whom?”Once they identify
+dependencies, precedence-graph questions become much easier.
+Page 31 of 32
+
+--- PAGE 33 ---
+ENCS303 - Operating Systems | Unit 2 - Part I Threads and Multithreading
+30. Part I at a Glance
+Thread
+Execution path inside process
+Benefits
+Responsive, economical, scalable
+Thread Management
+ULT vs KLT
+Mapping Models
+M:1, 1:1, M:M
+Precedence Graph
+Who depends on whom?
+Parallel Constructs
+Fork-Join / Cobegin-Coend
+Figure 20: Complete learning map for Unit 2 - Part I.
+IMPORTANT
+Next Part: Unit 2 - Part II will move from “multiple execution paths” to the problem ofsafe cooperation and synchronization: IPC
+background, Critical-Section Problem, synchronization hardware, semaphores, classical synchronization problems, critical regions, monitors and
+message passing.
+End of Unit 2 - Part I
+Threads and Multithreading
+Page 32 of 32

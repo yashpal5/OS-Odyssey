@@ -4,73 +4,189 @@
     "unit": 2,
     "topic_id": "critical-section",
     "type": "mcq",
-    "prompt": "Which of the following is NOT one of the three mandatory criteria required to solve the Critical Section Problem?",
+    "prompt": "Which of the following is NOT one of the three mandatory criteria for any valid solution to the Critical Section problem?",
     "options": [
-      "Starvation Freedom via strict FIFO order",
       "Mutual Exclusion",
       "Progress",
-      "Bounded Waiting"
+      "Bounded Waiting",
+      "Priority Inversion"
     ],
-    "correct_answer": "Starvation Freedom via strict FIFO order",
-    "explanation": "The three formal requirements specified by Dijkstra and Silberschatz are Mutual Exclusion, Progress, and Bounded Waiting. Strict FIFO order is one possible implementation mechanism, but is not a mandatory requirement of the general problem definition.",
-    "difficulty": "intermediate"
+    "correct_answer": "Priority Inversion",
+    "explanation": "The three necessary and sufficient criteria are Mutual Exclusion, Progress, and Bounded Waiting. Priority inversion is a scheduling hazard, not a solution criterion.",
+    "difficulty": "beginner"
   },
   {
     "id": "u2-q02",
     "unit": 2,
-    "topic_id": "bankers-algorithm",
-    "type": "mcq",
-    "prompt": "In Banker's Algorithm, what does an 'Unsafe State' signify?",
-    "options": [
-      "Deadlock is not guaranteed yet, but the OS cannot prevent eventual deadlock under worst-case requests",
-      "The system is currently deadlocked with circular waiting",
-      "A segmentation fault has occurred in memory",
-      "Resource allocation has exceeded the physical capacity"
-    ],
-    "correct_answer": "Deadlock is not guaranteed yet, but the OS cannot prevent eventual deadlock under worst-case requests",
-    "explanation": "An unsafe state is NOT synonymous with deadlock; rather, an unsafe state is one from which the system might enter deadlock if all processes simultaneously demand their maximum declared resource allocations.",
+    "topic_id": "semaphores",
+    "type": "numerical",
+    "prompt": "A counting semaphore S is initialized to 7. Then, 20 wait() operations and 15 signal() operations are performed on S in some arbitrary order. What is the final value of semaphore S?",
+    "correct_answer": 2.0,
+    "explanation": "Initial value = 7.\nEach wait() decrements S by 1: -20.\nEach signal() increments S by 1: +15.\nFinal S = 7 - 20 + 15 = 2.0.",
     "difficulty": "intermediate"
   },
   {
     "id": "u2-q03",
     "unit": 2,
-    "topic_id": "semaphores",
-    "type": "numerical",
-    "prompt": "A counting semaphore S is initialized to 7. Then, 20 wait() operations and 15 signal() operations are performed on S. What is the final value of semaphore S?",
-    "correct_answer": 2.0,
-    "explanation": "Initial value = 7. Each wait() decrements by 1: 7 - 20 = -13. Each signal() increments by 1: -13 + 15 = 2.0.",
-    "difficulty": "intermediate"
+    "topic_id": "deadlock-characterization",
+    "type": "mcq",
+    "prompt": "Which condition is necessary for a Deadlock to occur where a process must be holding at least one resource while waiting to acquire additional resources held by others?",
+    "options": [
+      "Hold and Wait",
+      "Mutual Exclusion",
+      "Circular Wait",
+      "No Preemption"
+    ],
+    "correct_answer": "Hold and Wait",
+    "explanation": "Hold and Wait requires that a process hold at least one resource while concurrently requesting other resources that are currently allocated to other processes.",
+    "difficulty": "beginner"
   },
   {
     "id": "u2-q04",
     "unit": 2,
-    "topic_id": "contiguous-allocation",
-    "type": "mcq",
-    "prompt": "In dynamic memory partition allocation, which algorithm searches the entire list of free holes and selects the smallest hole that is large enough to satisfy the request?",
-    "options": [
-      "Best-Fit",
-      "First-Fit",
-      "Worst-Fit",
-      "Next-Fit"
-    ],
-    "correct_answer": "Best-Fit",
-    "explanation": "Best-Fit searches the entire memory hole list to locate the smallest hole that satisfies the process size. While this minimizes leftover space in that partition, it produces tiny, unusable external fragments.",
+    "topic_id": "bankers-algorithm",
+    "type": "numerical",
+    "prompt": "In Banker's Algorithm, a system has 5 instances of a resource. Process P0 has Max = 4, Current Allocation = 2. What is the remaining Need for process P0?",
+    "correct_answer": 2.0,
+    "explanation": "Need = Max - Allocation. Need = 4 - 2 = 2.0.",
     "difficulty": "beginner"
   },
   {
     "id": "u2-q05",
     "unit": 2,
-    "topic_id": "deadlock-characterization",
+    "topic_id": "bankers-algorithm",
     "type": "mcq",
-    "prompt": "Which of the following is NOT one of Coffman's four necessary conditions for deadlock?",
+    "prompt": "If a system is in an 'Unsafe State' under Banker's algorithm, what does it mean?",
     "options": [
-      "Preemption of allocated resources by lower priority tasks",
-      "Mutual Exclusion",
-      "Hold and Wait",
-      "Circular Wait"
+      "A deadlock is possible, but the system is not necessarily currently deadlocked.",
+      "All processes are currently deadlocked.",
+      "The system cannot allocate any memory.",
+      "A hardware bus fault has occurred."
     ],
-    "correct_answer": "Preemption of allocated resources by lower priority tasks",
-    "explanation": "Coffman's four conditions are: 1. Mutual Exclusion, 2. Hold and Wait, 3. No Preemption (resources cannot be forcibly taken away), and 4. Circular Wait. Preemption breaks deadlock rather than causing it.",
+    "correct_answer": "A deadlock is possible, but the system is not necessarily currently deadlocked.",
+    "explanation": "An unsafe state is not equivalent to a deadlock. An unsafe state simply means the operating system cannot guarantee that all processes will finish if they simultaneously request their maximum claims. Deadlock is a subset of unsafe states.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u2-q06",
+    "unit": 2,
+    "topic_id": "contiguous-allocation",
+    "type": "mcq",
+    "prompt": "Which dynamic storage-allocation strategy allocates the smallest free hole that is big enough for the request, leaving behind tiny unusable holes?",
+    "options": [
+      "Best Fit",
+      "First Fit",
+      "Worst Fit",
+      "Next Fit"
+    ],
+    "correct_answer": "Best Fit",
+    "explanation": "Best Fit searches the entire list of free holes and picks the smallest hole that satisfies the request. This minimizes wasted space in that block but produces tiny, scattered fragments that cannot satisfy future requests.",
+    "difficulty": "beginner"
+  },
+  {
+    "id": "u2-q07",
+    "unit": 2,
+    "topic_id": "paging",
+    "type": "numerical",
+    "prompt": "In a paging system, the page size is 2 KB (2048 bytes). A process generates a logical address 5320. What is the page number?",
+    "correct_answer": 2.0,
+    "explanation": "Page Number = floor(Logical Address / Page Size) = floor(5320 / 2048) = floor(2.5976) = 2.0. (Offset is 5320 - 2 * 2048 = 1224).",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u2-q08",
+    "unit": 2,
+    "topic_id": "paging",
+    "type": "numerical",
+    "prompt": "In the same system (Page size 2048 bytes, Logical Address 5320), what is the page offset (in bytes)?",
+    "correct_answer": 1224.0,
+    "explanation": "Offset d = Logical Address mod Page Size = 5320 mod 2048 = 5320 - (2 * 2048) = 5320 - 4096 = 1224.0 bytes.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u2-q09",
+    "unit": 2,
+    "topic_id": "critical-section",
+    "type": "viva",
+    "prompt": "Explain Peterson's algorithm. Why does it fail on modern out-of-order superscalar processors without memory barriers?",
+    "options": [
+      "Modern CPUs reorder independent store and load instructions; without a memory barrier, flag and turn writes become visible out-of-order.",
+      "Peterson's algorithm requires hardware interrupts to be disabled permanently.",
+      "It only works with 3 or more processes.",
+      "It causes mutual exclusion to be violated by allocating duplicate memory."
+    ],
+    "correct_answer": "Modern CPUs reorder independent store and load instructions; without a memory barrier, flag and turn writes become visible out-of-order.",
+    "explanation": "Peterson's algorithm relies on strict sequential consistency of reads and writes to 'flag' and 'turn'. Modern processors reorder memory operations for pipeline performance, allowing both threads to read flag[j]==false before their writes become visible, violating mutual exclusion unless explicit memory barriers (fences) are used.",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "u2-q10",
+    "unit": 2,
+    "topic_id": "deadlock-characterization",
+    "type": "true_false",
+    "prompt": "If a Resource Allocation Graph contains a cycle and every resource type has exactly one single instance, then a deadlock definitely exists.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct_answer": "True",
+    "explanation": "True. For single-instance resource systems, a cycle in the Resource Allocation Graph is both a necessary and sufficient condition for deadlock.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u2-q11",
+    "unit": 2,
+    "topic_id": "synchronization",
+    "type": "numerical",
+    "prompt": "A counting semaphore S is initialized to 7. A sequence of operations is executed: 12 P() [wait] operations and 8 V() [signal] operations. What is the final value of semaphore S?",
+    "correct_answer": 3.0,
+    "explanation": "S_final = S_initial - wait_count + signal_count = 7 - 12 + 8 = 3.0. Since value is positive (3), 3 more processes can enter without blocking.",
+    "difficulty": "beginner"
+  },
+  {
+    "id": "u2-q12",
+    "unit": 2,
+    "topic_id": "deadlock-avoidance",
+    "type": "numerical",
+    "prompt": "A system has 4 processes sharing 11 tape drives. Each process requires a maximum of 3 tape drives to complete. What is the MINIMUM number of tape drives required to guarantee that deadlock can NEVER occur?",
+    "correct_answer": 9.0,
+    "explanation": "Formula: Total R >= Sum(Max_i - 1) + 1. For 4 processes needing max 3 each: R >= 4*(3 - 1) + 1 = 4*2 + 1 = 9 tape drives. With 11 drives, the system is always deadlock-free.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u2-q13",
+    "unit": 2,
+    "topic_id": "deadlock-avoidance",
+    "type": "numerical",
+    "prompt": "Consider a system with 3 processes P0, P1, P2 and single resource type with 12 instances. Allocation: P0=2, P1=4, P2=3. Max demand: P0=7, P1=6, P2=9. How many available resource instances are currently free in the system?",
+    "correct_answer": 3.0,
+    "explanation": "Total allocated = 2 + 4 + 3 = 9. Available = Total - Allocated = 12 - 9 = 3 instances. (P1 needs 6 - 4 = 2 <= 3, so P1 can run safely!).",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u2-q14",
+    "unit": 2,
+    "topic_id": "threads",
+    "type": "numerical",
+    "prompt": "According to Amdahl's Law, if 75% of an application is parallelizable (P = 0.75) and 25% is serial (S = 0.25), what is the THEORETICAL MAXIMUM speedup achievable on an infinite number of processor cores (as N -> infinity)?",
+    "correct_answer": 4.0,
+    "explanation": "Speedup_max = 1 / S = 1 / (1 - P) = 1 / 0.25 = 4.0x maximum speedup regardless of how many cores are added.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u2-q15",
+    "unit": 2,
+    "topic_id": "deadlock-characterization",
+    "type": "viva",
+    "prompt": "State the four necessary and sufficient Coffman conditions for a deadlock to occur.",
+    "options": [
+      "1. Mutual Exclusion, 2. Hold and Wait, 3. No Preemption, 4. Circular Wait",
+      "1. Race Condition, 2. Critical Section, 3. Starvation, 4. Aging",
+      "1. First-Fit, 2. Best-Fit, 3. Worst-Fit, 4. Compaction",
+      "1. Paging, 2. Segmentation, 3. TLB Miss, 4. Page Fault"
+    ],
+    "correct_answer": "1. Mutual Exclusion, 2. Hold and Wait, 3. No Preemption, 4. Circular Wait",
+    "explanation": "Deadlock can occur if and only if all four Coffman conditions hold simultaneously. Breaking any one of these conditions prevents deadlock.",
     "difficulty": "beginner"
   }
 ]

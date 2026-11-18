@@ -1,0 +1,871 @@
+--- PAGE 1 ---
+OPERATING SYSTEMS
+ENCS303 - UNIT 3 - PART III
+Secondary-Storage Structure
+CLASSROOM-READY NOTES Beginner-friendly notes coveringDisk Structure, Disk Scheduling, Disk Management,
+Swap Space Management and Disk Reliability. Every major idea is explained using simple language, a daily-life example, a
+technical example, diagrams, comparisons, and step-by-step solved numericals.
+B.Tech Computer Science and Engineering
+Unit 3 scope: Part III - Secondary-Storage Structure only
+
+--- PAGE 2 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+Part III Learning Map
+WHAT YOU WILL LEARN
+By the end of this part, you should be able to:
+• explain why secondary storage is required and how a magnetic disk is
+organized;
+• identify platters, tracks, sectors, cylinders, read/write heads and disk
+arms;
+• explain seek time, rotational latency and transfer time;
+• explain why disk scheduling is required;
+• solve FCFS, SSTF, SCAN and C-SCAN disk-scheduling numericals
+step by step;
+• explain basic disk-management operations such as formatting and
+partitioning;
+• explain swap-space management and its relation to virtual memory;
+• explain disk reliability, bad blocks, redundancy, backup and basic
+RAID concepts.
+Disk
+Structure
+Disk
+Access Time
+Disk
+Scheduling
+Disk
+Management
+Swap Space
+Management
+Disk
+Reliability
+Figure 1: Teaching sequence for Unit 3 - Part III.
+Page 1 of 48
+
+--- PAGE 3 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+1. Secondary Storage - Basic Idea
+DEFINITION
+Secondary storageis non-volatile storage used to keep programs and data permanently even when electrical power is removed.
+IN SIMPLE WORDS
+RAM is fast, but it loses its contents when power is turned off. Secondary storage keeps data for a long time. Examples include HDDs, SSDs
+and other persistent storage devices. In this part, disk-structure and disk-scheduling explanations mainly use the traditional magnetic disk model
+because head movement is important there.
+DAILY-LIFE EXAMPLE
+Think of your study table and cupboard. The table is like RAM: only a limited amount of material is kept there for immediate work. The cupboard
+is like secondary storage: it stores books and files for later use.
+TECHNICAL EXAMPLE
+When a laptop is switched off, files stored on the SSD/HDD remain available. When the laptop boots again, the operating system loads required
+programs and data from secondary storage into RAM.
+KEY POINT
+Primary memory is mainly forcurrent execution; secondary storage is mainly forpersistent storage.
+Page 2 of 48
+
+--- PAGE 4 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+2. Primary Memory vs Secondary Storage
+Point Primary Memory (RAM) Secondary Storage
+Main purpose Hold currently needed instructions/data Store data and programs for long-term use
+Volatility Usually volatile Non-volatile
+Speed Very fast Slower than RAM
+Capacity Relatively smaller Usually much larger
+CPU access CPU can access main memory directly Data normally reaches CPU through I/O and memory
+hierarchy
+Example DDR RAM HDD, SSD
+COMMON CONFUSION
+Virtual memory is not a replacement for RAM.It uses secondary storage to extend the effective address space, but disk/SSD access is much
+slower than RAM access.
+Page 3 of 48
+
+--- PAGE 5 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+3. Magnetic Disk - Physical Structure
+DEFINITION
+A traditional magnetic disk consists of one or more rotatingplatters. Data is stored magnetically on platter surfaces and read/written using
+read/write headsattached to an actuator arm.
+Rotating platter with concentric tracks
+Actuator arm
+Read/write head
+Spindle
+Figure 2: Simplified physical view of a magnetic disk.
+DAILY-LIFE EXAMPLE
+Imagine a record player. A circular disc rotates while a movable arm reaches different positions on the disc. A magnetic disk follows a similar
+physical idea, although its electronics and data organization are far more precise.
+TECHNICAL EXAMPLE
+The disk controller positions the head over the required track, waits for the desired sector to rotate under the head, and then transfers data.
+Page 4 of 48
+
+--- PAGE 6 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+4. Important Disk Terms - Track, Sector and Cylinder
+Term Meaning in simple words Easy way to imagine it
+Platter Circular surface that stores magnetic data One circular plate
+Track Concentric circular path on a platter surface One circular lane on the plate
+Sector A subdivision of a track that stores a block of data A slice/portion of a circular lane
+Cylinder Same-radius tracks across multiple platter surfaces Vertically aligned tracks
+Read/Write Head Component that reads/writes magnetic information The “reader” positioned above a surface
+Disk Arm Mechanism that moves heads across tracks Movable arm reaching inner/outer tracks
+DAILY-LIFE EXAMPLE
+Think of a multi-floor circular parking building. Atrack is like one circular driving lane, asector is like a parking zone within that lane, and a
+cylinder is like vertically aligned zones at the same radius across floors.
+EXAM POINT
+Do not write that a cylinder is a physical cylinder-shaped object inside the disk. It is alogical grouping of tracks at the same radius on
+different platter surfaces.
+Page 5 of 48
+
+--- PAGE 7 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+5. Logical Blocks and the OS View
+IN SIMPLE WORDS
+Modern operating systems usually work with logical block addresses rather than asking applications to specify physical track and sector details
+directly. The disk/controller maps logical block numbers to physical locations.
+File / Application File System / OS Logical Block Address Disk Controller / Physical Storage
+Figure 3: The OS normally uses logical blocks instead of physical disk geometry directly.
+TECHNICAL EXAMPLE
+A file-system request may identify logical blocks. The storage controller translates these into the internal locations needed by the device.
+Page 6 of 48
+
+--- PAGE 8 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+6. Disk Access Time - Why Location Matters
+IN SIMPLE WORDS
+For a magnetic disk, reading data is not only an electronic operation. Mechanical movement and platter rotation also take time.
+Main components:
+1. Seek Time: time required to move the read/write head to the required track.
+2. Rotational Latency: waiting time for the required sector to rotate under the head.
+3. Transfer Time:time required to actually transfer the data once the correct sector is under the head.
+Disk Access Time≈ Seek Time+Rotational Latency+Transfer Time
+DAILY-LIFE EXAMPLE
+Suppose a librarian must fetch a book. First she walks to the correct shelf (seek time), then finds the correct book position on that shelf
+(rotational-latency-like waiting), then hands the book to you (transfer time).
+TECHNICAL EXAMPLE
+If the head is far from the requested track, seek time increases. Disk-scheduling algorithms therefore try to reduce unnecessary head movement.
+Page 7 of 48
+
+--- PAGE 9 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+7. Disk Access Time - Simple Numerical
+DEFINITION
+This example is only to understand the components of magnetic-disk access time.
+Given:
+• Seek Time = 8 ms
+• Rotational Latency = 4.2 ms
+• Transfer Time = 0.8 ms
+Step 1 - Write the relation
+Taccess = Tseek + Trotation + Ttransf er
+Step 2 - Substitute values
+Taccess = 8 + 4 .2 + 0.8
+Step 3 - Calculate
+Taccess = 13 ms
+KEY POINT
+The exact access-time model in real storage systems can include controller, queueing and cache effects. This simple formula is used here to build the
+basic concept.
+Page 8 of 48
+
+--- PAGE 10 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+8. Why Disk Scheduling Is Required
+DEFINITION
+Disk Schedulingis the OS technique of deciding the order in which pending disk I/O requests should be serviced.
+IN SIMPLE WORDS
+Many processes may request different disk locations. If the head moves randomly back and forth, seek time can become large. A scheduling
+algorithm chooses an order intended to improve movement, response or fairness.
+DAILY-LIFE EXAMPLE
+A delivery person has packages for many houses. Visiting houses in completely random order may cause unnecessary travel. A better route can
+reduce movement. Disk scheduling applies a similar idea to head movement.
+TECHNICAL EXAMPLE
+Suppose requests are waiting for tracks 98, 183, 37, 122, 14, 124, 65 and 67, while the head is currently at 53. Different scheduling algorithms
+choose different service orders and therefore produce different total head movement.
+Page 9 of 48
+
+--- PAGE 11 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+9. Disk-Scheduling Criteria
+Criterion Meaning Desired direction
+Head Movement Total track/cylinder distance travelled by the head Usually minimize
+Seek Time Time spent moving to requested tracks Usually minimize
+Throughput Number of requests completed per unit time Maximize
+Average Response /
+Waiting
+How long requests wait before service Reduce when possible
+Fairness Prevent some requests from waiting indefinitely Improve
+Predictability Avoid extremely irregular waiting behavior Improve
+IMPORTANT
+A scheduling algorithm is not judged only by one number. For example, a method may reduce head movement but still create unfair waiting for
+some requests.
+Page 10 of 48
+
+--- PAGE 12 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+10. Common Numerical Used for All Algorithms
+We will use the same request queue to compare FCFS, SSTF, SCAN and C-SCAN.
+Request Queue: 98, 183, 37, 122, 14, 124, 65, 67
+Initial Head Position:53
+Disk Range: 0 to 199
+IN SIMPLE WORDS
+For each algorithm, we will write the service order, calculate every movement using absolute difference, and add the movements.
+Head Movement=|Next Track−Current Track|
+Page 11 of 48
+
+--- PAGE 13 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+11. FCFS Disk Scheduling - First Come, First Served
+DEFINITION
+FCFS services disk requests in the same order in which they arrive in the request queue.
+IN SIMPLE WORDS
+No attempt is made to choose a nearby track. The oldest waiting request is handled first.
+DAILY-LIFE EXAMPLE
+A normal queue at a billing counter: the first person who enters the line is served first, even if another customer has a very small bill.
+TECHNICAL EXAMPLE
+If the pending queue is 98, 183, 37, 122, ... the disk head follows exactly that order, regardless of distance from the current head position.
+Advantages
+• Very simple to implement.
+• Fair by arrival order.
+• No starvation due to reordering.
+Limitation
+• May produce very large head movement and poor average seek time.
+Page 12 of 48
+
+--- PAGE 14 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+12. FCFS Numerical - Step by Step
+Service order:
+53→ 98→ 183→ 37→ 122→ 14→ 124→ 65→ 67
+From To Movement
+53 98 45
+98 183 85
+183 37 146
+37 122 85
+122 14 108
+14 124 110
+124 65 59
+65 67 2
+Total 640 tracks
+FCFS Total Head Movement= 640 tracks
+EXAM POINT
+Always show the movement calculation. Do not write only the final total, because one wrong service order can change the complete answer.
+Page 13 of 48
+
+--- PAGE 15 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+13. SSTF - Shortest Seek Time First
+DEFINITION
+SSTF selects the pending request that is closest to the current head position.
+IN SIMPLE WORDS
+At every decision point, ask: “Which waiting track requires the least movement from where the head is now?”
+DAILY-LIFE EXAMPLE
+A delivery person chooses the nearest pending house next instead of following arrival order.
+TECHNICAL EXAMPLE
+At head position 53, requests 65 and 37 are nearby. 65 is 12 tracks away while 37 is 16 tracks away, so SSTF first selects 65.
+Advantages
+• Often significantly reduces head movement compared with FCFS.
+• Usually improves average seek time for many workloads.
+Limitation - Starvation
+• A far-away request may wait for a long time if new nearby requests keep arriving.
+Page 14 of 48
+
+--- PAGE 16 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+14. SSTF Numerical - Selection Order
+Starting at 53:
+1. Nearest request = 65 (distance 12).
+2. From 65, nearest = 67 (distance 2).
+3. From 67, nearest = 37 (distance 30).
+4. From 37, nearest = 14 (distance 23).
+5. From 14, nearest = 98 (distance 84).
+6. From 98, nearest = 122 (distance 24).
+7. From 122, nearest = 124 (distance 2).
+8. Remaining request = 183 (distance 59).
+Service order:
+53→ 65→ 67→ 37→ 14→ 98→ 122→ 124→ 183
+Page 15 of 48
+
+--- PAGE 17 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+15. SSTF Numerical - Total Movement
+From To Movement
+53 65 12
+65 67 2
+67 37 30
+37 14 23
+14 98 84
+98 122 24
+122 124 2
+124 183 59
+Total 236 tracks
+SSTF Total Head Movement= 236 tracks
+Average movement per request:
+236/8 = 29 .5 tracks/request
+KEY POINT
+This example shows why SSTF often reduces movement. But lower movement does not remove its starvation risk.
+Page 16 of 48
+
+--- PAGE 18 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+16. SCAN Disk Scheduling - Elevator Algorithm
+DEFINITION
+In SCAN, the disk head moves in one direction, servicing requests along the way. When it reaches the end in that direction, it reverses and services
+requests in the opposite direction.
+DAILY-LIFE EXAMPLE
+An elevator moving upward serves requested floors on the way up. After reaching the top end of its current direction, it reverses and serves floors
+while moving down.
+TECHNICAL EXAMPLE
+If the head starts at 53 and is initially moving toward higher track numbers, it services 65, 67, 98, 122, 124 and 183, continues toward track 199,
+then reverses to service lower requests.
+IMPORTANT
+In a numerical, theinitial direction must be stated. A different starting direction can produce a different total movement.
+Page 17 of 48
+
+--- PAGE 19 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+17. SCAN Numerical - Step by Step
+For this example, assume the head initially movestoward higher track numbers. Higher requests:
+65, 67, 98, 122, 124, 183
+Lower requests:
+37, 14
+The head moves upward, reaches the upper end 199, then reverses.
+53→ 65→ 67→ 98→ 122→ 124→ 183→ 199→ 37→ 14
+Movement can be grouped:
+53→ 199 = 146
+199→ 14 = 185
+Therefore:
+146 + 185 = 331 tracks
+EXAM POINT
+Some textbooks/teachers use LOOK instead of travelling to the physical end. Always follow the exact algorithm/direction specified in the question.
+Page 18 of 48
+
+--- PAGE 20 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+18. C-SCAN - Circular SCAN
+DEFINITION
+C-SCAN services requests while moving in one direction only. After reaching one end, the head jumps to the other end and again services requests
+in the same direction.
+IN SIMPLE WORDS
+SCAN goes “up and then down.” C-SCAN goes “up, jump to start, then up again.”
+DAILY-LIFE EXAMPLE
+Imagine a circular bus route. The bus moves in one fixed direction. After the last stop, it returns to the starting side and again follows the same
+direction. This gives more uniform directional service.
+TECHNICAL EXAMPLE
+With upward movement, the head services all higher requests, reaches track 199, jumps to track 0, then continues upward to service 14 and 37.
+Main advantage:more uniform waiting behavior across track locations than ordinary SCAN in many cases.
+Page 19 of 48
+
+--- PAGE 21 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+19. C-SCAN Numerical - Step by Step
+Initial direction:toward higher tracks.
+53→ 65→ 67→ 98→ 122→ 124→ 183→ 199
+Then circular return:
+199→ 0
+Then continue upward:
+0→ 14→ 37
+Calculate movement:
+53→ 199 = 146
+199→ 0 = 199
+0→ 37 = 37
+Therefore:
+146 + 199 + 37 = 382 tracks
+KEY POINT
+In C-SCAN, the circular jump is normally included when calculating total head movement unless the question explicitly defines a different convention.
+Page 20 of 48
+
+--- PAGE 22 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+20. FCFS vs SSTF vs SCAN vs C-SCAN
+Algorithm Selection idea Main strength Main limitation
+FCFS Arrival order Very simple and arrival-
+order fair
+Large head movement possible
+SSTF Nearest request first Often lowers seek move-
+ment
+Far requests may starve
+SCAN Sweep in one direction,
+then reverse
+Good balance of move-
+ment/fairness
+Direction/end movement matters
+C-SCAN Service one direction
+only, circular restart
+More uniform direc-
+tional waiting
+Circular jump adds movement
+For our common example:
+Algorithm Total Movement Average per 8 Requests
+FCFS 640 80.0
+SSTF 236 29.5
+SCAN (upward first) 331 41.375
+C-SCAN (upward) 382 47.75
+IMPORTANT
+Do not conclude that SSTF is always the “best.” Workload, fairness and starvation risk also matter.
+Page 21 of 48
+
+--- PAGE 23 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+21. LOOK and C-LOOK - Brief Awareness
+IN SIMPLE WORDS
+LOOK and C-LOOK are common extensions of SCAN/C-SCAN. They avoid travelling all the way to the physical disk end when no request exists
+there.
+• LOOK: move in one direction only as far as the last pending request, then reverse.
+• C-LOOK: move in one direction to the last pending request, then jump to the lowest pending request and continue in the same direction.
+DAILY-LIFE EXAMPLE
+An elevator does not need to go to floor 20 if the highest requested floor is 14. It can reverse at 14. That captures the intuition of LOOK.
+EXAM POINT
+Your core lab/syllabus comparison focuses on FCFS, SSTF, SCAN and C-SCAN. LOOK/C-LOOK are included only as useful awareness, not as the
+main numerical focus here.
+Page 22 of 48
+
+--- PAGE 24 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+22. Disk Scheduling and SSDs - Important Clarification
+IN SIMPLE WORDS
+Traditional disk-scheduling algorithms are especially important for magnetic HDDs because a physical head must move. SSDs have no moving
+read/write head, so seek-distance minimization is not the same performance issue.
+DAILY-LIFE EXAMPLE
+HDD is like physically walking to different shelves. SSD is more like electronically selecting different numbered lockers - no mechanical arm travels
+between locations.
+TECHNICAL EXAMPLE
+Modern SSD/storage stacks still perform request queuing and scheduling for parallelism, fairness and controller behavior, but classic cylinder-distance
+algorithms mainly teach magnetic-disk scheduling.
+Page 23 of 48
+
+--- PAGE 25 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+23. Disk Management - Overview
+DEFINITION
+Disk Managementrefers to OS/system activities that prepare, organize, initialize, monitor and maintain storage so that it can be used safely and
+efficiently.
+Typical activities include:
+• low-level/physical formatting concepts;
+• partitioning;
+• logical formatting / creating a file system;
+• boot-block management;
+• free-space and metadata initialization;
+• bad-block handling;
+• monitoring and maintenance.
+DAILY-LIFE EXAMPLE
+Before a new building is used, floors may be divided into rooms, rooms labelled, and records created. A disk also needs organization before users
+can store files conveniently.
+Page 24 of 48
+
+--- PAGE 26 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+24. Low-Level Formatting - Basic Concept
+DEFINITION
+Low-level formatting prepares a storage medium into addressable units and control structures required for storing blocks of data. Modern drives are
+normally low-level formatted by manufacturers.
+IN SIMPLE WORDS
+At beginner level, think of it as preparing the physical storage surface so that blocks/sectors can be recognized and controlled.
+DAILY-LIFE EXAMPLE
+A blank notebook first gets printed lines and page numbers before organized writing begins. Low-level formatting is conceptually similar preparation
+at a lower storage level.
+TECHNICAL EXAMPLE
+Modern disks expose logical sectors/blocks to the system. The physical details are mostly managed internally by the device/controller and
+manufacturer formatting.
+Page 25 of 48
+
+--- PAGE 27 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+25. Partitioning
+DEFINITION
+Partitioning divides a physical storage device into one or more logical regions called partitions.
+DAILY-LIFE EXAMPLE
+A large cupboard can be divided into separate sections: one for books, one for files and one for equipment. Each section belongs to the same
+cupboard but can be organized independently.
+TECHNICAL EXAMPLE
+A 1 TB drive may contain separate partitions for an operating system, user data and recovery tools. Each partition can be managed independently
+and may use its own file system.
+Partition 1 Partition 2 Recovery / Other
+Figure 4: One physical disk can be divided into multiple logical partitions.
+Page 26 of 48
+
+--- PAGE 28 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+26. Logical Formatting / File-System Creation
+DEFINITION
+Logical formattingcreates the file-system structures required to store files and directories on a partition/volume.
+IN SIMPLE WORDS
+Partitioning says “how the disk is divided.” Logical formatting says “how files will be organized inside that region.”
+DAILY-LIFE EXAMPLE
+After dividing a cupboard into sections, you add labels, shelves and an index so items can be stored and found systematically.
+TECHNICAL EXAMPLE
+Creating a file system initializes metadata and organizational structures so the OS can create, locate, read and delete files.
+COMMON CONFUSION
+Formatting and partitioning are not the same.Partitioning creates logical regions. File-system formatting organizes storage inside a region.
+Page 27 of 48
+
+--- PAGE 29 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+27. Boot Block and Booting - Basic Idea
+IN SIMPLE WORDS
+A computer needs initial code/information that helps start the operating-system loading process. Storage may contain boot-related structures/code
+used by firmware and boot loaders.
+Power On Firmware Boot Loader / Boot Information Load OS Kernel
+Figure 5: Simplified boot sequence involving storage-resident boot information.
+DAILY-LIFE EXAMPLE
+Think of a school opening checklist kept at the entrance: first unlock main gate, then power systems, then open classrooms. Boot information
+provides an initial sequence to begin system startup.
+Page 28 of 48
+
+--- PAGE 30 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+28. Bad Blocks and Bad-Sector Handling
+DEFINITION
+A bad block/sectoris a storage location that cannot reliably store or return correct data.
+DAILY-LIFE EXAMPLE
+A notebook has one damaged page that tears every time you write on it. You mark that page “do not use” and move the content elsewhere.
+TECHNICAL EXAMPLE
+Storage firmware/OS may detect unreliable sectors, remap them to spare locations, mark them unusable, retry operations or report an error. Exact
+handling depends on the storage device and system design.
+KEY POINT
+Bad-block handling is part of reliability and maintenance. It is different from ordinary file deletion: the physical/logical storage location itself is
+unreliable.
+Page 29 of 48
+
+--- PAGE 31 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+29. Disk Management - Complete Flow
+Storage Device Partition Create File System Mount / Use Files
+Figure 6: Simplified logical flow for preparing storage for ordinary file use.
+IMPORTANT
+Real systems contain more details, device-specific metadata and administrative tools. The sequence above is intentionally simplified for introductory
+OS understanding.
+Page 30 of 48
+
+--- PAGE 32 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+30. Swap Space - Basic Idea
+DEFINITION
+Swap spaceis an area of secondary storage reserved/used to hold memory contents that are temporarily moved out of RAM.
+IN SIMPLE WORDS
+When RAM pressure is high, the OS may move less immediately needed memory pages/content to secondary storage and later bring them back
+when required.
+DAILY-LIFE EXAMPLE
+Your study table is full. You temporarily move some books to a nearby shelf, continue working, and bring a book back when you need it again. The
+table is RAM; the shelf is swap space.
+TECHNICAL EXAMPLE
+Virtual-memory systems may use a swap area/backing store for pages not currently resident in physical memory.
+Page 31 of 48
+
+--- PAGE 33 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+31. Swap Partition vs Swap File
+Point Swap Partition Swap File
+Basic idea Dedicated disk partition for swap Ordinary file reserved/used as swap
+Flexibility Size changes may require repartitioning/administration Often easier to create/resize/remove
+Location Dedicated region Exists inside a file system
+Use Provides backing area for memory management Provides backing area for memory management
+DAILY-LIFE EXAMPLE
+A swap partition is like a cupboard section permanently reserved for temporary books. A swap file is like reserving one labelled box inside an
+existing room.
+TECHNICAL EXAMPLE
+Different operating systems choose different swap implementations and policies. The syllabus concept is that secondary storage can provide a
+backing area for memory pages/content.
+Page 32 of 48
+
+--- PAGE 34 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+32. Swap-In and Swap-Out
+IN SIMPLE WORDS
+At a conceptual level:
+• Swap out / page out:move memory content from RAM to swap/backing storage.
+• Swap in / page in:bring required content from swap/backing storage into RAM.
+RAM
+Fast, limited
+Swap / Backing Store
+Slow, larger
+Page out / swap out
+Page in / swap in
+Figure 7: Memory contents can move between RAM and backing storage.
+IMPORTANT
+Heavy swapping can severely reduce performance because storage is much slower than RAM. This connects directly with the thrashing concepts
+studied in Virtual Memory.
+Page 33 of 48
+
+--- PAGE 35 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+33. Swap-Space Management Considerations
+The OS must consider:
+• how much swap/backing space is available;
+• which pages/content should be moved out;
+• how swap locations are tracked;
+• how quickly data can be written/read;
+• how to avoid excessive I/O;
+• protection/security of swapped memory contents;
+• interaction with virtual-memory and page-replacement policies.
+DAILY-LIFE EXAMPLE
+If you constantly move the same books between your table and cupboard every few seconds, your study becomes inefficient. Similarly, excessive
+swap traffic wastes time.
+TECHNICAL EXAMPLE
+A system under severe memory pressure may spend substantial time doing page I/O rather than useful application work, producing poor
+responsiveness.
+Page 34 of 48
+
+--- PAGE 36 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+34. Disk Reliability - What Does It Mean?
+DEFINITION
+Disk reliabilitymeans reducing the probability of data loss/unavailability and ensuring that stored data remains correct and recoverable despite
+failures.
+IN SIMPLE WORDS
+Storage can fail because of hardware defects, power loss, media damage, controller problems, software corruption or human mistakes. Reliability
+techniques try to detect problems, preserve copies and recover data.
+DAILY-LIFE EXAMPLE
+You keep your important certificate in one file, but also keep a scanned copy in cloud storage. If one copy is lost, another remains available.
+TECHNICAL EXAMPLE
+Servers may use redundant disks, error detection/correction, backups, monitoring and replacement policies so that one device failure does not
+automatically destroy important data.
+Page 35 of 48
+
+--- PAGE 37 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+35. Common Causes of Storage Failure
+• physical/media failure;
+• bad sectors/blocks;
+• controller or cable failure;
+• sudden power loss;
+• overheating;
+• file-system corruption;
+• accidental deletion;
+• malware/ransomware;
+• wear-out in flash storage;
+• multiple-disk failure in redundant arrays.
+IMPORTANT
+Reliability is not only a hardware issue. A perfectly healthy disk cannot protect you from accidental deletion or ransomware unless suitable
+backups/permissions/recovery mechanisms exist.
+Page 36 of 48
+
+--- PAGE 38 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+36. Reliability Techniques - Basic Overview
+Disk
+Reliability
+Backup
+Redundancy /
+RAID Error Detection /
+Correction
+Bad-Block
+Remapping
+Monitoring
+Power
+Protection
+File-System
+Recovery
+Replacement /
+Maintenance
+Figure 8: Common approaches used to improve storage reliability.
+Page 37 of 48
+
+--- PAGE 39 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+37. RAID - Basic Idea
+DEFINITION
+RAID - Redundant Array of Independent Diskscombines multiple physical disks to improve performance, reliability, or both, depending on
+the RAID level.
+DAILY-LIFE EXAMPLE
+Suppose a university stores records in multiple cabinets instead of only one. Depending on the arrangement, the goal may be faster access, duplicate
+copies, or recovery information.
+TECHNICAL EXAMPLE
+A storage system can stripe data across drives, mirror data on another drive, or store parity information so some failures can be tolerated.
+IMPORTANT
+RAID isnot the same as backup. RAID can improve availability/redundancy, but it does not automatically protect against deletion, malware,
+file corruption or catastrophic loss of the whole system.
+Page 38 of 48
+
+--- PAGE 40 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+38. RAID 0, RAID 1 and RAID 5 - Introductory View
+Level Main idea Main benefit Main limitation
+RAID 0 Striping across disks; no
+redundancy
+High performance / com-
+bined capacity
+One disk failure can destroy array data
+RAID 1 Mirroring - duplicate
+copies
+Simple redundancy, good
+recovery from one-copy fail-
+ure
+Uses extra capacity for duplicate data
+RAID 5 Block striping with dis-
+tributed parity
+Balances capacity, perfor-
+mance and single-disk fault
+tolerance
+Parity overhead and more complex recovery
+DAILY-LIFE EXAMPLE
+RAID 0 is like splitting a large assignment among workers with no duplicate copy. RAID 1 is like keeping an exact photocopy. RAID 5 is like
+distributing work plus recovery information across a team.
+Page 39 of 48
+
+--- PAGE 41 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+39. Backup vs RAID
+Point RAID / Redundancy Backup
+Main goal Keep service/data available despite some disk failures Preserve separate recoverable copies
+Accidental deletion Deletion may be replicated across array Older backup may restore deleted data
+Ransomware/corruptionCan affect live redundant copies Offline/versioned backup may help recovery
+Location Usually part of live storage system Ideally separate storage/location/version
+KEY POINT
+For exams:RAID improves redundancy/availability; backup provides separate recovery copies. They solve different problems and
+are often used together.
+Page 40 of 48
+
+--- PAGE 42 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+40. Monitoring and Early Warning
+IN SIMPLE WORDS
+Storage systems can monitor health indicators and error statistics. Technologies such as S.M.A.R.T. provide device health information that may
+help detect warning signs, although prediction is not perfect.
+DAILY-LIFE EXAMPLE
+A car dashboard shows engine temperature and warning lights. It cannot guarantee that the car will never fail, but early warnings can prompt
+maintenance.
+TECHNICAL EXAMPLE
+An administrator may monitor reallocated sectors, error counts, temperature and other device health indicators, then replace a suspicious drive
+before complete failure.
+Page 41 of 48
+
+--- PAGE 43 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+41. Integrated Example - File Read from a Magnetic Disk
+Suppose an application requests a file block.
+1. File system maps the file data to logical storage blocks.
+2. The request enters the storage I/O queue.
+3. Disk scheduling decides when the request is serviced.
+4. For an HDD, the head seeks to the track.
+5. The platter rotates until the desired sector reaches the head.
+6. Data is transferred to memory.
+7. If the block is defective, the device/OS may use error handling or remapped sectors.
+File Request I/O Queue Disk Scheduler Seek / Rotate Transfer to RAM
+Figure 9: A complete disk-read story connects structure, scheduling and transfer.
+Page 42 of 48
+
+--- PAGE 44 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+42. Common Confusions and Mistakes
+Common mistake Correct idea
+“Track and sector are the
+same.”
+A track is a circular path; sectors are subdivisions of a track.
+“Cylinder is one track.” Cylinder is a group of same-radius tracks across platter surfaces.
+“SSTF is always best.” It often reduces movement but can starve far requests.
+“SCAN and C-SCAN are the
+same.”
+SCAN reverses direction; C-SCAN returns to the beginning and services one direction.
+“Formatting and partitioning
+are identical.”
+Partitioning divides space; formatting creates file-system structures.
+“Swap is as fast as RAM.” Swap is secondary storage and much slower than RAM.
+“RAID is a backup.” RAID provides redundancy/availability; backups are separate recovery copies.
+“Disk scheduling is equally im-
+portant for SSD head move-
+ment.”
+SSDs have no mechanical head; classic head-distance algorithms mainly model HDDs.
+Page 43 of 48
+
+--- PAGE 45 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+43. Unit 3 Part III - Quick Recap
+QUICK RECAP
+• Secondary storage is non-volatile and keeps data permanently.
+• Magnetic disks contain platters, tracks, sectors, cylinders and read-
+/write heads.
+• HDD access time includes seek, rotational latency and transfer time.
+• Disk scheduling orders pending requests to reduce movement and
+improve service.
+• FCFS follows arrival order; SSTF selects nearest request.
+• SCAN sweeps and reverses; C-SCAN services one direction with circu-
+lar restart.
+• Disk management includes partitioning, formatting, boot information
+and bad-block handling.
+• Swap space is secondary storage used as backing space for memory
+management.
+• Excessive swap activity can hurt performance badly.
+• Reliability uses backups, redundancy, bad-block handling, monitoring
+and recovery techniques.
+• RAID 0 provides striping, RAID 1 mirroring, RAID 5 distributed
+parity.
+• RAID and backup are not the same thing.
+Important Full Forms
+Term Full Form Meaning
+HDD Hard Disk Drive Magnetic disk storage with moving heads/platters
+SSD Solid-State Drive Flash-based storage without mechanical seek head
+FCFS First Come, First Served Service requests by arrival order
+SSTF Shortest Seek Time First Select nearest pending request
+SCAN - Elevator-like bidirectional sweep
+C-SCAN Circular SCAN One-direction service with circular return
+RAID Redundant Array of Independent Disks Multiple-disk organization for performance/reliability
+S.M.A.R.T. Self-Monitoring, Analysis and Report-
+ing Technology
+Device health monitoring information
+Page 44 of 48
+
+--- PAGE 46 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+44. Check Your Understanding
+1. Define secondary storage. Why is it required?
+2. Explain platter, track, sector and cylinder with a diagram.
+3. What are seek time, rotational latency and transfer time?
+4. Why is disk scheduling required?
+5. Explain FCFS disk scheduling with one advantage and limitation.
+6. Explain SSTF. Why can starvation occur?
+7. Explain SCAN using the elevator analogy.
+8. Differentiate SCAN and C-SCAN.
+9. What is partitioning? How is it different from logical formatting?
+10. Explain swap space and swap in/swap out.
+11. What is disk reliability? List major techniques used to improve it.
+12. Differentiate RAID and backup.
+EXAM POINT
+High-value diagrams/numericals: magnetic-disk structure, disk-access time, FCFS/SSTF/SCAN/C-SCAN head movement, partition flow, swap
+flow and RAID comparison.
+Page 45 of 48
+
+--- PAGE 47 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+45. Practice Numerical - Disk Scheduling
+Given: Request queue = 40, 10, 90, 120, 25, 70; initial head = 50. Disk range = 0-149.
+1. Calculate total head movement using FCFS.
+2. Calculate SSTF service order and total movement.
+3. Using SCAN, assume the head initially moves toward higher tracks. Show service order and movement.
+4. Using C-SCAN, assume upward movement. Show service order and movement.
+IMPORTANT
+Students should show theservice order first, then each absolute movement, and finally the total. Do not directly write only the final number.
+Page 46 of 48
+
+--- PAGE 48 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+46. Practice - Short Answer Check
+Q1. Which disk-access component represents movement of the read/write head to another track?
+Answer: Seek time.
+Q2. Which algorithm services the closest pending track first?
+Answer: SSTF.
+Q3. Which algorithm is commonly explained using an elevator analogy?
+Answer: SCAN.
+Q4. Which mechanism provides temporary backing space for pages moved out of RAM?
+Answer: Swap space / backing store.
+Q5. Is RAID 0 fault-tolerant by itself?
+Answer: No. RAID 0 uses striping without redundancy.
+Q6. Is RAID a substitute for backup?
+Answer: No.
+Page 47 of 48
+
+--- PAGE 49 ---
+ENCS303 - Operating Systems | Unit 3 - Part III Secondary-Storage Structure
+47. Part III at a Glance
+Secondary
+Storage
+Disk Structure
+Track / Sector / Cylinder
+Disk Scheduling
+FCFS / SSTF / SCAN / C-SCAN
+Disk Management
+Partition / Format / Boot
+Swap Space
+Backing Store
+Reliability
+Backup / RAID / Monitoring
+Figure 10: Complete learning map for Unit 3 - Part III.
+IMPORTANT
+This completes the Unit 3 syllabus sequence:Part I - Virtual Memory, Part II - Device Management, Part III - Secondary-Storage
+Structure.
+End of Unit 3 - Part III
+Secondary-Storage Structure
+Page 48 of 48

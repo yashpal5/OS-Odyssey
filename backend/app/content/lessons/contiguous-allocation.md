@@ -2,53 +2,47 @@
 
 **Unit 2: Concurrency, Deadlocks & Memory Management**
 
-## Overview
+## A. Learning Objectives
+- Understand Contiguous Memory Allocation with Fixed and Variable partitions.
+- Master the dynamic storage allocation strategies: First-Fit, Best-Fit, and Worst-Fit.
+- Distinguish between **Internal Fragmentation** and **External Fragmentation**.
+- Analyze memory Compaction and the 50-percent rule.
 
-Contiguous Memory Allocation. In modern computer architecture, this represents a foundational requirement for resource virtualization, system reliability, and process isolation.
+## B. Dynamic Storage Allocation Strategies
+When variable-sized memory holes are available:
+1. **First-Fit**: Allocate the **first** hole from the beginning of memory that is large enough to satisfy the process. Fastest strategy.
+2. **Best-Fit**: Search the **entire list** and allocate the **smallest** hole that is large enough. Leaves behind tiny unusable leftover holes.
+3. **Worst-Fit**: Search the **entire list** and allocate the **largest** hole available. Leaves behind the largest leftover hole, which may be useful for subsequent processes.
 
-An operating system coordinates hardware resources while presenting an abstract, uniform programming interface to user-space applications. Understanding `contiguous-allocation` is crucial for diagnosing system bottlenecks, designing concurrent software, and excelling in university operating system examinations.
+## C. Fragmentation Definitions
+> **External Fragmentation**: Total free memory space exists to satisfy a request, but the available space is broken into small non-contiguous blocks scattered across RAM.
+>
+> **Internal Fragmentation**: Unused memory that resides internal to a partition because memory was allocated in fixed block sizes larger than requested by the process.
 
-## Core Concepts & Mechanics
+## D. Worked Example: First-Fit, Best-Fit, Worst-Fit
 
-### Architectural Fundamentals
+Given memory partition holes in order: **100 KB, 500 KB, 200 KB, 300 KB, 600 KB**.
+Process requests arrive in order: **212 KB, 417 KB, 112 KB, 426 KB**.
 
-The operating system enforces strict boundaries between hardware mechanisms and policy decisions:
+### 1. First-Fit Allocation:
+- **P1 (212 KB)**: Fits in 500 KB hole. (Leftover: 288 KB).
+- **P2 (417 KB)**: Fits in 600 KB hole. (Leftover: 183 KB).
+- **P3 (112 KB)**: Fits in 288 KB hole. (Leftover: 176 KB).
+- **P4 (426 KB)**: Must wait! Largest available hole is 300 KB. (Allocation fails!).
 
-- **Separation of Policy and Mechanism**: Mechanisms determine *how* something is executed (e.g., hardware privilege levels, context switching routines); policies determine *what* will be done (e.g., which process to schedule next, which page to evict).
-- **Invariants & Protection**: Hardware dual-mode operation (Kernel/Supervisor Mode vs User Mode) prevents unauthorized access to privileged instructions and hardware registers.
-- **State Management**: Every transition is tracked systematically through kernel data structures (such as Process Control Blocks, Page Tables, and Inode Tables).
+### 2. Best-Fit Allocation:
+- **P1 (212 KB)**: Smallest sufficient hole is 300 KB. (Leftover: 88 KB).
+- **P2 (417 KB)**: Smallest sufficient hole is 500 KB. (Leftover: 83 KB).
+- **P3 (112 KB)**: Smallest sufficient hole is 200 KB. (Leftover: 88 KB).
+- **P4 (426 KB)**: Smallest sufficient hole is 600 KB. (Leftover: 174 KB).
+- **Result**: **All 4 processes are allocated successfully!**
 
-```mermaid
-flowchart TD
-    UserApp["User Application"] -->|Privileged Request| SysCall["System Call Interface"]
-    SysCall -->|Mode Switch (Ring 3 -> Ring 0)| Kernel["OS Kernel Engine"]
-    Kernel -->|Hardware Control| Hardware["Hardware / CPU / Memory / Disk"]
-    Hardware -->|Status / Interrupt| Kernel
-    Kernel -->|Return Value| UserApp
-```
+### 3. Worst-Fit Allocation:
+- **P1 (212 KB)**: Largest hole is 600 KB. (Leftover: 388 KB).
+- **P2 (417 KB)**: Largest hole is 500 KB. (Leftover: 83 KB).
+- **P3 (112 KB)**: Largest hole is 388 KB. (Leftover: 276 KB).
+- **P4 (426 KB)**: Must wait! Largest available hole is 300 KB. (Allocation fails!).
 
-### Key Principles & Mathematical Formulations
-
-When analyzing `contiguous-allocation`, keep in mind the governing trade-offs:
-1. **Latency vs Throughput**: Maximizing resource throughput frequently increases average response latency.
-2. **Space vs Time Overhead**: Maintaining detailed metadata (e.g., inverted page tables or priority queues) incurs memory overhead to accelerate lookup and dispatch time.
-3. **Correctness Invariants**: Ensure safety (nothing bad happens) and liveness (eventually something good happens).
-
-## Common Pitfalls & Exam Tips
-
-> [!WARNING] Typical Student Mistakes
-> - Confusing physical memory addresses with logical (virtual) addresses.
-> - Overlooking the cost of context switching, translation lookaside buffer (TLB) flushes, and cache pollution.
-> - Assuming scheduling policies like SJF or Optimal page replacement can be implemented directly in general-purpose operating systems without future knowledge heuristics.
-
-### University Exam Focus Areas
-- Be prepared to derive step-by-step traces for sample workloads.
-- Pay attention to boundary conditions (e.g., initial head position, direction conventions, frame count changes, and tie-breaking rules).
-- Distinguish clearly between starvation (indefinite postponement) and deadlock (circular waiting where no progress is possible).
-
-## Interactive Lab Exploration
-
+## E. Interactive Lab Connection
 > [!TIP] Hands-on Simulation Available
-> Put theory into practice with the interactive **[Memory Allocation Lab](/labs/memory)**.
-> Simulate First-Fit, Best-Fit, and Worst-Fit dynamic partition placement.
-
+> Experiment with First-Fit, Best-Fit, and Worst-Fit dynamic partition placement in the **[Memory Allocation Lab](/labs/memory-allocation)**.

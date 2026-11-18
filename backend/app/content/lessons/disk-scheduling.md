@@ -1,54 +1,114 @@
-# Disk Scheduling
+# Disk Scheduling Algorithms
 
-**Unit 3: Virtual Memory & I/O Management**
+## A. Learning Objectives
+- Formulate the primary mechanical components of Hard Disk Drives: platters, read/write heads, tracks, sectors, and cylinders.
+- Dissect the three components of disk access latency: Seek Time, Rotational Latency, and Transfer Time.
+- Master and trace the 6 classical disk scheduling algorithms:
+  1. **FCFS (First-Come, First-Served)**
+  2. **SSTF (Shortest Seek Time First)**
+  3. **SCAN (Elevator Algorithm)**
+  4. **C-SCAN (Circular SCAN)**
+  5. **LOOK**
+  6. **C-LOOK**
+- Calculate total head movement (cylinders) and evaluate starvation risks.
 
-## Overview
-
-Disk Scheduling. In modern computer architecture, this represents a foundational requirement for resource virtualization, system reliability, and process isolation.
-
-An operating system coordinates hardware resources while presenting an abstract, uniform programming interface to user-space applications. Understanding `disk-scheduling` is crucial for diagnosing system bottlenecks, designing concurrent software, and excelling in university operating system examinations.
-
-## Core Concepts & Mechanics
-
-### Architectural Fundamentals
-
-The operating system enforces strict boundaries between hardware mechanisms and policy decisions:
-
-- **Separation of Policy and Mechanism**: Mechanisms determine *how* something is executed (e.g., hardware privilege levels, context switching routines); policies determine *what* will be done (e.g., which process to schedule next, which page to evict).
-- **Invariants & Protection**: Hardware dual-mode operation (Kernel/Supervisor Mode vs User Mode) prevents unauthorized access to privileged instructions and hardware registers.
-- **State Management**: Every transition is tracked systematically through kernel data structures (such as Process Control Blocks, Page Tables, and Inode Tables).
+## B. Magnetic Disk Geometry & Access Latency
 
 ```mermaid
 flowchart TD
-    UserApp["User Application"] -->|Privileged Request| SysCall["System Call Interface"]
-    SysCall -->|Mode Switch (Ring 3 -> Ring 0)| Kernel["OS Kernel Engine"]
-    Kernel -->|Hardware Control| Hardware["Hardware / CPU / Memory / Disk"]
-    Hardware -->|Status / Interrupt| Kernel
-    Kernel -->|Return Value| UserApp
+    Total["Total Disk Access Latency"] --> Seek["1. Seek Time<br/>(Arm moves head to correct cylinder)"]
+    Total --> Rot["2. Rotational Latency<br/>(Platter spins sector under head)"]
+    Total --> Trans["3. Transfer Time<br/>(Bits read/written from sector)"]
 ```
 
-### Key Principles & Mathematical Formulations
+$$\text{Total Access Time} = \text{Seek Time} + \text{Rotational Latency} + \text{Transfer Time}$$
+- **Seek Time** dominates magnetic disk performance (typically 3 ms to 10 ms).
+- **Disk scheduling algorithms optimize seek time** by ordering pending cylinder requests.
 
-When analyzing `disk-scheduling`, keep in mind the governing trade-offs:
-1. **Latency vs Throughput**: Maximizing resource throughput frequently increases average response latency.
-2. **Space vs Time Overhead**: Maintaining detailed metadata (e.g., inverted page tables or priority queues) incurs memory overhead to accelerate lookup and dispatch time.
-3. **Correctness Invariants**: Ensure safety (nothing bad happens) and liveness (eventually something good happens).
+---
 
-## Common Pitfalls & Exam Tips
+## C. Comprehensive Worked Numerical Problem
+> **Standard Exam Request Queue**:
+> $$98, 183, 37, 122, 14, 124, 65, 67$$
+> - Disk Range: Cylinders $0$ to $199$.
+> - Initial Head Position: **Cylinder 53**.
+> - For SCAN / C-SCAN / LOOK / C-LOOK: Moving **towards higher cylinders (upwards)**.
+> Calculate Total Head Movement (in cylinders) for each algorithm.
 
-> [!WARNING] Typical Student Mistakes
-> - Confusing physical memory addresses with logical (virtual) addresses.
-> - Overlooking the cost of context switching, translation lookaside buffer (TLB) flushes, and cache pollution.
-> - Assuming scheduling policies like SJF or Optimal page replacement can be implemented directly in general-purpose operating systems without future knowledge heuristics.
+### 1. FCFS (First-Come, First-Served)
+Requests served in exact arrival order:
+$53 \rightarrow 98 \rightarrow 183 \rightarrow 37 \rightarrow 122 \rightarrow 14 \rightarrow 124 \rightarrow 65 \rightarrow 67$
 
-### University Exam Focus Areas
-- Be prepared to derive step-by-step traces for sample workloads.
-- Pay attention to boundary conditions (e.g., initial head position, direction conventions, frame count changes, and tie-breaking rules).
-- Distinguish clearly between starvation (indefinite postponement) and deadlock (circular waiting where no progress is possible).
+- $|98 - 53| = 45$
+- $|183 - 98| = 85$
+- $|37 - 183| = 146$
+- $|122 - 37| = 85$
+- $|14 - 122| = 108$
+- $|124 - 14| = 110$
+- $|65 - 124| = 59$
+- $|67 - 65| = 2$
+- **Total Head Movement**: $45 + 85 + 146 + 85 + 108 + 110 + 59 + 2 = \mathbf{640\text{ cylinders}}$.
 
-## Interactive Lab Exploration
+---
 
-> [!TIP] Hands-on Simulation Available
-> Put theory into practice with the interactive **[Disk Scheduling Lab](/labs/disk)**.
-> Simulate FCFS, SSTF, SCAN, C-SCAN, LOOK, and C-LOOK head movements.
+### 2. SSTF (Shortest Seek Time First)
+Picks the pending request closest to the current head position.
+Queue: $14, 37, 65, 67, 98, 122, 124, 183$. Initial head: $53$.
 
+1. From 53: closest is **65** ($|65 - 53| = 12$)
+2. From 65: closest is **67** ($|67 - 65| = 2$)
+3. From 67: closest is **37** ($|37 - 67| = 30$) [vs 98 which is 31 away]
+4. From 37: closest is **14** ($|14 - 37| = 23$)
+5. From 14: closest is **98** ($|98 - 14| = 84$)
+6. From 98: closest is **122** ($|122 - 98| = 24$)
+7. From 122: closest is **124** ($|124 - 122| = 2$)
+8. From 124: closest is **183** ($|183 - 124| = 59$)
+
+- **Total Head Movement**: $12 + 2 + 30 + 23 + 84 + 24 + 2 + 59 = \mathbf{236\text{ cylinders}}$.
+- *Drawback*: Can cause **starvation** of distant cylinders if requests keep arriving nearby.
+
+---
+
+### 3. SCAN (Elevator Algorithm)
+Head moves in one direction servicing requests until it hits the **end of the disk (199)**, then reverses direction.
+Head moves UP: $53 \rightarrow 65 \rightarrow 67 \rightarrow 98 \rightarrow 122 \rightarrow 124 \rightarrow 183 \rightarrow \mathbf{199} \rightarrow 37 \rightarrow 14$.
+
+$$\text{Total Movement} = (199 - 53) + (199 - 14) = 146 + 185 = \mathbf{331\text{ cylinders}}.$$
+
+---
+
+### 4. C-SCAN (Circular SCAN)
+Moves in one direction to the end (199), immediately returns to the **opposite end (0)** without servicing requests on the return trip, then moves upwards.
+Path: $53 \rightarrow 65 \rightarrow 67 \rightarrow 98 \rightarrow 122 \rightarrow 124 \rightarrow 183 \rightarrow \mathbf{199} \rightarrow \mathbf{0} \rightarrow 14 \rightarrow 37$.
+
+$$\text{Total Movement} = (199 - 53) + (199 - 0) + (37 - 0) = 146 + 199 + 37 = \mathbf{382\text{ cylinders}}.$$
+
+---
+
+### 5. LOOK
+Like SCAN, but the head **only travels as far as the final request** in each direction (does NOT travel to the physical disk boundary 199).
+Highest request is 183; lowest request is 14.
+Path: $53 \rightarrow 65 \rightarrow 67 \rightarrow 98 \rightarrow 122 \rightarrow 124 \rightarrow 183 \rightarrow 37 \rightarrow 14$.
+
+$$\text{Total Movement} = (183 - 53) + (183 - 14) = 130 + 169 = \mathbf{299\text{ cylinders}}.$$
+
+---
+
+### 6. C-LOOK
+Like C-SCAN, but only travels to the highest request (183), then wraps directly around to the lowest request (14) without servicing, and moves up to 37.
+Path: $53 \rightarrow 65 \rightarrow 67 \rightarrow 98 \rightarrow 122 \rightarrow 124 \rightarrow 183 \rightarrow 14 \rightarrow 37$.
+
+$$\text{Total Movement} = (183 - 53) + (183 - 14) + (37 - 14) = 130 + 169 + 23 = \mathbf{322\text{ cylinders}}.$$
+
+---
+
+## D. Comparative Summary Table
+
+| Algorithm | Total Head Movement | Starvation Risk? | Key Characteristics |
+| :--- | :---: | :---: | :--- |
+| **FCFS** | 640 | No | Simple, fair, highly erratic movement |
+| **SSTF** | 236 | **Yes** | Low seek time, but starves distant cylinders |
+| **SCAN** | 331 | No | Fairer distribution, visits physical boundary |
+| **C-SCAN** | 382 | No | Uniform waiting time across all cylinders |
+| **LOOK** | 299 | No | Practical elevator, reverses at last request |
+| **C-LOOK** | 322 | No | Circular elevator, skips boundary travel |

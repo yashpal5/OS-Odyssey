@@ -1,0 +1,877 @@
+--- PAGE 1 ---
+OPERATING SYSTEMS
+ENCS303 - UNIT 3 - PART II
+Device Management
+CLASSROOM-READY NOTES Beginner-friendly notes coveringTechniques for Device Management, Dedicated
+Devices, Shared Devices, Virtual Devices, Independent Device Operation, Buffering, and Device Allocation Consider-
+ations. Every major concept is explained using simple language, a daily-life example, a technical example, diagrams, comparisons,
+and classroom-ready teaching points.
+B.Tech Computer Science and Engineering
+Unit 3 scope: Part II - Device Management only
+
+--- PAGE 2 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+Part II Learning Map
+WHAT YOU WILL LEARN
+By the end of this part, you should be able to:
+• explain why an operating system must manage I/O devices;
+• identify the role of a device controller, device driver, interrupt and
+DMA;
+• compare programmed I/O, interrupt-driven I/O and DMA;
+• distinguish dedicated, shared and virtual devices;
+• explain device-independent / independent device operation at an
+introductory level;
+• explain single, double and circular buffering;
+• explain how the OS allocates, queues, protects and releases devices;
+• connect device management with practical examples such as printers,
+keyboards, disks and network cards.
+Why manage
+devices?
+I/O
+techniques
+Device
+types
+Independent
+operation
+Buffering Device allocation
+Figure 1: Teaching sequence for Unit 3 - Part II.
+Page 1 of 40
+
+--- PAGE 3 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+1. Device Management - Basic Idea
+DEFINITION
+Device Managementis the operating-system function that controls, coordinates and allocates input/output (I/O) devices so that applications
+can use hardware safely and efficiently.
+IN SIMPLE WORDS
+A computer has many devices: keyboard, mouse, display, printer, SSD, USB drive, camera, speakers and network card. Applications should not
+directly fight for these devices. The OS stands in the middle and decideshow a request reaches the device, who gets the device, when the
+device is free, and how errors are handled.
+Applications Operating System Device Management Device Driver Hardware Device
+Figure 2: The OS acts as a controlled bridge between applications and devices.
+DAILY-LIFE EXAMPLE
+Think of aschool laboratory in-charge. Students do not simply pick any lab equipment whenever they want. The in-charge records requests,
+assigns equipment, checks availability and collects it back. The OS performs a similar management role for computer devices.
+TECHNICAL EXAMPLE
+When a program prints a PDF, it does not directly control printer motors. It asks the OS. The OS uses the printer driver, queues the request and
+transfers data to the printer in a controlled manner.
+Page 2 of 40
+
+--- PAGE 4 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+2. Why Do We Need Device Management?
+1. Devices are different
+A keyboard sends small character input; a disk transfers blocks; a printer
+produces physical output; a network card sends packets. The OS hides
+these differences from applications.
+2. Devices are shared resources
+Many processes may request the same device. The OS must coordinate
+them.
+3. CPU and devices work at different speeds
+The CPU is extremely fast compared with many I/O devices. Buffering,
+interrupts and DMA reduce unnecessary waiting.
+4. Devices can fail
+Paper may finish, a cable may disconnect, or a disk request may fail. The
+OS detects and reports errors.
+5. Protection is required
+Not every process should freely access every device or device setting.
+6. Allocation must be fair and efficient
+If several processes need a printer or other limited device, the OS must
+decide the order.
+DAILY-LIFE EXAMPLE
+A hospital has different resources: X-ray machine, ECG machine, beds
+and wheelchairs. They are not used in the same way, and some must
+be booked. Device management is similar resource coordination inside
+the computer.
+TECHNICAL EXAMPLE
+If three applications send print jobs at the same time, the OS should
+not mix their bytes randomly. It creates an orderly queue and lets the
+printer handle jobs one after another.
+KEY POINT
+Device management is not only aboutsending data. It also includescontrol, allocation, protection, queuing, buffering, error handling
+and abstraction.
+Page 3 of 40
+
+--- PAGE 5 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+3. Main Functions of Device Management
+Device
+Management
+Device
+Allocation
+I/O Request
+Handling Driver
+Management
+Buffering /
+Spooling
+Error
+HandlingProtection /
+Access Control
+Status
+Tracking
+Interrupt /
+DMA Support
+Figure 3: Major responsibilities of the OS device-management subsystem.
+• Track devices:free, busy, failed or disconnected.
+• Allocate devices: decide which process may use a device.
+• Deallocate devices: release a device when work is complete.
+• Provide drivers: translate general OS requests into device-specific
+commands.
+• Handle interrupts:respond when a device needs CPU attention.
+• Support DMA:move large data blocks with less CPU involvement.
+• Buffer/spool data: handle speed mismatch and queue output.
+• Handle errors: retry, report or safely stop failed operations.
+Page 4 of 40
+
+--- PAGE 6 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+4. How an I/O Request Travels Through the System
+IN SIMPLE WORDS
+Applications normally use a high-level operation such asread(), write() or print. The OS then passes the request through device-management
+layers until the hardware receives device-specific commands.
+User Application - e.g., media player requests data
+System Call / OS I/O Interface
+Device-Independent I/O Services
+Device Driver - knows device-specific commands
+Device Controller / Hardware Interface
+Physical Device
+Figure 4: A simplified I/O request path.
+DAILY-LIFE EXAMPLE
+Ordering food: you tell the waiter what you want, the waiter converts your request into kitchen instructions, and the kitchen equipment performs
+the actual work. You do not operate the kitchen machinery yourself.
+Page 5 of 40
+
+--- PAGE 7 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+TECHNICAL EXAMPLE
+A text editor saves a file. It calls an OS write service. The file/I/O layer chooses the correct storage driver. The driver sends commands to the
+storage controller, which performs the actual transfer.
+Page 6 of 40
+
+--- PAGE 8 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+5. Important Device-Management Terms
+Term Meaning in easy language Example
+I/O Device Hardware used to input, output, store or communicate
+data
+Keyboard, printer, SSD, network card
+Device Controller Hardware component that controls a device and exposes
+control/status/data registers
+SSD controller, USB controller
+Device Driver OS software that knows how to operate a particular de-
+vice/controller
+Printer driver, GPU driver
+Interrupt Signal sent to the CPU when a device needs attention or
+completes work
+Keyboard key pressed; disk read completed
+DMA Direct Memory Access; allows a controller to transfer
+blocks between device and RAM with little CPU involve-
+ment
+Large disk/network transfer
+Buffer Temporary memory area used while data moves between
+components operating at different rates
+Keyboard buffer, network receive buffer
+Spool Disk-backed queue that stores jobs for a slow exclusive
+device
+Print spooler
+COMMON CONFUSION
+Driver and controller are not the same.A driver is software; acontroller is hardware. The driver tells the controller what to do.
+Page 7 of 40
+
+--- PAGE 9 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+6. Techniques for Device Management - Overview
+DEFINITION
+I/O techniques describe how the CPU, OS and device coordinate data transfer and completion of I/O operations.
+I/O
+Techniques
+Programmed I/O
+(Polling)
+Interrupt-Driven
+I/O
+DMA
+Direct Memory Access
+Figure 5: Three common introductory I/O techniques.
+KEY POINT
+The main question is:How much CPU attention is required while the device is working?Programmed I/O needs the most continuous
+CPU attention; interrupt-driven I/O reduces checking; DMA reduces CPU involvement further for large block transfers.
+Page 8 of 40
+
+--- PAGE 10 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+7. Programmed I/O / Polling
+DEFINITION
+In Programmed I/O, the CPU repeatedly checks the device status and directly participates in transferring data. Repeated status checking is
+called polling.
+CPU Check device status Ready? Transfer data
+No: check again
+Figure 6: Polling repeatedly checks whether the device is ready.
+DAILY-LIFE EXAMPLE
+You are waiting for a food order and ask the counter every 5 seconds: “Ready? Ready? Ready?” You spend your attention continuously checking
+instead of doing other work.
+TECHNICAL EXAMPLE
+A CPU repeatedly reads a status register of a simple device until theREADY bit becomes 1. Then it writes/reads the data register.
+Advantages: simple, predictable, useful for very simple or very fast devices.
+Limitations: wastes CPU time when the device is slow because the CPU keeps checking.
+EXAM POINT
+Polling =CPU asks the device repeatedly. Interrupt-driven I/O =device informs the CPU when attention is needed.
+Page 9 of 40
+
+--- PAGE 11 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+8. Interrupt-Driven I/O
+DEFINITION
+In Interrupt-Driven I/O, the CPU starts an I/O operation and continues other work. When the device needs attention or finishes, it sends an
+interrupt to the CPU.
+CPU starts I/O CPU does other work Device works independently
+Device sends
+interrupt
+OS runs interrupt
+handler
+Figure 7: Interrupt-driven I/O lets the CPU do useful work while the device operates.
+DAILY-LIFE EXAMPLE
+Instead of repeatedly asking a restaurant counter whether your order is ready, you take a token and sit down. The display/beeper calls your number
+when the order is ready. The notification acts like an interrupt.
+TECHNICAL EXAMPLE
+A keyboard controller generates an interrupt when a key is pressed. The CPU temporarily runs the keyboard interrupt handler, reads the key code
+and then resumes previous work.
+IMPORTANT
+Interrupts improve CPU utilization, but every interrupt still has handling overhead. For very large/high-speed transfers, DMA is often more
+efficient.
+Page 10 of 40
+
+--- PAGE 12 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+9. DMA - Direct Memory Access
+DEFINITION
+DMA - Direct Memory Accessis a technique in which a DMA-capable controller transfers a block of data directly between an I/O device and
+main memory with limited CPU involvement.
+IN SIMPLE WORDS
+The CPU gives initial instructions: where the data is, where it should go and how much to transfer. The controller performs the block transfer.
+The CPU is informed when the transfer is complete.
+CPU
+sets up DMA
+DMA / Device
+Controller
+Main Memory
+(RAM)
+I/O Device
+completion interrupt
+Figure 8: DMA moves blocks between device and RAM with less CPU work.
+DAILY-LIFE EXAMPLE
+A manager gives a worker a list of 100 boxes to move from Room A to Room B. The manager does not carry each box personally. The worker
+completes the transfer and reports when finished. CPU = manager; DMA controller = worker.
+TECHNICAL EXAMPLE
+During a large SSD read, the CPU sets the memory address and transfer size. The storage controller/DMA engine moves the data block into RAM
+and interrupts the CPU at completion.
+Page 11 of 40
+
+--- PAGE 13 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+10. Programmed I/O vs Interrupt I/O vs DMA
+Point Programmed I/O / Polling Interrupt-Driven I/O DMA
+CPU involvement Very high; CPU repeatedly checks de-
+vice
+Medium; CPU starts I/O and handles
+interrupts
+Low during block transfer
+Who signals readi-
+ness?
+CPU discovers it by checking Device interrupts CPU Controller completes transfer and usu-
+ally interrupts CPU
+Data transfer CPU directly participates CPU/driver handles transfer events Controller transfers block to/from
+RAM
+Best suited for Very simple/short operations General event-driven I/O Large/high-speed block transfers
+Main advantage Simple Better CPU utilization than polling Efficient large transfers
+Main limitation Busy waiting / wasted CPU Interrupt overhead More hardware/control complexity
+DAILY-LIFE EXAMPLE
+Polling: keep asking “Is it ready?” Interrupt: wait for a bell/notification. DMA: delegate the entire bulk transfer to a worker and get only
+the completion report.
+EXAM POINT
+A common 5-mark answer can include: definition, one diagram, working steps and this comparison table.
+Page 12 of 40
+
+--- PAGE 14 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+11. Device Drivers
+DEFINITION
+A device driveris OS software that translates general operating-system I/O requests into commands understood by a particular device/controller.
+IN SIMPLE WORDS
+The OS wants a common interface, but each hardware device speaks its own low-level “language”. The driver is the translator.
+OS request
+“print this page”
+Printer Driver
+translates request
+Printer Controller
+hardware commands Printer
+Figure 9: The driver hides device-specific command details from the rest of the OS.
+DAILY-LIFE EXAMPLE
+A Hindi-speaking visitor talks to a Korean technician through an interpreter. The visitor gives a general request; the interpreter converts it into the
+language understood by the technician.
+TECHNICAL EXAMPLE
+The same application can print through different printer models because the OS uses the appropriate driver for each printer. The application does
+not need to know printer-specific register commands.
+KEY POINT
+Application asks what it wants.Driver knows how that specific device must be controlled.
+Page 13 of 40
+
+--- PAGE 15 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+12. Device-Independent I/O / Independent Device Operation
+DEFINITION
+Device-independent I/O means the OS provides common operations and naming/protection rules without forcing applications to know
+device-specific details. Device-specific work is left to drivers.
+IN SIMPLE WORDS
+A program should be able to request “read”, “write” or “open” through a common OS interface even though the actual device may be a disk,
+terminal, pipe-like interface or another supported object.
+DAILY-LIFE EXAMPLE
+A person uses the same concept of “send a parcel” at a courier counter even though the company may later choose a bike, van or aircraft. The
+customer uses a common service; the internal transport method can differ.
+TECHNICAL EXAMPLE
+A program calls a common read/write interface. The OS selects the correct driver for an SSD, USB device or terminal. The program does not
+directly manipulate controller registers.
+IMPORTANT
+The syllabus phraseIndependent Device Operationis also useful to understand operational overlap: after an I/O request starts, many
+controllers/devices can continue working while the CPU performs other tasks. Interrupts and DMA make this overlap practical.
+Page 14 of 40
+
+--- PAGE 16 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+13. CPU-Device Independent / Overlapped Operation
+IN SIMPLE WORDS
+Modern systems try to avoid making the CPU sit idle during slow I/O. The CPU can start an operation, switch to useful computation, and later
+respond when the device completes the request.
+Time
+CPU starts I/O CPU does other work
+Device performs I/O
+interrupt / completion
+Figure 10: CPU work and device work can overlap in time.
+DAILY-LIFE EXAMPLE
+You start a washing machine and then prepare breakfast. You do not stand beside the machine throughout the wash cycle. When the cycle ends,
+you return to it.
+TECHNICAL EXAMPLE
+A process requests a disk read and blocks. The CPU schedules another ready process. When the disk operation completes, an interrupt causes the
+OS to move the waiting process toward the ready state.
+Page 15 of 40
+
+--- PAGE 17 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+14. Classification by Device Usage
+Device
+Types
+Dedicated
+Devices
+Shared
+Devices
+Virtual
+Devices
+Figure 11: Introductory classification based on how devices are provided to processes.
+IN SIMPLE WORDS
+The distinction is abouthow the resource is used. A dedicated device is normally given exclusively to one job for a period. A shared device can
+safely serve multiple requests over time. A virtual device is a software abstraction that makes a physical resource appear more flexible or more
+widely available.
+Page 16 of 40
+
+--- PAGE 18 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+15. Dedicated Devices
+DEFINITION
+A Dedicated Deviceis allocated exclusively to one process/job/user for a period of time. Other requesters must wait until it is released.
+DAILY-LIFE EXAMPLE
+A classroom projector is booked exclusively for one lecture from 10:00 to 11:00. Another class cannot use the same physical projector during that
+interval.
+TECHNICAL EXAMPLE
+A physical printer or specialized laboratory device may require exclusive access while a job is actively controlling it. The OS marks it busy and
+queues other requests.
+Advantages
+• Simple ownership and control.
+• No interference from another process during allocation.
+• Predictable behavior for devices that cannot safely interleave operations.
+Limitations
+• Other processes may wait even when they need the device briefly.
+• Poor utilization is possible if a process holds the device while not actively using it.
+• Incorrect multi-device allocation can contribute to deadlock situations.
+KEY POINT
+Dedicated does not mean “only one user for the lifetime of the machine”. It meansexclusive allocation during a particular usage period.
+Page 17 of 40
+
+--- PAGE 19 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+16. Shared Devices
+DEFINITION
+A Shared Deviceis a device whose service can be used by multiple processes, with the operating system coordinating their requests.
+DAILY-LIFE EXAMPLE
+A library has one help desk but many students. Students submit requests and are served in an orderly manner. The desk is shared, but access is
+controlled.
+TECHNICAL EXAMPLE
+A storage device may contain files for many processes. The OS accepts multiple I/O requests and coordinates them so that each process receives
+the correct data.
+Important characteristics
+• The OS maintains request queues and status information.
+• Requests must remain isolated: data for Process A must not accidentally go to Process B.
+• Protection and permissions matter when a device exposes shared data.
+• Scheduling/queuing improves utilization and fairness.
+COMMON CONFUSION
+Shared devicedoes not mean every process controls the hardware at the exact same instant. The OS may serialize, queue or interleave requests
+safely.
+Page 18 of 40
+
+--- PAGE 20 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+17. Virtual Devices
+DEFINITION
+A Virtual Deviceis a software-created abstraction that makes a physical device/resource appear different, more flexible or available to multiple
+processes.
+DAILY-LIFE EXAMPLE
+Imagine one physical reception desk that gives every department its own numbered service window in software. Users feel they have separate service
+points even though the underlying staff/resource is shared.
+TECHNICAL EXAMPLE
+A print spooler lets many processes submit print jobs as if printing were immediately available. Jobs are stored and later sent one by one to the
+physical printer. The software layer makes a single printer behave more like a shareable/virtualized service.
+Process 1
+Print Job
+Process 2
+Print Job
+Process 3
+Print Job
+Spool Queue
+Job 1
+Job 2
+Job 3
+One Physical
+Printer
+Figure 12: Spooling helps virtualize access to an exclusive printer.
+Page 19 of 40
+
+--- PAGE 21 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+18. Dedicated vs Shared vs Virtual Devices
+Point Dedicated Device Shared Device Virtual Device
+Basic idea Exclusive allocation for a period Multiple processes can use service under
+OS coordination
+Software abstraction changes how a
+physical resource appears
+Access One owner at a time Requests coordinated/queued/inter-
+leaved
+Many logical users may see virtualized
+access
+Easy analogy Reserved classroom projector Library help desk Multiple virtual service windows over
+one physical desk
+Technical example Exclusive device during an operation Shared storage/network service Spool-based logical printing service
+Main concern Waiting / low utilization Fairness, protection, request ordering Correct abstraction and mapping to
+physical resource
+EXAM POINT
+For a difference question, always writedefinition + access rule + one example + one advantage/limitation. A small diagram earns clarity.
+Page 20 of 40
+
+--- PAGE 22 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+19. Spooling
+DEFINITION
+SPOOL commonly refers toSimultaneous Peripheral Operations On-Line. Spooling stores I/O jobs, usually on disk, so a slow or exclusive
+peripheral can process them later in sequence.
+IN SIMPLE WORDS
+The application does not have to hold the physical printer until the full job is printed. It places the job in a spool area and continues. A background
+spooler sends jobs to the printer one by one.
+DAILY-LIFE EXAMPLE
+At a photocopy shop, customers submit documents and receive token numbers. The operator keeps the jobs in a queue and prints them in order.
+Customers do not personally hold the machine while waiting.
+TECHNICAL EXAMPLE
+Operating systems maintain a print queue. Multiple applications can submit jobs quickly. The printer daemon/service later transfers queued jobs
+to the physical printer.
+IMPORTANT
+Spooling is not the same as buffering.A buffer is usually temporary memory used during data transfer. A spool is typically a larger queued
+job area, often disk-backed, used to decouple applications from a slow/exclusive device.
+Page 21 of 40
+
+--- PAGE 23 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+20. Buffering - Basic Concept
+DEFINITION
+A Buffer is a temporary memory area used to hold data while it is being transferred between components that may operate at different speeds or
+in different-sized units.
+IN SIMPLE WORDS
+The producer of data and the consumer of data do not always work at the same speed. A buffer acts as a temporary waiting area between them.
+Producer
+of Data
+BUFFER
+Temporary Storage
+Consumer
+of Data
+Figure 13: A buffer absorbs timing/speed differences between producer and consumer.
+DAILY-LIFE EXAMPLE
+A water tank sits between an irregular municipal water supply and your home taps. Water can enter the tank at one rate and leave at another rate.
+The tank smooths the mismatch.
+TECHNICAL EXAMPLE
+A keyboard may generate characters irregularly. A keyboard buffer stores keystrokes until the application is ready to read them.
+Page 22 of 40
+
+--- PAGE 24 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+21. Why Buffering Is Required
+1. Speed mismatch
+A fast producer should not always wait for a slower consumer.
+2. Different transfer sizes
+One component may produce bytes while another works better with larger
+blocks.
+3. Overlap of I/O and processing
+While one buffer is being processed, another may be filled.
+4. Smooth bursty data
+Network packets or keyboard input may arrive in bursts.
+5. Reduce waiting
+Temporary storage allows short delays without immediately stopping the
+producer.
+6. Improve throughput
+Proper buffering can keep both CPU/application and device busy more
+effectively.
+DAILY-LIFE EXAMPLE
+A restaurant keeps prepared plates on a serving counter. The kitchen and waiters do not work at exactly the same speed. The counter acts as a
+buffer.
+TECHNICAL EXAMPLE
+A media player reads compressed video data into buffers. The decoder consumes data from the buffer while the storage/network subsystem fills
+upcoming data, reducing playback pauses.
+Page 23 of 40
+
+--- PAGE 25 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+22. Single Buffering
+DEFINITION
+In Single Buffering, one buffer is placed between the data producer/device and the consumer/process.
+Device
+fills data Single Buffer Process consumes data
+Figure 14: One temporary storage area is shared between producer and consumer.
+DAILY-LIFE EXAMPLE
+One tray between a cook and a waiter. The cook places food on the tray; the waiter picks it up. If the tray is occupied, the cook may have to wait.
+TECHNICAL EXAMPLE
+A device fills one input buffer. The process reads/processes its contents. Depending on implementation, the device may wait when the only buffer is
+still occupied.
+Advantage: simple and requires less memory.
+Limitation: limited overlap; producer or consumer may wait more often.
+Page 24 of 40
+
+--- PAGE 26 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+23. Double Buffering
+DEFINITION
+In Double Buffering, two buffers are used so that one buffer can be filled while the other is being processed.
+Device
+Buffer A
+being filled
+Buffer B
+being processed
+Processroles alternate
+Figure 15: With two buffers, filling and processing can overlap.
+DAILY-LIFE EXAMPLE
+A tea stall uses two kettles: while tea from Kettle A is being served, Kettle B is being prepared. Then their roles switch.
+TECHNICAL EXAMPLE
+In graphics, one frame buffer can be displayed while the next frame is prepared in another buffer. In general I/O, one buffer may receive data while
+the application processes the other.
+Benefit: better overlap and fewer stalls.
+Cost: requires more memory and coordination than single buffering.
+Page 25 of 40
+
+--- PAGE 27 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+24. Circular / Multiple Buffering
+DEFINITION
+Circular Bufferinguses several buffer slots arranged logically in a ring. The producer writes to the next free slot while the consumer reads from
+the next filled slot.
+B1
+B2
+B3
+B4 Producer writes to next free slotConsumer reads next filled slot
+Figure 16: Multiple buffers can be reused in circular order.
+DAILY-LIFE EXAMPLE
+At an airport baggage belt, bags arrive at different positions on a circular conveyor. Space between arrivals gives handlers time to pick bags while
+new bags continue entering the belt.
+TECHNICAL EXAMPLE
+Network interfaces commonly use ring-like descriptor/buffer structures. Incoming packets occupy available receive buffers while software processes
+earlier packets.
+Page 26 of 40
+
+--- PAGE 28 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+25. Single vs Double vs Circular Buffering
+Point Single Buffer Double Buffer Circular / Multiple Buffer
+Number of buffers 1 2 3 or more (conceptually a ring)
+Overlap Limited Good overlap: fill one, process one Better handling of continuous/bursty
+streams
+Memory use Lowest Higher Highest among the three
+Complexity Simple Moderate More coordination required
+Easy analogy One serving tray Two kettles/trays Circular baggage belt
+Technical use Basic I/O buffering Streaming/display/I/O overlap Network/audio/continuous streams
+KEY POINT
+More buffers do not automatically mean infinite performance. If the consumer is continuously slower than the producer, even a large buffer will
+eventually fill.
+Page 27 of 40
+
+--- PAGE 29 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+26. Buffering - Simple Numerical Illustration
+IN SIMPLE WORDS
+This is a teaching illustration to understand speed mismatch; it is not a universal OS performance formula.
+Given: A device produces data at8 MB/s. An application can consume data at6 MB/s. A buffer has20 MBof free space initially.
+Step 1 - Find net buffer growth rate
+Growth rate= 8 − 6 = 2 MB/s
+Step 2 - Estimate time until the 20 MB free buffer fills
+Time = 20 MB 2 MB/s = 10 s
+DAILY-LIFE EXAMPLE
+A water tank receives 8 litres per minute but the tap removes only 6 litres per minute. The water level increases by 2 litres per minute. A finite
+tank eventually becomes full.
+TECHNICAL EXAMPLE
+If incoming network data is continuously faster than the application can process it, receive buffers eventually fill. The system then needs back-pressure,
+dropping, flow control or faster processing depending on the protocol/system.
+EXAM POINT
+The purpose of this example is to show:buffering handles temporary rate mismatch, not an unlimited permanent mismatch.
+Page 28 of 40
+
+--- PAGE 30 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+27. Device Allocation - Basic Idea
+DEFINITION
+Device Allocationis the OS process of assigning a device or device service to a requesting process, tracking its use, and releasing/reassigning it
+when appropriate.
+IN SIMPLE WORDS
+When several processes request a limited resource, the OS needs a rule: Who gets it? Who waits? Can the device be shared? When should it be
+released?
+Request Check availability Allocate / Queue Use Release
+Figure 17: Basic device-allocation life cycle.
+DAILY-LIFE EXAMPLE
+A college issues cameras to students. A student requests a camera, the lab checks availability, issues it, records the borrower, and marks it free
+again after return.
+TECHNICAL EXAMPLE
+A process requests an exclusive device. The OS checks its device table. If free, ownership/status is updated; otherwise the process/request enters a
+waiting queue.
+Page 29 of 40
+
+--- PAGE 31 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+28. Device Allocation Considerations - Part I
+Consideration Question the OS must answer Easy example
+Device type Is it dedicated, shared or virtualized? Printer vs shared storage
+Availability Is it free, busy, failed or disconnected? USB device removed while in use
+Exclusiveness Can multiple users safely use it? One exclusive lab instrument
+Request queue Who should wait and in what order? Several print jobs
+Priority / fairness Should urgent work go first, and can anyone starve? Emergency job vs normal jobs
+Ownership Which process currently holds the device? Camera issued to Student A
+DAILY-LIFE EXAMPLE
+A university equipment room maintains a register: equipment ID, available/busy status, current borrower, waiting students and return status. An
+OS keeps similar management information for devices.
+Page 30 of 40
+
+--- PAGE 32 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+29. Device Allocation Considerations - Part II
+Protection and permissions
+Only authorized processes/users should perform sensitive device operations.
+Deadlock risk
+If processes hold one device while waiting for another, unsafe allocation
+policies may create circular waiting. The deadlock concepts studied earlier
+become relevant.
+Error handling
+The OS must react if a device fails, times out or is removed.
+Performance
+Allocation and queuing should keep devices useful without creating unnec-
+essary waiting.
+Release policy
+Resources should be released promptly when no longer needed.
+Accounting / monitoring
+Systems may record usage, failures, queue lengths or performance statistics.
+TECHNICAL EXAMPLE
+If Process P1 holds Device A and requests Device B while P2 holds B and requests A, allocation can become deadlocked. A well-designed system
+either prevents such patterns, detects them or uses controlled allocation rules.
+Page 31 of 40
+
+--- PAGE 33 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+30. Device Tables and Waiting Queues
+IN SIMPLE WORDS
+The OS needs data structures to remember device status and pending requests. Exact implementation differs across operating systems, but the
+basic idea is straightforward.
+Device Status Current User Waiting Requests
+Printer-1 Busy Process P2 P5, P7
+USB-Camera Free - -
+Network Adapter Shared/Active Multiple Packet queues
+Lab Device-X Busy Process P8 P3
+DAILY-LIFE EXAMPLE
+Like a lab issue register: “Microscope 4 - issued to Group B - Groups C and D waiting.”
+TECHNICAL EXAMPLE
+When a process requests a busy dedicated device, the OS can attach the request/process to the device’s wait queue. When the current owner
+releases it, the OS selects the next eligible request.
+Page 32 of 40
+
+--- PAGE 34 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+31. Error Handling in Device Management
+DEFINITION
+Device-management code must detect hardware/communication errors and take an appropriate action such as retrying, reporting failure, resetting
+the device or safely terminating an operation.
+DAILY-LIFE EXAMPLE
+A printer operator sees “paper jam”. The job is not silently considered successful. The operator fixes the jam or reports the problem. Similarly, the
+OS must interpret device error/status information.
+TECHNICAL EXAMPLE
+A storage I/O request may return an error code. The driver/OS can retry when appropriate, log the event and return an error to the application if
+the operation cannot be completed.
+Common device problems
+• device not ready / disconnected;
+• timeout;
+• invalid request;
+• transfer error;
+• no media / no paper / unavailable resource;
+• permission denied.
+KEY POINT
+A good device-management layer provides aconsistent error interfaceso applications do not need to understand every hardware-specific failure
+code directly.
+Page 33 of 40
+
+--- PAGE 35 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+32. Integrated Example - Printing a Document
+IN SIMPLE WORDS
+Printing combines many Device Management concepts in one familiar example.
+1. The application issues a print request.
+2. The OS accepts the request through its I/O/printing service.
+3. The document is placed in aspool queuerather than forcing the application to wait for the physical printer.
+4. The printer service selects a queued job.
+5. The printer driverconverts generic output into printer-specific operations/data.
+6. The printer/controller performs I/O.
+7. Interrupts/status messages report progress, completion or errors.
+8. After completion, the next queued job is selected.
+Application Spool Queue Print Service Driver Printer
+Figure 18: Printing demonstrates queuing, virtualized access, drivers and device control.
+Page 34 of 40
+
+--- PAGE 36 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+33. Integrated Example - Streaming Video
+IN SIMPLE WORDS
+Streaming also combines device management concepts, especially buffering, interrupt/DMA-based data movement and independent CPU-device
+activity.
+Network Card Receive Buffers Decoder Process Display / Audio
+Figure 19: Buffers decouple network arrival timing from decoding/playback.
+DAILY-LIFE EXAMPLE
+Imagine a buffet counter between kitchen and customers. Food is prepared in batches and temporarily held so customers can continue eating even if
+the kitchen pauses briefly.
+TECHNICAL EXAMPLE
+The network interface receives packets, often using DMA/ring buffers. The application/decoder consumes buffered data. Adequate buffering absorbs
+short network jitter; too little data can cause playback stalling.
+Page 35 of 40
+
+--- PAGE 37 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+34. Common Confusions and Mistakes
+Common mistake Correct idea
+“Driver and controller are the
+same.”
+Driver is software; controller is hardware.
+“Interrupt means CPU keeps
+checking device.”
+That is polling. Interrupt means device/controller notifies CPU.
+“DMA means CPU is com-
+pletely uninvolved.”
+CPU usually sets up the transfer and handles completion; controller performs bulk transfer.
+“Shared device means simulta-
+neous uncontrolled access.”
+OS coordinates/queues/interleaves requests safely.
+“Virtual device means imagi-
+nary hardware with no physi-
+cal resource.”
+It is a software abstraction; it may map to real shared hardware/resources.
+“Buffer and spool are identi-
+cal.”
+Buffer is temporary transfer storage; spool is commonly a queued job area for slow/exclusive peripherals.
+“More buffers always solve
+speed problems.”
+Persistent producer-consumer rate mismatch eventually fills finite buffers.
+Page 36 of 40
+
+--- PAGE 38 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+35. Unit 3 Part II - Quick Recap
+QUICK RECAP
+• Device management controls and coordinates computer I/O devices.
+• The driver is software; the controller is hardware.
+• Polling repeatedly checks device status.
+• Interrupt-driven I/O lets the device notify the CPU.
+• DMA transfers blocks between device and RAM with limited CPU
+involvement.
+• Device-independent I/O hides device-specific details behind common
+OS interfaces.
+• Dedicated devices are exclusively allocated for a usage period.
+• Shared devices serve multiple requesters under OS control.
+• Virtual devices are software abstractions over physical resources.
+• Spooling queues jobs for slow/exclusive peripherals such as printers.
+• Buffers temporarily store data to handle timing/rate differences.
+• Double/circular buffering increases overlap and stream tolerance.
+• Device allocation includes request, status check, queue/allocation, use
+and release.
+Important Full Forms
+Term Full Form Meaning
+I/O Input / Output Communication between computer and devices
+DMA Direct Memory Access Controller-based block transfer between device and RAM
+CPU Central Processing Unit Executes program instructions
+SPOOL Simultaneous Peripheral Operations
+On-Line
+Queued peripheral-job handling concept
+OS Operating System System software managing resources and services
+Page 37 of 40
+
+--- PAGE 39 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+36. Check Your Understanding
+1. Define Device Management. Why is it required?
+2. Differentiate device driver and device controller.
+3. Explain Programmed I/O (polling) with one daily-life example.
+4. Explain Interrupt-Driven I/O. How is it better than polling?
+5. What is DMA? Draw a simple DMA transfer diagram.
+6. Compare Polling, Interrupt-Driven I/O and DMA.
+7. Differentiate Dedicated, Shared and Virtual Devices with examples.
+8. Explain device-independent I/O in simple words.
+9. What is buffering? Why is it required?
+10. Differentiate Single, Double and Circular Buffering.
+11. Explain spooling using a printer example.
+12. What factors should the OS consider while allocating a device?
+EXAM POINT
+High-value diagrams: I/O request path, I/O techniques, DMA, device-type classification, spooling, buffering types and device-allocation flow.
+Page 38 of 40
+
+--- PAGE 40 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+37. Short Practice - Application-Based Questions
+Q1. A CPU repeatedly checks a sensor status register until data is ready. Identify the I/O technique and state one drawback.
+Answer check:Programmed I/O / polling; CPU time may be wasted in busy checking.
+Q2. A storage controller transfers a 4 MB block directly into RAM and interrupts the CPU after completion. Identify the technique.
+Answer check:DMA.
+Q3. Three applications submit print jobs without waiting for the previous application to finish physical printing. Which concept makes this convenient?
+Answer check:Spooling / virtualized printer access.
+Q4. A process wants an exclusive laboratory device that is already allocated. What should the OS normally do?
+Answer check:Record/queue the request and allocate it after release, according to system policy.
+Q5. A network device produces data faster than the application consumes it for a short period. Which concept can absorb the temporary mismatch?
+Answer check:Buffering.
+KEY POINT
+For classroom explanation, repeatedly ask students:Who is producing data? Who is consuming data? Who is controlling the hardware?
+Who waits if the resource is busy?These four questions make most device-management concepts easier.
+Page 39 of 40
+
+--- PAGE 41 ---
+ENCS303 - Operating Systems | Unit 3 - Part II Device Management
+38. Part II at a Glance
+Device
+Management
+I/O Techniques
+Polling / Interrupt / DMA
+Device Types
+Dedicated / Shared / Virtual
+Independent /
+Device-Independent I/O
+Buffering
+Single / Double / Circular
+Device Allocation
+Request - Use - Release
+Figure 20: Complete learning map for Unit 3 - Part II.
+IMPORTANT
+Next Part: Unit 3 - Part IIIwill cover Secondary-Storage Structure: Disk Structure, Disk Scheduling, Disk Management, Swap Space
+Management and Disk Reliability. Those topics are intentionally not expanded in this Part II PDF.
+End of Unit 3 - Part II
+Device Management
+Page 40 of 40

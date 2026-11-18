@@ -10,6 +10,8 @@ LinuxExperimentId = Literal[
     "cpu_info",
     "file_descriptors",
     "disk_usage",
+    "permissions_security",
+    "system_kernel",
 ]
 
 

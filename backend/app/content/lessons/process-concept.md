@@ -2,53 +2,99 @@
 
 **Unit 1: Foundations, Processes & CPU Scheduling**
 
-## Overview
+## A. Learning Objectives
+- Formulate the precise distinction between a passive program on disk and an active process in memory.
+- Trace the five distinct memory segments of a process in RAM: Text, Initialized Data, BSS, Heap, and Stack.
+- Master the Five-State Process Model (New, Ready, Running, Waiting/Blocked, Terminated) and identify the specific OS events triggering each transition.
+- Dissect the Process Control Block (PCB) and understand the mechanics and latency of a CPU Context Switch.
 
-Process Concept & State Transitions. In modern computer architecture, this represents a foundational requirement for resource virtualization, system reliability, and process isolation.
+## B. Formal Definitions
+> **Process**: A program in execution. It is the fundamental unit of work in a modern time-sharing operating system.
+>
+> **Process Control Block (PCB)**: A dedicated kernel data structure that stores all metadata, register contents, memory limits, and state flags required to manage an individual process.
+>
+> **Context Switch**: The computational procedure of saving the hardware execution context (program counter, registers, stack pointer) of a currently running process and restoring the saved context of another process so that execution can seamlessly resume.
 
-An operating system coordinates hardware resources while presenting an abstract, uniform programming interface to user-space applications. Understanding `process-concept` is crucial for diagnosing system bottlenecks, designing concurrent software, and excelling in university operating system examinations.
+## C. Program vs Process: Key Distinctions
 
-## Core Concepts & Mechanics
+| Characteristic | Program | Process |
+|---|---|---|
+| **Nature** | Passive entity stored as an executable binary on disk (e.g., `main.exe`, `/bin/bash`). | Active entity loaded in memory with allocated system resources and a dedicated Program Counter. |
+| **Lifetime** | Permanent until explicitly deleted from storage. | Temporary; created, executed, and terminated. |
+| **Resources** | Consumes only secondary storage space. | Consumes CPU time, RAM pages, file descriptors, and registers. |
+| **Analogy** | A written cooking recipe in a book. | The active chef cooking the meal in the kitchen using ingredients. |
 
-### Architectural Fundamentals
-
-The operating system enforces strict boundaries between hardware mechanisms and policy decisions:
-
-- **Separation of Policy and Mechanism**: Mechanisms determine *how* something is executed (e.g., hardware privilege levels, context switching routines); policies determine *what* will be done (e.g., which process to schedule next, which page to evict).
-- **Invariants & Protection**: Hardware dual-mode operation (Kernel/Supervisor Mode vs User Mode) prevents unauthorized access to privileged instructions and hardware registers.
-- **State Management**: Every transition is tracked systematically through kernel data structures (such as Process Control Blocks, Page Tables, and Inode Tables).
+## D. Process Memory Layout in RAM
 
 ```mermaid
 flowchart TD
-    UserApp["User Application"] -->|Privileged Request| SysCall["System Call Interface"]
-    SysCall -->|Mode Switch (Ring 3 -> Ring 0)| Kernel["OS Kernel Engine"]
-    Kernel -->|Hardware Control| Hardware["Hardware / CPU / Memory / Disk"]
-    Hardware -->|Status / Interrupt| Kernel
-    Kernel -->|Return Value| UserApp
+    subgraph Memory["32-bit / 64-bit Process Virtual Memory"]
+        Stack["Stack (High Memory)
+• Function parameters
+• Local variables
+• Return addresses
+(Grows Downward ↓)"]
+        Hole["Free Unallocated Address Space"]
+        Heap["Heap
+• Dynamic memory allocated at runtime
+(malloc / new)
+(Grows Upward ↑)"]
+        BSS["Uninitialized Data (BSS)
+• Global & static variables initialized to zero"]
+        Data["Initialized Data
+• Global & static variables with explicit initial values"]
+        Text["Text Segment (Low Memory)
+• Compiled machine code instructions
+(Read-Only)"]
+    end
+    Stack --> Hole
+    Heap --> Hole
+    style Stack fill:#EFF6FF,stroke:#2563EB
+    style Heap fill:#ECFDF5,stroke:#10B981
+    style Text fill:#FFF4ED,stroke:#EF6B3A
 ```
 
-### Key Principles & Mathematical Formulations
+## E. Five-State Process Model & Transitions
 
-When analyzing `process-concept`, keep in mind the governing trade-offs:
-1. **Latency vs Throughput**: Maximizing resource throughput frequently increases average response latency.
-2. **Space vs Time Overhead**: Maintaining detailed metadata (e.g., inverted page tables or priority queues) incurs memory overhead to accelerate lookup and dispatch time.
-3. **Correctness Invariants**: Ensure safety (nothing bad happens) and liveness (eventually something good happens).
+```mermaid
+stateDiagram-v2
+    [*] --> New: Process Created (fork)
+    New --> Ready: Admitted to memory
+    Ready --> Running: Scheduler Dispatch
+    Running --> Ready: Timer Interrupt / Quantum Expired
+    Running --> Waiting: I/O Request or Wait Event
+    Waiting --> Ready: I/O or Event Completion
+    Running --> Terminated: Exit / Abort
+    Terminated --> [*]
+```
 
-## Common Pitfalls & Exam Tips
+### State Definitions & Trigger Events
+1. **New**: The process is being created (e.g., by `fork()`), but its PCB and memory structures have not yet been fully initialized.
+2. **Ready**: The process has loaded into memory and has all necessary resources allocated; it is waiting in the Ready Queue exclusively for CPU time.
+3. **Running**: The process's machine instructions are actively being executed on a CPU core.
+4. **Waiting (Blocked)**: The process cannot execute even if the CPU were free because it is waiting for an external event (e.g., disk read completion, network packet, or semaphore signal).
+5. **Terminated**: The process has completed execution (via `exit()`); its resources are released, but its exit status remains in the process table until collected by its parent process (preventing zombie processes).
 
-> [!WARNING] Typical Student Mistakes
-> - Confusing physical memory addresses with logical (virtual) addresses.
-> - Overlooking the cost of context switching, translation lookaside buffer (TLB) flushes, and cache pollution.
-> - Assuming scheduling policies like SJF or Optimal page replacement can be implemented directly in general-purpose operating systems without future knowledge heuristics.
+## F. The Process Control Block (PCB)
+The operating system represents each process using a PCB (in Linux, `struct task_struct` defined in `<linux/sched.h>`):
+- **Process ID (PID)**: Unique integer identifying the process.
+- **Process State**: Current state (Ready, Running, Blocked, etc.).
+- **Program Counter (PC)**: Address of the next machine instruction to execute.
+- **CPU Registers**: Accumulators, index registers, stack pointers (`RSP`), base pointers (`RBP`), and condition flags.
+- **CPU Scheduling Information**: Priority level, scheduling queue pointers, remaining time quantum.
+- **Memory-Management Information**: Base and limit registers, or page table directory pointers (`CR3`).
+- **Accounting Information**: CPU time consumed, clock ticks, account numbers.
+- **I/O Status Information**: List of allocated devices, open file descriptor table.
 
-### University Exam Focus Areas
-- Be prepared to derive step-by-step traces for sample workloads.
-- Pay attention to boundary conditions (e.g., initial head position, direction conventions, frame count changes, and tie-breaking rules).
-- Distinguish clearly between starvation (indefinite postponement) and deadlock (circular waiting where no progress is possible).
+## G. Mechanics of a Context Switch
+When an interrupt occurs (e.g., timer quantum expiration):
+1. The CPU hardware traps into the kernel, saving the program counter and status flags onto the kernel stack.
+2. The OS kernel saves the remaining CPU registers of Process $P_0$ into its PCB ($PCB_0$).
+3. The scheduler selects Process $P_1$ from the ready queue.
+4. The OS loads the memory context (switches page table register `CR3`) and loads $P_1$'s register values from $PCB_1$.
+5. The CPU executes `iret` / `sysret`, resuming $P_1$ at its saved program counter.
+- **Context Switch Overhead**: Context switching is pure overhead; the CPU performs zero useful user computation while switching registers and flushing cache/TLB entries. Typically takes 1 to 10 microseconds.
 
-## Interactive Lab Exploration
-
-> [!TIP] Hands-on Simulation Available
-> Put theory into practice with the interactive **[Linux Lab](/labs/linux)**.
-> Inspect live process trees and PCB hierarchy in the Linux lab.
-
+## H. University Exam Preparation
+- **Question**: *Draw and explain the 5-state process transition diagram. Under what conditions does a process move from Running to Ready vs Running to Waiting?* [8 Marks]
+  - **Key Distinction**: Running $ightarrow$ Ready is caused by **involuntary preemption** (timer tick or higher-priority arrival). Running $ightarrow$ Waiting is caused by **voluntary blocking** (process explicitly requests I/O or sleep).

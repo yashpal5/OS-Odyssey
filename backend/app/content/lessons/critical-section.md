@@ -2,53 +2,88 @@
 
 **Unit 2: Concurrency, Deadlocks & Memory Management**
 
-## Overview
+## A. Learning Objectives
+- Formally define a **Race Condition** and illustrate it with an atomic assembly read-modify-write trace.
+- Dissect the **Critical Section Problem** and explain its three mandatory criteria: Mutual Exclusion, Progress, and Bounded Waiting.
+- Study Peterson's Algorithm for two processes and mathematically prove that it satisfies all three criteria.
 
-Critical Section Problem & Race Conditions. In modern computer architecture, this represents a foundational requirement for resource virtualization, system reliability, and process isolation.
+## B. Formal Definitions
+> **Race Condition**: A situation where multiple concurrent threads or processes access and manipulate shared data, and the final outcome depends on the particular order in which execution interleaves.
+>
+> **Critical Section**: A segment of code in which a process accesses shared resources (such as shared variables, files, or database tables) that must not be concurrently accessed by more than one process.
+>
+> **Mutual Exclusion**: If process $P_i$ is executing in its critical section, then no other process is allowed to execute in its critical section.
+>
+> **Progress**: If no process is in its critical section and some processes wish to enter, only those processes not executing in their remainder sections can participate in deciding who enters next, and this selection cannot be postponed indefinitely.
+>
+> **Bounded Waiting**: There must exist a bound or limit on the number of times that other processes are allowed to enter their critical sections after a process has made a request to enter and before that request is granted (prevents starvation).
 
-An operating system coordinates hardware resources while presenting an abstract, uniform programming interface to user-space applications. Understanding `critical-section` is crucial for diagnosing system bottlenecks, designing concurrent software, and excelling in university operating system examinations.
+## C. The Race Condition: Micro-Step Analysis
+Consider a shared variable `counter = 5`.
+Two concurrent threads execute `counter++` and `counter--`.
+At the machine instruction level:
 
-## Core Concepts & Mechanics
+```nasm
+; Thread A: counter++
+mov eax, [counter]   ; Step 1: eax = 5
+add eax, 1           ; Step 2: eax = 6
+mov [counter], eax   ; Step 5: counter = 6 (overwritten!)
 
-### Architectural Fundamentals
-
-The operating system enforces strict boundaries between hardware mechanisms and policy decisions:
-
-- **Separation of Policy and Mechanism**: Mechanisms determine *how* something is executed (e.g., hardware privilege levels, context switching routines); policies determine *what* will be done (e.g., which process to schedule next, which page to evict).
-- **Invariants & Protection**: Hardware dual-mode operation (Kernel/Supervisor Mode vs User Mode) prevents unauthorized access to privileged instructions and hardware registers.
-- **State Management**: Every transition is tracked systematically through kernel data structures (such as Process Control Blocks, Page Tables, and Inode Tables).
+; Thread B: counter--
+mov ebx, [counter]   ; Step 3: ebx = 5 (reads stale value!)
+sub ebx, 1           ; Step 4: ebx = 4
+mov [counter], ebx   ; Step 6: counter = 4 (overwrites Thread A!)
+```
+- **Result**: `counter` ends up as **4**, or if Thread A writes last, **6**. The correct value should have been **5**! One of the updates was completely lost.
 
 ```mermaid
-flowchart TD
-    UserApp["User Application"] -->|Privileged Request| SysCall["System Call Interface"]
-    SysCall -->|Mode Switch (Ring 3 -> Ring 0)| Kernel["OS Kernel Engine"]
-    Kernel -->|Hardware Control| Hardware["Hardware / CPU / Memory / Disk"]
-    Hardware -->|Status / Interrupt| Kernel
-    Kernel -->|Return Value| UserApp
+sequenceDiagram
+    autonumber
+    actor TA as Thread A (counter++)
+    actor TB as Thread B (counter--)
+    participant RAM as Shared Memory: counter = 5
+
+    TA->>RAM: READ counter into Register RA (RA = 5)
+    Note over TA: Preempted! Context switch to Thread B
+    TB->>RAM: READ counter into Register RB (RB = 5)
+    TB->>TB: COMPUTE RB = RB - 1 (RB = 4)
+    TB->>RAM: WRITE RB (4) to counter (counter = 4)
+    Note over TB: Context switch back to Thread A
+    TA->>TA: COMPUTE RA = RA + 1 (RA = 6)
+    TA->>RAM: WRITE RA (6) to counter (counter = 6)
+    Note over RAM: LOST UPDATE! Final value is 6 instead of 5
 ```
 
-### Key Principles & Mathematical Formulations
+## D. Peterson's Algorithm for Two Processes
+Peterson's algorithm is a software-based solution for two processes ($P_0$ and $P_1$) sharing:
+```c
+int turn;
+boolean flag[2]; // flag[i] = true means Pi is ready to enter
+```
 
-When analyzing `critical-section`, keep in mind the governing trade-offs:
-1. **Latency vs Throughput**: Maximizing resource throughput frequently increases average response latency.
-2. **Space vs Time Overhead**: Maintaining detailed metadata (e.g., inverted page tables or priority queues) incurs memory overhead to accelerate lookup and dispatch time.
-3. **Correctness Invariants**: Ensure safety (nothing bad happens) and liveness (eventually something good happens).
+### Algorithm Structure for Process $P_i$ (where $j = 1 - i$):
+```c
+do {
+    flag[i] = true;
+    turn = j;
+    while (flag[j] && turn == j) {
+        // Busy wait (do nothing)
+    }
 
-## Common Pitfalls & Exam Tips
+    // CRITICAL SECTION
+    // ... access shared variables ...
 
-> [!WARNING] Typical Student Mistakes
-> - Confusing physical memory addresses with logical (virtual) addresses.
-> - Overlooking the cost of context switching, translation lookaside buffer (TLB) flushes, and cache pollution.
-> - Assuming scheduling policies like SJF or Optimal page replacement can be implemented directly in general-purpose operating systems without future knowledge heuristics.
+    flag[i] = false;
 
-### University Exam Focus Areas
-- Be prepared to derive step-by-step traces for sample workloads.
-- Pay attention to boundary conditions (e.g., initial head position, direction conventions, frame count changes, and tie-breaking rules).
-- Distinguish clearly between starvation (indefinite postponement) and deadlock (circular waiting where no progress is possible).
+    // REMAINDER SECTION
+} while (true);
+```
 
-## Interactive Lab Exploration
+### Mathematical Proof of Correctness
+1. **Mutual Exclusion**: For both $P_0$ and $P_1$ to be in their critical sections simultaneously, `flag[0] == true` and `flag[1] == true`, and `turn == 0` and `turn == 1` simultaneously. But `turn` is a scalar variable and can only hold one value ($0$ or $1$) at any instant. Thus, mutual exclusion is preserved.
+2. **Progress**: A process $P_i$ can be blocked only if `flag[j] == true` and `turn == j`. If $P_j$ is not ready, `flag[j] == false`, so $P_i$ enters immediately.
+3. **Bounded Waiting**: When $P_j$ exits its critical section, it sets `flag[j] = false`, allowing $P_i$ to enter. Even if $P_j$ immediately tries to re-enter, it sets `turn = i`, giving $P_i$ priority. Thus, $P_i$ waits at most one turn.
 
+## E. Interactive Lab Connection
 > [!TIP] Hands-on Simulation Available
-> Put theory into practice with the interactive **[Synchronization Lab](/labs/synchronization)**.
-> Observe race conditions and lost updates under preemptive scheduling.
-
+> Open the interactive **[Synchronization Lab](/labs/synchronization)** to observe race conditions, micro-step interleavings, and lost updates in real time.

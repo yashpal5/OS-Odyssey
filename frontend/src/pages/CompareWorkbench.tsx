@@ -225,7 +225,6 @@ export const CompareWorkbench: React.FC = () => {
           <div className="panel">
             <div className="panel-head">
               <h2 className="panel-title">Comparative Performance Table</h2>
-              <span className="chip chip-ok chip-dot">Computed metrics</span>
             </div>
 
             <div className="table-wrap">

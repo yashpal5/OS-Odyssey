@@ -1,52 +1,32 @@
 # Demand Segmentation
 
-**Unit 3: Virtual Memory & I/O Management**
+## A. Learning Objectives
+- Understand the principles of **Demand Segmentation** where variable-sized logical segments are loaded on demand.
+- Compare the advantages and complexities of Demand Segmentation versus Demand Paging.
+- Explain the role of the Segment Descriptor table (Base, Limit, Valid bit, Protection bits).
 
-## Overview
+## B. Principles of Demand Segmentation
+While demand paging divides memory into rigid fixed-size blocks (pages), **Demand Segmentation** reflects the programmer's logical view of code modules, functions, data arrays, and stacks:
+- Each segment has a **base address** and a **variable length (limit)**.
+- Segments are not loaded into memory until referenced.
+- When an instruction references an address in segment $s$ with valid bit = `0`, a **Segment Fault Trap** occurs.
 
-Demand Segmentation. In modern computer architecture, this represents a foundational requirement for resource virtualization, system reliability, and process isolation.
+## C. Comparison: Demand Paging vs Demand Segmentation
 
-An operating system coordinates hardware resources while presenting an abstract, uniform programming interface to user-space applications. Understanding `demand-segmentation` is crucial for diagnosing system bottlenecks, designing concurrent software, and excelling in university operating system examinations.
+| Characteristic | Demand Paging | Demand Segmentation |
+| :--- | :--- | :--- |
+| **Unit of Transfer** | Fixed-size blocks (e.g., 4 KB) | Variable-sized logical units |
+| **Programmer Awareness** | Completely transparent to programmer | Matches programmer's modular code view |
+| **External Fragmentation** | Completely eliminated | Severe (variable sized holes need compaction) |
+| **Internal Fragmentation** | Minor (last page only) | Zero internal fragmentation |
+| **Hardware Complexity** | High (Page Tables, Inverted tables, TLB) | High (Segment tables with base/limit/protection checks) |
+| **Protection & Sharing** | Per-page basis | Cleanly aligned with logical boundaries (e.g., Shared Library) |
 
-## Core Concepts & Mechanics
-
-### Architectural Fundamentals
-
-The operating system enforces strict boundaries between hardware mechanisms and policy decisions:
-
-- **Separation of Policy and Mechanism**: Mechanisms determine *how* something is executed (e.g., hardware privilege levels, context switching routines); policies determine *what* will be done (e.g., which process to schedule next, which page to evict).
-- **Invariants & Protection**: Hardware dual-mode operation (Kernel/Supervisor Mode vs User Mode) prevents unauthorized access to privileged instructions and hardware registers.
-- **State Management**: Every transition is tracked systematically through kernel data structures (such as Process Control Blocks, Page Tables, and Inode Tables).
-
-```mermaid
-flowchart TD
-    UserApp["User Application"] -->|Privileged Request| SysCall["System Call Interface"]
-    SysCall -->|Mode Switch (Ring 3 -> Ring 0)| Kernel["OS Kernel Engine"]
-    Kernel -->|Hardware Control| Hardware["Hardware / CPU / Memory / Disk"]
-    Hardware -->|Status / Interrupt| Kernel
-    Kernel -->|Return Value| UserApp
-```
-
-### Key Principles & Mathematical Formulations
-
-When analyzing `demand-segmentation`, keep in mind the governing trade-offs:
-1. **Latency vs Throughput**: Maximizing resource throughput frequently increases average response latency.
-2. **Space vs Time Overhead**: Maintaining detailed metadata (e.g., inverted page tables or priority queues) incurs memory overhead to accelerate lookup and dispatch time.
-3. **Correctness Invariants**: Ensure safety (nothing bad happens) and liveness (eventually something good happens).
-
-## Common Pitfalls & Exam Tips
-
-> [!WARNING] Typical Student Mistakes
-> - Confusing physical memory addresses with logical (virtual) addresses.
-> - Overlooking the cost of context switching, translation lookaside buffer (TLB) flushes, and cache pollution.
-> - Assuming scheduling policies like SJF or Optimal page replacement can be implemented directly in general-purpose operating systems without future knowledge heuristics.
-
-### University Exam Focus Areas
-- Be prepared to derive step-by-step traces for sample workloads.
-- Pay attention to boundary conditions (e.g., initial head position, direction conventions, frame count changes, and tie-breaking rules).
-- Distinguish clearly between starvation (indefinite postponement) and deadlock (circular waiting where no progress is possible).
-
-## Practical Connections
-
-This architectural concept underlies modern enterprise operating systems including Linux, macOS, and Windows NT. You can observe the impact of these mechanisms using the **[Linux Lab](/labs/linux)** and by experimenting with related system parameters.
-
+## D. Segment Fault Handling
+1. CPU verifies logical offset $d < \text{Limit}$. If $d \ge \text{Limit}$, raise a segmentation violation trap.
+2. Check valid bit in Segment Table Entry. If invalid:
+   - Trap to OS: Segment Fault.
+   - Allocate contiguous memory of size $\text{Limit}$ (using First Fit/Best Fit).
+   - If no contiguous chunk is available, run compaction or segment replacement.
+   - Load segment from secondary storage.
+   - Set base address and valid bit to 1, then restart instruction.

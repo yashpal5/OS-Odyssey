@@ -2,51 +2,52 @@
 
 **Unit 2: Concurrency, Deadlocks & Memory Management**
 
-## Overview
+## A. Learning Objectives
+- Define a Precedence Graph as a Directed Acyclic Graph (DAG) for concurrent task scheduling.
+- Apply Bernstein's Conditions to determine whether two program statements can execute concurrently without data races.
+- Construct precedence graphs from procedural statement sequences.
 
-Precedence Graphs. In modern computer architecture, this represents a foundational requirement for resource virtualization, system reliability, and process isolation.
+## B. Concepts & Formal Definitions
+> **Precedence Graph**: A directed acyclic graph $G = (V, E)$ whose nodes $V = \{S_1, S_2, \dots, S_n\}$ represent computational statements and whose directed edges $(S_i, S_j) \in E$ signify that statement $S_i$ must complete execution before statement $S_j$ can begin.
+>
+> **Bernstein's Conditions**: Let $I(S_i)$ be the set of variables read by statement $S_i$ (Read Set / Input Set), and let $O(S_i)$ be the set of variables written or updated by statement $S_i$ (Write Set / Output Set). Statements $S_1$ and $S_2$ can execute concurrently and yield deterministic results if and only if:
+> 1. $I(S_1) \cap O(S_2) = \emptyset$ (No Read-After-Write conflict)
+> 2. $O(S_1) \cap I(S_2) = \emptyset$ (No Write-After-Read conflict)
+> 3. $O(S_1) \cap O(S_2) = \emptyset$ (No Write-After-Write conflict)
 
-An operating system coordinates hardware resources while presenting an abstract, uniform programming interface to user-space applications. Understanding `precedence-graph` is crucial for diagnosing system bottlenecks, designing concurrent software, and excelling in university operating system examinations.
+## C. Worked Example: Precedence Graph Construction
 
-## Core Concepts & Mechanics
+Consider the following program statements:
+- $S_1: a = x + y$
+- $S_2: b = z + 1$
+- $S_3: c = a - b$
+- $S_4: w = c + 1$
 
-### Architectural Fundamentals
+Let us analyze the Input and Output sets:
+- $I(S_1) = \{x, y\}$, $O(S_1) = \{a\}$
+- $I(S_2) = \{z\}$, $O(S_2) = \{b\}$
+- $I(S_3) = \{a, b\}$, $O(S_3) = \{c\}$
+- $I(S_4) = \{c\}$, $O(S_4) = \{w\}$
 
-The operating system enforces strict boundaries between hardware mechanisms and policy decisions:
-
-- **Separation of Policy and Mechanism**: Mechanisms determine *how* something is executed (e.g., hardware privilege levels, context switching routines); policies determine *what* will be done (e.g., which process to schedule next, which page to evict).
-- **Invariants & Protection**: Hardware dual-mode operation (Kernel/Supervisor Mode vs User Mode) prevents unauthorized access to privileged instructions and hardware registers.
-- **State Management**: Every transition is tracked systematically through kernel data structures (such as Process Control Blocks, Page Tables, and Inode Tables).
+Testing $S_1$ and $S_2$ with Bernstein's Conditions:
+1. $I(S_1) \cap O(S_2) = \{x, y\} \cap \{b\} = \emptyset$
+2. $O(S_1) \cap I(S_2) = \{a\} \cap \{z\} = \emptyset$
+3. $O(S_1) \cap O(S_2) = \{a\} \cap \{b\} = \emptyset$
+- All three conditions hold! Therefore, **$S_1$ and $S_2$ can execute concurrently in parallel**.
+- However, $S_3$ requires inputs $a$ and $b$, which are outputs of $S_1$ and $S_2$. Thus, $S_3$ has incoming edges from both $S_1$ and $S_2$.
+- $S_4$ requires $c$ from $S_3$. Thus, $S_4$ has an incoming edge from $S_3$.
 
 ```mermaid
 flowchart TD
-    UserApp["User Application"] -->|Privileged Request| SysCall["System Call Interface"]
-    SysCall -->|Mode Switch (Ring 3 -> Ring 0)| Kernel["OS Kernel Engine"]
-    Kernel -->|Hardware Control| Hardware["Hardware / CPU / Memory / Disk"]
-    Hardware -->|Status / Interrupt| Kernel
-    Kernel -->|Return Value| UserApp
+    S1["S1: a = x + y"] --> S3["S3: c = a - b"]
+    S2["S2: b = z + 1"] --> S3
+    S3 --> S4["S4: w = c + 1"]
+    style S1 fill:#ECFDF5,stroke:#10B981
+    style S2 fill:#ECFDF5,stroke:#10B981
+    style S3 fill:#EFF6FF,stroke:#2563EB
+    style S4 fill:#FFFBEB,stroke:#F59E0B
 ```
 
-### Key Principles & Mathematical Formulations
-
-When analyzing `precedence-graph`, keep in mind the governing trade-offs:
-1. **Latency vs Throughput**: Maximizing resource throughput frequently increases average response latency.
-2. **Space vs Time Overhead**: Maintaining detailed metadata (e.g., inverted page tables or priority queues) incurs memory overhead to accelerate lookup and dispatch time.
-3. **Correctness Invariants**: Ensure safety (nothing bad happens) and liveness (eventually something good happens).
-
-## Common Pitfalls & Exam Tips
-
-> [!WARNING] Typical Student Mistakes
-> - Confusing physical memory addresses with logical (virtual) addresses.
-> - Overlooking the cost of context switching, translation lookaside buffer (TLB) flushes, and cache pollution.
-> - Assuming scheduling policies like SJF or Optimal page replacement can be implemented directly in general-purpose operating systems without future knowledge heuristics.
-
-### University Exam Focus Areas
-- Be prepared to derive step-by-step traces for sample workloads.
-- Pay attention to boundary conditions (e.g., initial head position, direction conventions, frame count changes, and tie-breaking rules).
-- Distinguish clearly between starvation (indefinite postponement) and deadlock (circular waiting where no progress is possible).
-
-## Practical Connections
-
-This architectural concept underlies modern enterprise operating systems including Linux, macOS, and Windows NT. You can observe the impact of these mechanisms using the **[Linux Lab](/labs/linux)** and by experimenting with related system parameters.
-
+## D. Exam Preparation
+- **Exam Question**: *State Bernstein's conditions for concurrency. Draw the precedence graph for the statements: $S_1: a = x + y; S_2: b = a * 2; S_3: c = a + 3; S_4: d = b + c$.* [6 Marks]
+  - $S_1$ must run first. $S_2$ and $S_3$ can run concurrently after $S_1$. $S_4$ runs after both $S_2$ and $S_3$ finish.

@@ -1,52 +1,28 @@
-# Inter-Process Communication
+# Inter-Process Communication (IPC)
 
 **Unit 2: Concurrency, Deadlocks & Memory Management**
 
-## Overview
+## A. Learning Objectives
+- Understand the necessity for Inter-Process Communication among cooperating processes.
+- Analyze the two primary IPC models: Shared Memory vs Message Passing.
+- Differentiate direct vs indirect message passing and blocking vs non-blocking synchronization.
+- Implement Unix pipes, FIFOs, and shared memory segments.
 
-Inter-Process Communication. In modern computer architecture, this represents a foundational requirement for resource virtualization, system reliability, and process isolation.
+## B. Core Concepts & Definitions
+> **Inter-Process Communication (IPC)**: Mechanisms provided by the operating system that allow processes to communicate and synchronize their actions without sharing a common physical address space.
+>
+> **Direct Communication**: Each process that wants to communicate must explicitly name the recipient or sender (e.g., `send(P, message)`, `receive(Q, message)`).
+>
+> **Indirect Communication**: Messages are sent to and received from shared mailboxes or ports (e.g., `send(mailbox_A, message)`, `receive(mailbox_A, message)`).
 
-An operating system coordinates hardware resources while presenting an abstract, uniform programming interface to user-space applications. Understanding `ipc` is crucial for diagnosing system bottlenecks, designing concurrent software, and excelling in university operating system examinations.
+## C. Synchronization Properties of Message Passing
+1. **Blocking Send**: The sending process is blocked until the message is received by the receiving process or the mailbox.
+2. **Non-blocking Send**: The sending process sends the message and immediately resumes operation.
+3. **Blocking Receive**: The receiver blocks until a message is available.
+4. **Non-blocking Receive**: The receiver retrieves either a valid message or an empty status flag immediately.
+- When both send and receive are blocking, it is known as a **Rendezvous**.
 
-## Core Concepts & Mechanics
-
-### Architectural Fundamentals
-
-The operating system enforces strict boundaries between hardware mechanisms and policy decisions:
-
-- **Separation of Policy and Mechanism**: Mechanisms determine *how* something is executed (e.g., hardware privilege levels, context switching routines); policies determine *what* will be done (e.g., which process to schedule next, which page to evict).
-- **Invariants & Protection**: Hardware dual-mode operation (Kernel/Supervisor Mode vs User Mode) prevents unauthorized access to privileged instructions and hardware registers.
-- **State Management**: Every transition is tracked systematically through kernel data structures (such as Process Control Blocks, Page Tables, and Inode Tables).
-
-```mermaid
-flowchart TD
-    UserApp["User Application"] -->|Privileged Request| SysCall["System Call Interface"]
-    SysCall -->|Mode Switch (Ring 3 -> Ring 0)| Kernel["OS Kernel Engine"]
-    Kernel -->|Hardware Control| Hardware["Hardware / CPU / Memory / Disk"]
-    Hardware -->|Status / Interrupt| Kernel
-    Kernel -->|Return Value| UserApp
-```
-
-### Key Principles & Mathematical Formulations
-
-When analyzing `ipc`, keep in mind the governing trade-offs:
-1. **Latency vs Throughput**: Maximizing resource throughput frequently increases average response latency.
-2. **Space vs Time Overhead**: Maintaining detailed metadata (e.g., inverted page tables or priority queues) incurs memory overhead to accelerate lookup and dispatch time.
-3. **Correctness Invariants**: Ensure safety (nothing bad happens) and liveness (eventually something good happens).
-
-## Common Pitfalls & Exam Tips
-
-> [!WARNING] Typical Student Mistakes
-> - Confusing physical memory addresses with logical (virtual) addresses.
-> - Overlooking the cost of context switching, translation lookaside buffer (TLB) flushes, and cache pollution.
-> - Assuming scheduling policies like SJF or Optimal page replacement can be implemented directly in general-purpose operating systems without future knowledge heuristics.
-
-### University Exam Focus Areas
-- Be prepared to derive step-by-step traces for sample workloads.
-- Pay attention to boundary conditions (e.g., initial head position, direction conventions, frame count changes, and tie-breaking rules).
-- Distinguish clearly between starvation (indefinite postponement) and deadlock (circular waiting where no progress is possible).
-
-## Practical Connections
-
-This architectural concept underlies modern enterprise operating systems including Linux, macOS, and Windows NT. You can observe the impact of these mechanisms using the **[Linux Lab](/labs/linux)** and by experimenting with related system parameters.
-
+## D. Buffering Capacities
+- **Zero Capacity**: The queue has maximum length 0. The sender must wait until the receiver is ready (rendezvous).
+- **Bounded Capacity**: The queue has finite length $N$. If the queue is full, the sender blocks.
+- **Unbounded Capacity**: The queue has infinite length. The sender never blocks.

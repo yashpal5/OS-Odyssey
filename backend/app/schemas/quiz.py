@@ -4,7 +4,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-QuestionType = Literal["mcq", "numerical"]
+QuestionType = Literal["mcq", "numerical", "true_false", "short_answer", "viva"]
 DifficultyLevel = Literal["beginner", "intermediate", "advanced"]
 
 

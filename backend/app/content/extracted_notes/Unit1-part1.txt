@@ -1,0 +1,778 @@
+--- PAGE 1 ---
+OPERATING SYSTEMS
+ENCS303 - UNIT 1 - PART I
+Introduction to Operating Systems
+Beginner-friendly study notes:easy language, one idea at a time, diagrams for every OS
+type, clear OS functions, advantages and disadvantages, real-life examples, technical examples,
+comparison tables, and short revision questions.
+B.Tech Computer Science and Engineering
+Unit 1 scope: Part I only
+
+--- PAGE 2 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+Part I Learning Map
+WHAT YOU WILL LEARN
+By the end of this part, you should be able to:
+• explain what anOS - Operating Systemis and why a computer
+needs it;
+• explain therole, goals and major functionsof an OS;
+• identify and compareBatch, Multiprogramming, Time-Sharing,
+Parallel, Distributed and Real-Timeoperating systems;
+• distinguish OS structure, OS components and OS services;
+• explain system callsin very simple user-mode/kernel-mode terms;
+• explain system programsand virtual machinesat an introductory
+level.
+What is an OS? Why do we need it? What does it manage? What types exist?
+How is it organized? How do programs ask for services?
+Figure 1: The learning sequence used in Part I.
+Page 1 of 27
+
+--- PAGE 3 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+1. Introduction to Operating Systems
+DEFINITION
+OS - Operating System:The main system software that manages
+the computer’s hardware and provides services to application programs
+and users.
+IN SIMPLE WORDS
+A computer has aCPU, memory, files, keyboard, screen, storage and
+many other devices. Different programs need these resources. The OS
+decides who can use which resource, when, and for how long.
+It also gives programs a safe and easy way to use the hardware.
+DAILY-LIFE EXAMPLE
+Think of aschool administrator. Students and teachers need class-
+rooms, labs, projectors and time slots. The administrator organizes
+these shared resources. In the same way, an OS organizes the com-
+puter’s resources.
+Users
+Application Programs
+Browser, Word Processor, Media Player, IDE
+Operating System
+Windows, Linux, macOS, Android
+Hardware
+CPU, RAM, SSD, Keyboard, Display, Network Device
+Figure 2: The OS sits between applications and hardware.
+Page 2 of 27
+
+--- PAGE 4 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+1.1 Why Is an Operating System Required?
+Without an OS What the OS does Easy result
+Many programs want
+the CPU
+Schedules CPU time Programs get organized turns on the CPU
+Many programs need
+memory
+Allocates and protects memory Programs do not freely overwrite one another
+Programs need files Organizes files and folders Data can be stored, found, read and changed
+Programs need devices Controls devices through drivers Applications can use keyboard, printer, disk, etc.
+Many users/programs
+share the system
+Applies protection and permissions Resources are used more safely
+Hardware is complicated Gives simpler interfaces Programmers do not need to control hardware directly
+1.2 Role of an Operating System
+The OS has three broad roles:
+1. Resource Manager: manages CPU, memory, files, storage and
+devices.
+2. Control Program:controls program execution and prevents unsafe
+use of resources.
+3. Interface / Service Provider:gives users and programs convenient
+ways to use the computer.
+IMPORTANT
+Role is the broad responsibility of the OS.Functionsare the actual
+management tasks it performs. For example, “resource manager” is a
+role; “file management” and “process management” are functions.
+1.3 Major Goals of an Operating System
+• Convenience: make the computer easier to use.
+• Efficiency: use CPU, memory and devices effectively.
+Page 3 of 27
+
+--- PAGE 5 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+• Fair resource sharing:allow many programs to share resources in an organized way.
+• Protection and reliability:reduce damage from errors or unauthorized actions.
+• Ability to evolve:allow new hardware and system features to be supported over time.
+KEY POINT
+The OS does not magically make the CPU faster. It tries to use available hardwareefficiently, safely and conveniently.
+2. Major Functions of an Operating System
+IN SIMPLE WORDS
+The easiest way to remember OS functions is: the OS manages the important resources of the computer. It managesprocesses, memory, files,
+devices, storage, security, communication and the user interface.
+OS
+Functions
+Process
+Management
+Memory
+Management File
+Management
+Device / I/O
+Management
+Storage
+ManagementProtection
+& Security
+Communication
+& Networking
+User Interface
+& System Access
+Figure 3: Major functions of an Operating System.
+Page 4 of 27
+
+--- PAGE 6 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+1. Process Management
+Aprocess is a program that is currently running. The OS creates processes,
+gives them CPU time, pauses/resumes them, and ends them when required.
+Example: Music is playing while a browser and code editor are also open.
+The OS manages these running processes.
+2. Memory Management
+The OS keeps track of main memory (RAM), decides which process gets
+memory, and releases memory when it is no longer needed.
+Example: When you open a browser, the OS gives it some RAM. When
+you close it, that RAM can be reused.
+3. File Management
+The OS organizes data as files and folders/directories. It supports operations
+such as create, open, read, write, rename and delete.
+Example: Saving notes.pdf in a folder is handled through the file system
+managed by the OS.
+4. Device / I/O Management
+I/O - Input/Outputmeans communication with devices. The OS coordi-
+nates keyboards, printers, disks, displays, network cards and other devices,
+usually through device drivers.
+Example: A print command is sent to the printer through OS-controlled
+software.
+5. Storage Management
+The OS manages secondary storage such as SSDs and hard disks. It tracks
+free space and organizes stored data.
+Example: The OS decides where file data is stored on a disk.
+6. Protection and Security
+The OS controls access to system resources. It supports user accounts,
+permissions and protection between programs.
+Example: A normal user may be prevented from changing protected system
+files.
+7. Communication and Networking
+The OS helps processes and computers exchange data using system commu-
+nication services and network support.
+Example: A browser uses OS networking facilities to communicate with a
+web server.
+8. User Interface and System Access
+The OS provides ways for users to interact with the computer, such as a
+graphical interface or command line.
+Example: Windows desktop is a graphical interface; a Linux terminal is a
+command-line interface.
+COMMON CONFUSION
+OS functions are not the same as OS services.Functions describe what the OS manages internally. Services describe useful facilities offered
+to users and programs. They are related, but they are not identical terms.
+Page 5 of 27
+
+--- PAGE 7 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+3. Types of Operating Systems
+IN SIMPLE WORDS
+Different operating systems were designed for different needs. Some focus on processing many jobs, some on quick user response, some on using
+several processors, and some on meeting strict timing deadlines.
+OS
+Types
+Batch
+OS
+Multiprogramming
+OS
+Time-Sharing
+OS
+Parallel
+OS
+Distributed
+OS
+Real-Time
+OS
+Figure 4: Classification of major operating system types covered in Unit 1.
+IMPORTANT
+A modern system may use ideas from more than one type. These categories are mainly used to understand themain design idea and purpose.
+Page 6 of 27
+
+--- PAGE 8 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+3.1 Batch Operating System
+DEFINITION
+A Batch Operating Systemcollects jobs and processes them in groups calledbatches, with little or no direct user interaction while the jobs are
+running.
+Why was it developed?Early computers were expensive and users
+couldnotinteractwiththemcontinuously. Groupingsimilarjobsreduced
+setup time and allowed many jobs to be processed automatically.
+How does it work?
+1. Users submit jobs.
+2. Jobs are stored in a queue.
+3. Similar or ready jobs are grouped into a batch.
+4. The OS runs the jobs one after another.
+5. Results are collected after processing.
+DAILY-LIFE EXAMPLE
+A university processes all semester-result records together at a
+scheduled time instead of processing one student’s result every
+minute.
+Job 1
+Job 2
+Job 3
+Batch / Job Queue
+Job 1
+Job 2
+Job 3
+CPU
+Processes jobs
+one by one
+Output
+Reports / Results
+Figure 5: Basic working of a Batch Operating System.
+Technical examples/applications:payroll processing, electricity bill gener-
+ation, end-of-day banking reports, large offline data-processing jobs.
+ADVANTAGES
+• Good for large numbers of repetitive jobs.
+• Requires little user interaction during execution.
+• Can provide good throughput for batch workloads.
+• Useful for scheduled offline processing.
+DISADVANTAGES / LIMITATIONS
+• Poor response for interactive users.
+• A user may wait a long time for output.
+• Errors may be discovered only after the job finishes.
+• Not suitable when immediate response is needed.
+KEY POINT
+Remember: Batch OS =collect jobs first, process them later in groups. Main focus: automatic processing, not user interaction.
+Page 7 of 27
+
+--- PAGE 9 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+3.2 Multiprogramming Operating System
+DEFINITION
+A Multiprogramming Operating Systemkeeps more than one program in main memory so that the CPU can work on another program when
+the current one is waiting for I/O.
+Why was it developed?A CPU is much faster than many I/O devices.
+If one program waits for disk input, the CPU should not remain idle.
+How does it work?
+1. Several programs are kept in memory.
+2. Program A gets the CPU.
+3. Program A requests I/O and must wait.
+4. The OS gives the CPU to Program B.
+5. When A becomes ready again, it can later get CPU time.
+DAILY-LIFE EXAMPLE
+A chef puts Dish A in the oven. Instead of standing idle, the chef
+starts preparing Dish B while Dish A is baking.
+Time
+P1 uses CPU P1 waits for I/O
+P2 uses CPU
+P1 uses CPU again
+CPU does not have to wait
+while P1 performs I/O.
+Figure 6: Multiprogramming keeps the CPU busy by switching to another
+ready program during I/O wait.
+Technical example:A file-copy process waits for disk I/O while another
+program performs CPU calculations.
+Page 8 of 27
+
+--- PAGE 10 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+ADVANTAGES
+• Better CPU utilization.
+• Less CPU idle time.
+• Several programs can make progress in the same period.
+• Improves overall system resource use.
+DISADVANTAGES / LIMITATIONS
+• Needs memory management and CPU scheduling.
+• The OS becomes more complex.
+• Programs may compete for memory and devices.
+• Good protection is required between programs.
+KEY POINT
+Remember: Multiprogramming = keepmultiple programs in memoryso the CPU can work when one program is waiting.
+Page 9 of 27
+
+--- PAGE 11 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+3.3 Time-Sharing Operating System
+DEFINITION
+A Time-Sharing Operating Systemgives each active process or user a small amount of CPU time called atime sliceor time quantum, then
+quickly gives a turn to another.
+Why was it developed?Multiprogramming improves CPU use, but
+interactive users also need quick responses. Time sharing is designed
+to make many users/processes feel that the computer is responding to
+them regularly.
+How does it work?
+1. Several processes are ready.
+2. P1 gets a short CPU turn.
+3. P2 gets the next short turn.
+4. P3 gets the next turn.
+5. The cycle repeats very quickly.
+DAILY-LIFE EXAMPLE
+A teacher has three students asking questions. Instead of spending
+the whole class with one student, the teacher gives each student a
+short turn and keeps rotating among them.
+Time
+P1 P2 P3 P1 P2 P3
+Short CPU turns repeat
+Figure 7: Time sharing divides CPU time into short turns.
+Technical example:A multi-user UNIX/Linux server where many logged-in
+users run commands interactively.
+Page 10 of 27
+
+--- PAGE 12 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+ADVANTAGES
+• Good interactive response.
+• Many users/processes can share one CPU system.
+• Fairer CPU access than letting one process run for a long time.
+• Suitable for interactive computing.
+DISADVANTAGES / LIMITATIONS
+• Frequent switching adds overhead.
+• Very high load can reduce response speed.
+• Requires careful scheduling and protection.
+• System design is more complex than simple batch processing.
+COMMON CONFUSION
+Multiprogramming vs Time Sharing:Multiprogramming mainly tries to keep the CPU busy. Time sharing also focuses strongly onquick
+interactive responseby giving short CPU turns.
+Page 11 of 27
+
+--- PAGE 13 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+3.4 Parallel Operating System
+DEFINITION
+A Parallel Operating Systemmanages a computer that has two or more processors/processing cores that can perform work at the same time.
+Why was it developed?One processor can execute only a limited
+amount of work at a time. Multiple processors/cores can increase
+performance and allow more tasks to run simultaneously.
+How does it work?
+1. The system has multiple processors or CPU cores.
+2. The OS decides which task should run on which processor/core.
+3. Different tasks may execute at the same time.
+4. Processors normally share main memory and other system resources.
+DAILY-LIFE EXAMPLE
+One billing counter serves one customer at a time. Four billing
+counters can serve several customers at the same time.
+CPU/Core 1
+Task A
+CPU/Core 2
+Task B
+CPU/Core 3
+Task C
+CPU/Core 4
+Task D
+Shared Main Memory and System Resources
+Figure 8: A parallel system can execute work on multiple processors/cores at
+the same time.
+Technical example:A modern multicore workstation or server where differ-
+ent processes run on different CPU cores.
+Page 12 of 27
+
+--- PAGE 14 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+ADVANTAGES
+• Can increase processing speed and throughput.
+• Multiple tasks can truly execute at the same time.
+• Better use of multicore hardware.
+• Can improve reliability in some multiprocessor designs.
+DISADVANTAGES / LIMITATIONS
+• Scheduling becomes more complex.
+• Shared-resource coordination is difficult.
+• Performance does not always increase perfectly with more proces-
+sors.
+• Hardware and OS design can be more expensive/complex.
+KEY POINT
+Remember: Parallel system =multiple processing units in one closely connected computer system, often sharing memory.
+Page 13 of 27
+
+--- PAGE 15 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+3.5 Distributed Operating System
+DEFINITION
+A Distributed Operating Systemmanages a set of separate networked computers and coordinates them so that their resources can work
+together toward common tasks.
+Why was it developed?Separate computers may have useful proces-
+sors, storage or services. A distributed system allows work and resources
+to be shared across machines connected by a network.
+How does it work?
+1. Several computers are connected by a network.
+2. Each computer has its own processor and memory.
+3. The system exchanges messages/data over the network.
+4. Work or resources can be distributed among machines.
+DAILY-LIFE EXAMPLE
+Several university campuses work independently but share infor-
+mation and services through a network. Each campus has its own
+resources, yet they cooperate.
+Network
+Computer A
+CPU + Memory
+Computer B
+CPU + Memory
+Computer C
+CPU + Memory
+Computer D
+CPU + Memory
+Figure 9: A distributed system contains separate computers connected through
+a network.
+Technical examples/applications: distributed computing clusters, net-
+worked services, systems where storage/computation is spread across several
+machines.
+Page 14 of 27
+
+--- PAGE 16 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+ADVANTAGES
+• Resources can be shared across machines.
+• Work can be divided among computers.
+• Can scale by adding more machines.
+• Failure of one machine need not always stop every service.
+DISADVANTAGES / LIMITATIONS
+• Depends on network communication.
+• Network delay can affect performance.
+• Coordination and failure handling are difficult.
+• Security becomes harder because several machines communicate.
+COMMON CONFUSION
+Parallel vs Distributed:A parallel system usually has multiple processors/cores in one closely connected computer, often sharing memory. A
+distributed system hasseparate computers with their own memoryconnected through a network.
+Page 15 of 27
+
+--- PAGE 17 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+3.6 Real-Time Operating System
+DEFINITION
+A Real-Time Operating System (RTOS)is designed to respond to important events within known timing limits. Correctness depends not only
+on the result, but also on producing the result at the required time.
+Why was it developed?Some systems cannot wait an unpredictable
+amount of time. They must respond before a deadline.
+How does it work?
+1. An event or input occurs.
+2. The OS quickly schedules the required task.
+3. The task processes the event.
+4. The response is produced before the required deadline.
+Two basic types:
+• Hard Real-Time:missing a deadline can cause system failure or
+serious danger.
+• Soft Real-Time: missing a deadline reduces quality, but is not
+normally catastrophic.
+Event / Sensor
+Input
+RTOS schedules
+urgent task
+Task
+Processes data
+Response
+before deadline
+Required time limit
+Figure 10: A real-time system must produce the required response within a
+timing limit.
+Hard real-time example: airbag controller, some industrial safety con-
+trollers.
+Soft real-time example: multimedia playback or some communication
+applications, where occasional delay may reduce quality.
+ADVANTAGES
+• Predictable response for time-critical work.
+• High priority can be given to urgent tasks.
+• Suitable for control and embedded systems.
+• Helps meet deadlines reliably when designed correctly.
+DISADVANTAGES / LIMITATIONS
+• Design and testing are difficult.
+• Timing must be carefully controlled.
+• Resources may be reserved for critical work.
+• Not every general-purpose workload needs real-time guarantees.
+KEY POINT
+Remember: Real-time does not simply mean “very fast.” It means the system should respond within arequired and predictable time limit.
+Page 16 of 27
+
+--- PAGE 18 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+3.7 Comparison of Operating System Types
+OS Type Main Idea Typical Behaviour / Use Main Advantage Main Limitation
+Batch Jobs are processed in groups Little/no interaction while jobs
+run; payroll, reports
+Good for repetitive offline jobs Slow user feedback
+MultiprogrammingSeveral programs stay in mem-
+ory
+CPU runs another program
+when one waits for I/O
+Better CPU utilization More complex memo-
+ry/scheduling management
+Time-Sharing CPU gives short turns to active
+jobs/users
+Interactive multi-user/process
+environment
+Good response and sharing Switching overhead; can slow
+under heavy load
+Parallel Multiple processors/cores work
+at the same time
+Closely connected multicore/-
+multiprocessor system
+Higher processing capability Coordination and scheduling
+complexity
+Distributed Separate computers cooperate
+over a network
+Resources/work spread across
+machines
+Resource sharing and scalabil-
+ity
+Network delay and coordina-
+tion problems
+Real-Time Work must meet timing re-
+quirements
+Control, embedded and time-
+critical systems
+Predictable timely response Difficult design and timing
+guarantees
+COMMON CONFUSION
+Do not confuse these pairs:
+• Multiprogramming vs Multiprocessing:Multiprogramming is about keeping several programs available so one CPU does not sit idle.
+Multiprocessing/parallel systems use multiple processors or cores.
+• Time Sharing vs Batch:Time sharing is interactive and gives short CPU turns; batch systems normally process submitted jobs with little
+direct interaction.
+• Parallel vs Distributed:Parallel = closely connected processors/cores; Distributed = separate networked computers.
+Page 17 of 27
+
+--- PAGE 19 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+4. Operating System Structure
+DEFINITION
+OS Structuremeans how the operating system is internally organizedand how its major parts are arranged and communicate with each
+other.
+IN SIMPLE WORDS
+Think of a building. Thestructure tells us how floors and sections are arranged. In the same way, OS structure tells us how the kernel and system
+parts are organized.
+Users and Application Programs
+System Libraries / System Call Interface
+Kernel: process, memory, file, device and protection management
+Hardware
+Figure 11: Basic internal organization of an operating system.
+Page 18 of 27
+
+--- PAGE 20 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+4.1 Common Structural Ideas - Introductory View
+Structure Easy meaning Main idea
+Monolithic Most core OS services work inside one large kernel Fast communication, but the kernel is large
+Layered OS is organized in layers; each layer uses lower layers Easier to understand and design, but extra layers may add
+overhead
+Microkernel Only essential functions stay in the small kernel; other services
+run separately
+Better isolation/modularity, but communication can add over-
+head
+Modular / Hy-
+brid
+Core kernel supports loadable modules or combines structural
+ideas
+Flexible and practical; used by many modern systems
+IMPORTANT
+For Unit 1, focus on the meaning ofOS structure: internal organization. Do not memorize deep kernel implementation details.
+5. Operating System Components and Services
+5.1 OS Components
+DEFINITION
+OS Componentsare the major functional parts inside the operating system that perform different management jobs.
+Page 19 of 27
+
+--- PAGE 21 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+Operating System / Kernel
+Process
+Management
+Memory
+Management
+File-System
+Management
+I/O Device
+Management
+Storage
+Management
+Communication /
+Networking
+Protection
+& Security
+Figure 12: Major functional components of an OS.
+5.2 OS Services
+DEFINITION
+OS Servicesare useful facilities that the operating system provides to users and application programs.
+Page 20 of 27
+
+--- PAGE 22 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+User / Application
+OS Services: Program execution, I/O, file operations, communication, error handling, resource allocation, accounting, protection
+OS Components / Kernel
+Hardware
+Figure 13: Services are what users/programs receive; components are the OS parts that help provide them.
+Program execution: load a program, run it and finish it properly.
+I/O operations: read from or write to devices.
+File-system manipulation: create, open, read, write, rename and delete
+files/directories.
+Communication: allow processes or systems to exchange information.
+Error detection:detect hardware/software errors and take suitable action.
+Resource allocation: allocate CPU, memory and devices to competing
+programs.
+Accounting: record resource usage for monitoring or administration.
+Protection and security:control access and help keep programs/users
+isolated.
+COMMON CONFUSION
+Structure vs Components vs Services
+• Structure: how the OS is organized internally.
+• Components: the major functional parts that do the work.
+• Services: the facilities provided to users and programs.
+Page 21 of 27
+
+--- PAGE 23 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+6. System Calls
+DEFINITION
+A System Callis a controlled request made by a program to the operating-system kernel for a service that requires OS authority.
+IN SIMPLE WORDS
+An application cannot directly perform every protected hardware or system operation. When it needs the OS to do something important - such as
+open a file, create a process or read from a device - it asks through a system call.
+Application
+e.g., open a file
+Library / API
+request
+System Call
+Interface
+Kernel
+performs request
+Result returned
+to application
+Figure 14: Beginner-friendly system-call flow.
+6.1 User Mode and Kernel Mode - Basic Idea
+USER MODE
+Normal applications run with restricted privileges. They cannot freely
+access all hardware or protected memory.
+KERNEL MODE
+Theoperating-systemkernelrunswithhigherprivilegesoitcanmanage
+CPU, memory and devices safely.
+Typical sequence:
+1. Application requests an operation.
+2. A library/API may prepare the request.
+3. A system call transfers control to the kernel.
+4. The kernel checks the request and performs the allowed operation.
+5. The result is returned to the application.
+Page 22 of 27
+
+--- PAGE 24 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+6.2 Basic Categories of System Calls
+Category What it means Simple examples
+Process control Create, execute or terminate processes create process, end process
+File management Work with files/directories open, read, write, close
+Device manage-
+ment
+Request or control device operations read keyboard, send data to device
+Information main-
+tenance
+Get/set system or process information get time, get process ID
+Communication Exchange data between processes/systems send/receive information
+Protection Control permissions and access check/change access rights
+IMPORTANT
+An API/library functionis the programming interface a developer may call. Asystem callis the controlled entry into the kernel. A library
+function may use one or more system calls internally.
+Page 23 of 27
+
+--- PAGE 25 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+7. System Programs
+DEFINITION
+System Programsare utility programs that provide a convenient environment for using and developing the computer system. They run above the
+kernel and use OS services.
+Users
+System Programs: shell, file utilities, editors, compilers, status tools
+Operating System Services / System Calls
+Hardware
+Figure 15: System programs use OS services to provide convenient tools to users.
+File-management utilities:copy, move, rename, list and delete files.
+Status information tools: show system time, memory use, disk use,
+process information, etc.
+Text editors:help users create and modify text files.
+Programming support: compilers, assemblers, debuggers and related
+tools.
+Command interpreters / shells:allow users to enter commands.
+Communication programs:support remote access, file transfer or mes-
+saging functions.
+COMMON CONFUSION
+System Call vs System Program:A system call is a low-level request to the kernel. A system program is a complete utility/application that
+may use many system calls.
+Page 24 of 27
+
+--- PAGE 26 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+8. Virtual Machines
+DEFINITION
+VM - Virtual Machine:A software-created computer environment that behaves like a separate computer and can run its own operating system.
+Important terms:
+• Host machine:the real physical computer.
+• HostOS: theoperatingsystemrunningdirectlyonthehostcomputer
+in a hosted setup.
+• Guest OS:the operating system running inside the VM.
+• Hypervisor: software that creates and manages virtual machines
+and shares physical resources among them.
+EASY TECHNICAL EXAMPLE
+A student uses a Windows laptop and runs Ubuntu Linux inside a
+virtual machine for lab practice. Windows is the host OS; Ubuntu
+is the guest OS.
+Applications inside the VM
+Guest OS - e.g., Ubuntu
+Hypervisor / Virtualization Software
+Host OS - e.g., Windows
+Physical Hardware - CPU, RAM, Storage, Devices
+Figure 16: Simple hosted virtual-machine architecture.
+Page 25 of 27
+
+--- PAGE 27 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+ADVANTAGES
+• Run another OS without replacing the host OS.
+• Useful for labs, testing and software development.
+• Provides isolation between virtual environments.
+• Several VMs can share one physical computer.
+DISADVANTAGES / LIMITATIONS
+• VMs use extra CPU, memory and storage.
+• Performance may be lower than running directly on hardware.
+• Too many VMs can overload the host machine.
+• Setup and resource allocation must be managed carefully.
+9. Part I Quick Revision
+QUICK RECAP
+• An Operating Systemmanages hardware and provides services to
+programs/users.
+• Its majorfunctions include process, memory, file, device/I/O, storage,
+protection/security, communication and interface management.
+• Batch OS: processes groups of jobs with little interaction.
+• Multiprogramming OS: keeps multiple programs ready so the CPU
+does not sit idle during I/O waits.
+• Time-Sharing OS: gives short CPU turns for interactive response.
+• Parallel OS: manages multiple processors/cores in a closely connected
+system.
+• Distributed OS: coordinates separate networked computers.
+• Real-Time OS: aims to meet required timing deadlines.
+• OS Structure: internal organization of the OS.
+• OS Components: major internal functional parts.
+• OS Services: facilities provided to users/programs.
+• System Call: controlled request from a program to the kernel.
+• System Program: utility program that uses OS services.
+• VM: software-created computer environment running a guest OS.
+Page 26 of 27
+
+--- PAGE 28 ---
+ENCS303 - Operating Systems | Unit 1 - Part I Introduction to Operating Systems
+Important Full Forms
+Short Form Full Form and Meaning Short Form Full Form and Meaning
+OS Operating System - software that manages computer
+resources
+CPU Central Processing Unit - executes instructions
+I/O Input/Output - communication with devices RAM Random Access Memory - main working memory
+RTOS Real-Time Operating System - designed for timely
+predictable response
+API Application Programming Interface - programming
+interface used by software
+VM Virtual Machine - software-created computer environ-
+ment
+GUI Graphical User Interface - visual way to interact with
+a system
+Check Your Understanding
+1. What is an Operating System? Explain it in one simple sentence.
+2. Write any five major functions of an OS.
+3. Why does multiprogramming improve CPU utilization?
+4. What is the main difference between time sharing and batch processing?
+5. Distinguish a parallel system from a distributed system.
+6. Why is “real-time” not the same as simply “very fast”?
+7. Distinguish OS structure, components and services.
+8. What happens when an application makes a system call?
+9. Give two examples of system programs.
+10. Explain host OS, guest OS and hypervisor using one VM example.
+IMPORTANT
+Next in Unit 1:Part II begins with theProcess Concept- how a program becomes a running process, how the OS represents it, and how
+processes move through different states.
+Page 27 of 27

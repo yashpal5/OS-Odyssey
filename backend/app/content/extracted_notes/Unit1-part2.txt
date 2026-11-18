@@ -1,0 +1,690 @@
+--- PAGE 1 ---
+OPERATING SYSTEMS
+ENCS303 - UNIT 1 - PART II
+Processes
+Beginner-friendly study notes:program to process, process memory, states and transitions,
+PCB, process scheduling and queues, process creation/execution/termination, cooperating
+processes, and an introductory view of threads - with clear diagrams and simple examples.
+B.Tech Computer Science and Engineering
+Unit 1 scope: Part II only
+
+--- PAGE 2 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+Part II Learning Map
+WHAT YOU WILL LEARN
+By the end of this part, you should be able to:
+• explain the difference between aprogram and aprocess;
+• describe the basicmemory layoutof a process;
+• explain the five basicprocess statesand every state transition;
+• explain what aPCB - Process Control Blockstores and why the
+OS needs it;
+• explain process scheduling, ready/waiting queues and context
+switching at an introductory level;
+• explain processcreation, execution and termination;
+• distinguish independent and cooperating processes;
+• explain the basic idea of athread and compare a process with a
+thread.
+Program Running Process Process States PCB
+Scheduling & Queues Create / Execute / Terminate Cooperation & Threads
+Figure 1: The learning sequence used in Part II.
+Page 1 of 25
+
+--- PAGE 3 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+1. Process Concept
+DEFINITION
+Process: A program that is currently in execution.
+IN SIMPLE WORDS
+A program stored on disk is only a set of instructions. When the OS
+loads that program into memory and the CPU starts executing it, the
+program becomes aprocess.
+DAILY-LIFE EXAMPLE
+A recipe written in a notebook is like aprogram. Actually cooking
+the recipe - using ingredients, utensils and time - is like aprocess.
+Program
+Stored instructions
+on disk
+OS loads program
+and gives resources
+Process
+Program currently
+running
+Figure 2: Program→ execution → process.
+1.1 What Does a Process Need?
+When a program runs, it needs more than instructions. A process normally has:
+• Program code- instructions being executed.
+• Data - variables and information used by the program.
+• Memory - space for code, data, heap and stack.
+• CPU time- time on the processor to execute instructions.
+• Open files / devices- resources the process may be using.
+• Current execution information- such as where execution should
+continue.
+1.2 PID - Process Identifier
+DEFINITION
+PID - Process Identifier:A number used by the operating system to identify a particular process.
+Page 2 of 25
+
+--- PAGE 4 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+IN SIMPLE WORDS
+Many processes may run at the same time. The OS needs a simple way to tell them apart. It therefore gives each active process an identifier,
+commonly called aPID.
+TECHNICAL EXAMPLE
+If two browser processes are running, they may have different PIDs such as 4210 and 4275. The process names may be similar, but their PIDs allow
+the OS to distinguish them.
+KEY POINT
+Remember: A program is passive instructions stored somewhere. A process is an active execution with CPU state, memory and other resources.
+2. Program vs Process
+Point Program Process
+Meaning A set of instructions written to perform a task A program that is currently executing
+Nature Passive Active
+Location Usually stored on disk/SSD before execution Exists in memory while running
+Resources Does not itself need CPU time while merely stored Needs CPU time, memory and other resources
+State No process state such as Ready or Running Has states such as Ready, Running and Waiting
+Identification Usually identified by file/name/path Usually identified by a PID and OS bookkeeping data
+Example chrome.exe stored on disk One running Chrome process
+Multiple instances One program file can exist once The same program can create several running processes
+Page 3 of 25
+
+--- PAGE 5 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+One Program File
+editor.exe
+Process 1
+PID 1102
+Process 2
+PID 1138
+Process 3
+PID 1195
+Figure 3: One program can have multiple process instances.
+COMMON CONFUSION
+Do not say:“A program is always a process.” A program becomes a process only when it is loaded and executed.
+EASY EXAMPLE
+Opening the calculator application once creates one calculator process. Opening another independent calculator window may create another process,
+depending on the operating system/application design.
+3. Process in Memory
+IN SIMPLE WORDS
+When a process runs, the OS gives it anaddress space- a logical view of memory used by that process. At a beginner level, we can think of the
+process memory as four important areas:Code/Text, Data, Heap and Stack.
+Page 4 of 25
+
+--- PAGE 6 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+3.1 Basic Memory Areas
+• Code / Text:contains the program instructions to be executed.
+• Data: contains global/static variables and related program data.
+• Heap: memory requested dynamically while the program is running.
+• Stack: stores function calls, local variables, parameters and return
+information.
+TECHNICAL EXAMPLE
+Suppose a C/Python program reads a list of names. The instructions
+belong to the code area. Long-lived program data belongs to data
+storage. Dynamically created objects may use the heap. Function
+calls and local variables use the stack.
+Stack
+Function calls, local variables
+Free / changing area
+Heap
+Dynamic memory
+Data
+Global / static data
+Code / Text
+Program instructions
+may grow
+may grow
+Figure 4: Simplified process memory layout. Exact layouts vary by
+system.
+Page 5 of 25
+
+--- PAGE 7 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+IMPORTANT
+This is aconceptual layout. Real operating systems and compilers may organize memory differently. For Unit 1, understand the purpose of the
+four areas rather than memorizing exact addresses.
+KEY POINT
+A process address spaceis the memory view available to a process. It helps keep one process’s memory organized and protected from other
+processes.
+4. Process States
+DEFINITION
+Process State: The current condition of a process - for example, whether it is being created, waiting for the CPU, running, waiting for an event,
+or finished.
+New
+being created
+Ready
+waiting for CPU
+Running
+using CPU
+Waiting / Blocked
+waiting for event / I/O
+Terminated
+finished
+admitted scheduler selects
+preempted / time slice ends
+exit
+I/O or event wait
+I/O / event completes
+Figure 5: Basic five-state process model and common transitions.
+New
+The process is being created. The OS is preparing information and resources
+needed for it.
+Ready
+The process has what it needs to run, except the CPU. It waits in theready
+queue for CPU time.
+Page 6 of 25
+
+--- PAGE 8 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+Running
+The CPU is currently executing the process’s instructions.
+Waiting / Blocked
+The process cannot continue until an event occurs, commonly completion
+of an I/O operation.
+Terminated
+The process has finished or has been stopped. The OS will release its
+resources and remove its active process information.
+5. Understanding Process-State Transitions
+Transition What causes it? Simple meaning
+New → Ready OS admits the new pro-
+cess
+Creation is sufficiently complete; the process can wait for CPU time
+Ready → Running CPU scheduler selects it The process receives the CPU
+Running → Ready Process is preempted /
+time slice ends
+The process is still able to run, but must give the CPU to another process
+Running → Waiting Process requests I/O or
+waits for an event
+It cannot usefully continue until something completes
+Waiting → Ready I/O/event completes The process can run again when the CPU becomes available
+Running → Termi-
+nated
+Process finishes or is
+ended
+Execution stops and resources can be released
+STEP-BY-STEP EXAMPLE
+A music player process isRunning. It asks the disk for more audio
+data. Because the disk operation needs time, the process moves to
+Waiting. When the data becomes available, it moves toReady.
+Later, the scheduler selects it again and it returns toRunning. Running Waiting for disk I/O Ready Running
+Figure 6: Example transition caused by an I/O request.
+Page 7 of 25
+
+--- PAGE 9 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+COMMON CONFUSION
+Waiting is not the same as Ready.A Ready processcould run nowif it received the CPU. A Waiting processcannot continue yetbecause
+it is waiting for an event such as I/O completion.
+6. PCB - Process Control Block
+DEFINITION
+PCB - Process Control Block:A data structure maintained by the operating system to store important information about a process.
+IN SIMPLE WORDS
+The OS may manage many processes at the same time. It needs a record for each process. The PCB works like the process’sofficial record card
+inside the operating system.
+DAILY-LIFE EXAMPLE
+A university keeps a student record containing roll number, current semester, courses and status. The student is not the record itself; the record
+stores information needed to manage the student. Similarly, a process is not its PCB; the PCB stores information needed to manage the process.
+KEY POINT
+The PCB allows the OS tostop a process temporarily and later continue it correctlybecause important execution information has been
+preserved.
+Page 8 of 25
+
+--- PAGE 10 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+6.1 Typical Information in a PCB
+• PID - identifies the process.
+• Process state- Ready, Running, Waiting, etc.
+• Program Counter- address/reference of the next instruction to
+execute.
+• CPU registers- current working values needed by the CPU.
+• Scheduling information- information used by the scheduler.
+• Memory information- information about memory assigned to the
+process.
+• I/O status information- open files/devices or I/O-related details.
+• Accounting/usage information- basic resource-use information
+where required.
+PCB - Process Control Block
+PID - Process Identifier
+Process State
+Program Counter + CPU Registers
+Scheduling Information
+Memory Information
+I/O and Open-Resource Information
+Figure 7: Simplified PCB representation.
+Page 9 of 25
+
+--- PAGE 11 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+7. Context Switching - Introductory Idea
+DEFINITION
+Context Switch:The OS changes the CPU from one process to another by saving the current process’s execution information and restoring the
+next process’s information.
+Process P1
+Running
+Save P1 context
+into P1 PCB
+Load P2 context
+from P2 PCB
+Process P2
+Running
+Figure 8: Basic idea of a context switch.
+Why is it needed?
+• One CPU/core may need to serve many ready processes.
+• The OS must remember where each process stopped.
+• The saved context allows that process to continue later.
+IMPORTANT
+A context switch takes some system time because the OS performs
+management work instead of executing useful instructions of the user
+process during the switch. For Unit 1, understand the concept; detailed
+hardware implementation is not required.
+COMMON CONFUSION
+Context switch is not an algorithm.It is an OS mechanism used when the CPU changes from one process/thread to another. CPU scheduling
+algorithms are covered in Part III.
+8. Process Scheduling
+DEFINITION
+Process Scheduling: The operating system activity of deciding which process should get the CPU and managing processes as they move between
+ready, running and waiting situations.
+Page 10 of 25
+
+--- PAGE 12 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+IN SIMPLE WORDS
+Usually, more than one process wants to run. The CPU cannot execute every ready process at the same instant on a single core. The OS therefore
+keeps waiting processes in organized queues and chooses which one will use the CPU next.
+8.1 Why Is Scheduling Needed?
+• To keep the CPU useful instead of idle when runnable work exists.
+• To share CPU time among multiple processes.
+• To improve responsiveness for interactive work.
+• To organize processes that are waiting for CPU or I/O.
+• To support system goals such as fairness and good throughput.
+DAILY-LIFE EXAMPLE
+A doctor has several patients waiting. The hospital needs a rule to
+decide who enters next. Similarly, the OS needs a rule to decide
+which ready process gets the CPU next.
+Process
+Scheduling
+Ready
+Queue
+CPU
+Selection
+Waiting / I/O
+Queues
+State
+Changes
+Figure 9: Main ideas connected with process scheduling.
+9. Scheduling Queues
+Page 11 of 25
+
+--- PAGE 13 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+DEFINITION
+Queue: An organized waiting line of processes. The OS uses different queues for processes waiting for different resources or events.
+9.1 Ready Queue
+The ready queuecontains processes that are in main memory and are ready to execute, but are waiting for CPU time.
+9.2 Waiting / Device Queue
+A process that is waiting for an I/O operation or another event may wait in an appropriatewaiting queueor device queue.
+New Processes Ready Queue P2, P3, P4 CPU Running P1
+I/O Waiting Queue
+waiting for device/event
+Completed
+Processes
+dispatch finish
+request I/O
+I/O completes
+preempted
+Figure 10: Simplified queue-based view of process scheduling.
+IMPORTANT
+Processes do not remain in one queue forever. Their position changes as their state changes: Ready↔ Running, Running → Waiting, and Waiting
+→ Ready.
+10. CPU Scheduler and Dispatch - Basic Idea
+DEFINITION
+CPU Scheduler:The part of the operating system that selects one process from the ready queue to receive the CPU.
+Page 12 of 25
+
+--- PAGE 14 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+DEFINITION
+Dispatcher: The OS component/mechanism that gives control of the CPU to the process selected by the scheduler.
+Ready Queue
+P2, P3, P4
+CPU Scheduler
+selects one process
+Dispatcher
+switches CPU control
+CPU
+executes selected process
+Figure 11: Scheduler selects; dispatcher gives CPU control.
+IN SIMPLE WORDS
+Think of thescheduler as the person who chooses the next student
+to speak. Think of thedispatcher as the person who actually hands
+that student the microphone.
+IMPORTANT
+The detailed rules used to choose the next process - FCFS, SJF,
+Priority and Round Robin - belong toPart III: CPU Scheduling.
+Here we only build the process-management foundation.
+11. Operations on Processes
+IN SIMPLE WORDS
+During its life, a process can be created, executed, paused/waited, resumed and finally terminated. Unit 1 focuses on the basic operations of
+creation, execution and termination.
+Page 13 of 25
+
+--- PAGE 15 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+Process
+Life
+Creation Execution
+Termination
+Figure 12: Main process operations covered in Unit 1.
+11.1 Process Creation
+A process may create another process. The creating process is commonly called aparent process, and the new process is called achild process.
+TECHNICAL EXAMPLE
+On Unix/Linux systems,fork() is a well-known example used to create a new process. You do not need its programming details here; remember it
+only as a common example of process creation.
+KEY POINT
+Process creation means the OS prepares a new process record, gives it an identity and required resources, and makes it ready to execute when
+appropriate.
+Page 14 of 25
+
+--- PAGE 16 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+12. Parent and Child Processes
+DEFINITION
+Parent Process:A process that creates another process.
+DEFINITION
+Child Process: A new process created by a parent process.
+Parent Process
+P0
+Child P1
+Child P3 Child P4
+Child P2
+Child P5
+Figure 13: Simple conceptual process tree. A child process may itself create more processes.
+What can happen after creation?
+• Parent and child may continue execution.
+• The child may execute a different program.
+• The parent may wait for a child to finish in some situations.
+• Resources may be shared, copied or separately assigned depending on
+the OS design.
+DAILY-LIFE ANALOGY
+A main office opens two temporary help desks. Each desk performs its
+own work, and one help desk may later create another small counter.
+This resembles a parent process creating child processes.
+Page 15 of 25
+
+--- PAGE 17 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+IMPORTANT
+A process tree shows acreation relationship. It does not mean every process shares all data or always executes the same program.
+13. Process Execution and Termination
+13.1 Process Execution
+A created process eventually becomes Ready and may be selected for execution. While running, it may perform calculations, access memory, request
+I/O, create other processes or finish its task.
+TECHNICAL EXAMPLE
+On Unix/Linux systems,exec() is a common example of replacing a process’s current program image with another program. For Unit 1, remember
+the concept only: a process can begin executing the program it is supposed to run.
+13.2 Process Termination
+DEFINITION
+Process Termination:The end of a process’s execution, after which the operating system can release resources associated with that process.
+Process Running Finishes normally or is stopped OS records status and releases resources Terminated
+Figure 14: Simplified process-termination flow.
+Normal termination: the process finishes the task it was designed to
+perform.
+Error/abnormal termination: execution may be stopped because of a
+serious error or invalid operation.
+External termination: an authorized user, parent process or OS mecha-
+nism may stop the process in some situations.
+KEY POINT
+When a process terminates, resources such as memory and OS bookkeeping information must eventually be cleaned up so that the system can reuse
+them.
+Page 16 of 25
+
+--- PAGE 18 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+14. Cooperating Processes
+DEFINITION
+Independent Process: A process that does not affect and is not affected by the execution/data of another process.
+DEFINITION
+Cooperating Process: A process that can affect, or be affected by, another process - usually because the processes exchange information or work
+on related tasks.
+Independent
+Process A
+Independent
+Process B
+Cooperating
+Process C
+Cooperating
+Process D
+no required interaction
+information / coordination
+Figure 15: Independent processes need no interaction; cooperating processes exchange or coordinate information.
+14.1 Why Do Processes Cooperate?
+• Information sharing: two processes may need access to related infor-
+mation.
+• Computation speedup: a large task may be divided into parts that
+can progress together when hardware and software support it.
+• Modularity: a large system can be divided into smaller processes with
+separate responsibilities.
+• Convenience: users may want multiple activities to work together at
+the same time.
+Page 17 of 25
+
+--- PAGE 19 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+TECHNICAL EXAMPLE
+A browser may use separate processes for different tabs, rendering, networking or helper services. These processes may need to coordinate so that
+the browser behaves like one application.
+15. How Can Cooperating Processes Communicate? - Basic Idea
+IN SIMPLE WORDS
+Cooperating processes need some method to exchange information or coordinate actions. This general idea is calledIPC - Inter-Process
+Communication. Detailed IPC mechanisms and synchronization are studied later, not in this Part II.
+Process A Operating-System Communication Support Process B
+Figure 16: Conceptual view of communication between cooperating processes.
+IMPORTANT
+For this unit, it is enough to understand that cooperating processes
+may exchange data or signals through operating-system-supported
+mechanisms.
+LIMITATIONS / CAUTION
+Cooperation also creates new correctness problems: two processes may
+use shared information at the same time. The detailed synchronization
+solutions belong toUnit 2, so they are intentionally not covered here.
+COMMON CONFUSION
+Cooperating processes do not have to be threads.Processes and threads are different concepts. Processes can cooperate with other processes;
+multiple threads can also exist inside one process.
+16. Basic Concept of Threads
+DEFINITION
+Thread: A basic path of execution inside a process. A process can contain one thread or multiple threads.
+Page 18 of 25
+
+--- PAGE 20 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+IN SIMPLE WORDS
+Think of aprocess as a working application environment and athread as one line of work happening inside that process. Several threads in the
+same process can perform different activities while sharing many process resources.
+PROCESS
+Thread 1 Thread 2 Thread 3
+Shared process resources: code, data, heap, open resources
+Figure 17: Several threads can exist inside one process and share process resources.
+EASY EXAMPLE
+A web browser process may have one thread handling the user interface, another doing background work, and another processing network-related
+tasks. The exact design differs between browsers, but it is a useful beginner example of multiple activities inside an application.
+17. What Do Threads Share and What Is Private?
+IN SIMPLE WORDS
+Threads of the same process share many process-level resources, but each thread also needs some of its own execution information.
+Page 19 of 25
+
+--- PAGE 21 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+Category Usually shared by threads of the same process Usually private to each thread
+Program resources Program code, process data, heap, open process resources-
+Execution informa-
+tion
+- Current instruction position / program counter concept
+CPU working state - Register state for that thread
+Function-call work - Its own stack
+Address space Shared process address space Thread executes within that shared process address space
+Shared in Process
+Code
+Data / Heap
+Open resources
+Thread 1
+own stack + CPU state
+Thread 2
+own stack + CPU state
+Thread 3
+own stack + CPU state
+Figure 18: Shared and private resources in a simplified multithreaded process.
+IMPORTANT
+The detailed distinction betweenuser threads, kernel threads and multithreading modelsbelongs to Unit 2. It is intentionally not expanded
+here.
+Page 20 of 25
+
+--- PAGE 22 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+18. Process vs Thread
+Point Process Thread
+Meaning An executing program with its own process resources and
+OS management information
+A path of execution inside a process
+Memory Has a process address space Threads in the same process share that address space
+Resources Owns/manages process-level resources Uses many resources of its process
+Stack / execution
+state
+Process contains one or more execution paths Each thread needs its own stack and CPU execution state
+Communication Separate processes need OS-supported communication
+methods when they cooperate
+Threads in the same process can access shared process
+data more directly
+Failure/isolation idea Separate processes provide stronger separation from one
+another
+Threads share the same process environment, so a serious
+process failure affects its threads
+Management cost Generally heavier than managing an additional thread Generally lighter than a separate process
+COMMON CONFUSION
+A thread isnot a smaller process file. It is an execution path that existsinside a process. A process can contain one thread or multiple
+threads.
+ADVANTAGES / BENEFITS
+Basic reasons applications use multiple threads include better responsiveness, overlapping different activities, sharing process resources conveniently,
+and taking advantage of multicore hardware when the program is designed appropriately.
+Page 21 of 25
+
+--- PAGE 23 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+19. Why Are Threads Useful? - Introductory View
+Thread
+Benefits
+Responsiveness Easy sharing inside one process
+Lower management
+overhead
+Possible multicore
+parallelism
+Figure 19: Basic reasons multiple threads can be useful.
+Responsiveness
+One activity may continue while another activity waits. For example, the
+user interface can remain responsive while background work is taking place.
+Resource Sharing
+Threads in the same process naturally share code, data and many process
+resources.
+Lower Management Overhead
+Creating and switching among threads can be lighter than using separate
+processes, depending on the system and implementation.
+Multicore Use
+Different threads may execute on different CPU cores when the OS and
+application support it, allowing real parallel work.
+KEY POINT
+Threads improve the way one process can organize multiple activities. They do not automatically make every program faster; the program must
+have work that can safely and usefully proceed in multiple execution paths.
+Page 22 of 25
+
+--- PAGE 24 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+20. Part II - The Complete Process Story
+Program Process Created PID + PCB Ready Queue Running
+Waiting for I/O
+Terminated
+May create
+child process
+May cooperate
+with processes
+Figure 20: Unit 1 Part II in one picture - from program to process life cycle.
+IN SIMPLE WORDS
+A stored program becomes a process when it executes. The OS creates a PCB, gives the process a PID and memory, moves it through states, keeps
+it in scheduling queues, saves/restores its context when necessary, and releases resources after termination. Processes may create child processes,
+cooperate with other processes, and contain one or more threads.
+Page 23 of 25
+
+--- PAGE 25 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+21. Part II Quick Revision
+QUICK RECAP
+• A program is passive; aprocess is a program in execution.
+• PID identifies a process.
+• Basic process memory containscode/text, data, heap and stack.
+• Five basic states areNew, Ready, Running, Waiting/Blocked
+and Terminated.
+• Ready means able to run but waiting for CPU;Waitingmeans an
+event must occur first.
+• A PCB stores information the OS needs to manage a process.
+• A context switchsaves one execution context and restores another.
+• The ready queueholds processes waiting for CPU time.
+• The CPU schedulerselects a ready process; thedispatcher gives it
+CPU control.
+• Processes can becreated, executed and terminated.
+• A process can create achild process; the creator is theparent
+process.
+• Cooperating processes exchange information or affect one another.
+• IPC means Inter-Process Communication; detailed mechanisms come
+later.
+• A thread is an execution path inside a process.
+• Threads of one process share many resources but have their own
+execution state/stack.
+Important Full Forms and Terms
+Term Full Form / Meaning Term Full Form / Meaning
+PID Process Identifier - number used to identify a processPCB Process Control Block - OS record containing process
+information
+CPU Central Processing Unit - executes instructions I/O Input/Output - communication with devices
+IPC Inter-Process Communication - general concept of pro-
+cess communication
+Ready
+Queue
+Processes ready to run but waiting for CPU
+Context Execution information needed to continue a pro-
+cess/thread
+Thread An execution path inside a process
+Page 24 of 25
+
+--- PAGE 26 ---
+ENCS303 - Operating Systems | Unit 1 - Part II Processes
+Most Important Differences
+Comparison First concept Second concept
+Program vs Process Stored/passive instructions Active execution of a program
+Ready vs Waiting Can run if CPU is given Cannot continue until event/I/O completes
+Process vs PCB Actual running program environment OS data structure that records process information
+Independent vs Cooper-
+ating Process
+No required effect/interaction Can affect or be affected by another process
+Process vs Thread Executing program with process resources Execution path inside a process
+Scheduler vs Dispatcher Selects next ready process Gives CPU control to selected process
+Common Mistakes Students Make
+• Saying a program and process are the same thing.
+• Saying a Waiting process is simply waiting for the CPU.
+• Treating the PCB as if it were the process itself.
+• Assuming a context switch is a scheduling algorithm.
+• Thinking parent/child always means both execute identical code forever.
+• Mixing cooperating processes with detailed synchronization topics.
+• Saying a thread owns a completely separate process address space.
+• Expanding user/kernel thread models here even though they belong to
+Unit 2.
+Check Your Understanding
+1. Define a process in one simple sentence. How is it different from a
+program?
+2. What is a PID and why does the OS need it?
+3. Name and explain the four basic areas in a process memory layout.
+4. Draw the five-state process diagram and explain every arrow.
+5. What is the difference between Ready and Waiting/Blocked states?
+6. What is a PCB? Write any five items that may be stored in it.
+7. Explain context switching using two processes P1 and P2.
+8. What is the ready queue? What happens to a process after I/O com-
+pletes?
+9. Explain parent and child processes with a simple process tree.
+10. Why might processes cooperate? Give any three reasons.
+11. What is a thread? Explain what threads share and what remains private.
+12. Write four differences between a process and a thread.
+Page 25 of 25

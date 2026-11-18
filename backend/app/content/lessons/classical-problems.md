@@ -2,53 +2,51 @@
 
 **Unit 2: Concurrency, Deadlocks & Memory Management**
 
-## Overview
+## A. Learning Objectives
+- Formulate and solve the Bounded-Buffer (Producer-Consumer) Problem using semaphores.
+- Formulate and solve the Readers-Writers Problem, distinguishing between reader preference and writer starvation.
+- Analyze the Dining Philosophers Problem and implement deadlock-free solutions.
 
-Classical Synchronization Problems. In modern computer architecture, this represents a foundational requirement for resource virtualization, system reliability, and process isolation.
+## B. The Bounded-Buffer Problem (Producer-Consumer)
+- **Shared Semaphores**:
+  - `mutex = 1`: Protects buffer insertion/removal (mutual exclusion).
+  - `empty = N`: Counts empty buffer slots (initialized to $N$).
+  - `full = 0`: Counts filled buffer slots (initialized to $0$).
 
-An operating system coordinates hardware resources while presenting an abstract, uniform programming interface to user-space applications. Understanding `classical-problems` is crucial for diagnosing system bottlenecks, designing concurrent software, and excelling in university operating system examinations.
+```c
+// PRODUCER CODE
+do {
+    // produce an item in next_produced
+    wait(empty);  // wait until at least 1 slot is free
+    wait(mutex);  // lock buffer
+    
+    // add next_produced to buffer
+    
+    signal(mutex); // unlock buffer
+    signal(full);  // signal that an item is available
+} while (true);
 
-## Core Concepts & Mechanics
-
-### Architectural Fundamentals
-
-The operating system enforces strict boundaries between hardware mechanisms and policy decisions:
-
-- **Separation of Policy and Mechanism**: Mechanisms determine *how* something is executed (e.g., hardware privilege levels, context switching routines); policies determine *what* will be done (e.g., which process to schedule next, which page to evict).
-- **Invariants & Protection**: Hardware dual-mode operation (Kernel/Supervisor Mode vs User Mode) prevents unauthorized access to privileged instructions and hardware registers.
-- **State Management**: Every transition is tracked systematically through kernel data structures (such as Process Control Blocks, Page Tables, and Inode Tables).
-
-```mermaid
-flowchart TD
-    UserApp["User Application"] -->|Privileged Request| SysCall["System Call Interface"]
-    SysCall -->|Mode Switch (Ring 3 -> Ring 0)| Kernel["OS Kernel Engine"]
-    Kernel -->|Hardware Control| Hardware["Hardware / CPU / Memory / Disk"]
-    Hardware -->|Status / Interrupt| Kernel
-    Kernel -->|Return Value| UserApp
+// CONSUMER CODE
+do {
+    wait(full);   // wait until at least 1 item is filled
+    wait(mutex);  // lock buffer
+    
+    // remove item from buffer into next_consumed
+    
+    signal(mutex); // unlock buffer
+    signal(empty); // signal that a slot is free
+    
+    // consume next_consumed
+} while (true);
 ```
 
-### Key Principles & Mathematical Formulations
+> [!WARNING] Deadly Pitfall: Inverted Lock Order
+> If a programmer accidentally writes `wait(mutex)` before `wait(empty)` in the producer code, and the buffer is full ($empty = 0$), the producer acquires the `mutex` and then blocks on `empty`. The consumer attempts to call `wait(mutex)` to consume an item, but blocks because the producer holds the mutex. **The system deadlocks!**
 
-When analyzing `classical-problems`, keep in mind the governing trade-offs:
-1. **Latency vs Throughput**: Maximizing resource throughput frequently increases average response latency.
-2. **Space vs Time Overhead**: Maintaining detailed metadata (e.g., inverted page tables or priority queues) incurs memory overhead to accelerate lookup and dispatch time.
-3. **Correctness Invariants**: Ensure safety (nothing bad happens) and liveness (eventually something good happens).
-
-## Common Pitfalls & Exam Tips
-
-> [!WARNING] Typical Student Mistakes
-> - Confusing physical memory addresses with logical (virtual) addresses.
-> - Overlooking the cost of context switching, translation lookaside buffer (TLB) flushes, and cache pollution.
-> - Assuming scheduling policies like SJF or Optimal page replacement can be implemented directly in general-purpose operating systems without future knowledge heuristics.
-
-### University Exam Focus Areas
-- Be prepared to derive step-by-step traces for sample workloads.
-- Pay attention to boundary conditions (e.g., initial head position, direction conventions, frame count changes, and tie-breaking rules).
-- Distinguish clearly between starvation (indefinite postponement) and deadlock (circular waiting where no progress is possible).
-
-## Interactive Lab Exploration
-
-> [!TIP] Hands-on Simulation Available
-> Put theory into practice with the interactive **[Synchronization Lab](/labs/synchronization)**.
-> Investigate dining philosophers and producer-consumer synchronization.
-
+## C. The Dining Philosophers Problem
+Five philosophers sit around a circular table with 5 bowls of rice and 5 chopsticks. A philosopher needs both adjacent chopsticks (left and right) to eat.
+- If all five philosophers pick up their left chopstick simultaneously, all five are holding one chopstick and waiting for their right chopstick: **Circular Wait Deadlock!**
+- **Solutions**:
+  1. Allow at most 4 philosophers to sit at the table simultaneously.
+  2. Require a philosopher to pick up chopsticks only if both are available (using monitors or atomic state checking).
+  3. Asymmetric solution: Odd philosophers pick up left first, then right; even philosophers pick up right first, then left.

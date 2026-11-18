@@ -25,6 +25,8 @@ import type {
   SyllabusOverview,
   SyncResult,
   SynchronizationRequest,
+  TerminalExecResponse,
+  TerminalResetResponse,
   TopicDetail,
 } from "./types";
 
@@ -97,11 +99,12 @@ export const api = {
     request<DiskResult>("/simulations/disk-scheduling", { method: "POST", body: JSON.stringify(body) }),
   runSynchronization: (body: SynchronizationRequest) =>
     request<SyncResult>("/simulations/synchronization", { method: "POST", body: JSON.stringify(body) }),
-  getQuizzes: (params?: { unit?: number; topic_id?: string; difficulty?: string; limit?: number }) => {
+  getQuizzes: (params?: { unit?: number; topic_id?: string; difficulty?: string; question_type?: string; limit?: number }) => {
     const q = new URLSearchParams();
     if (params?.unit) q.set("unit", String(params.unit));
     if (params?.topic_id) q.set("topic_id", params.topic_id);
     if (params?.difficulty) q.set("difficulty", params.difficulty);
+    if (params?.question_type) q.set("question_type", params.question_type);
     if (params?.limit) q.set("limit", String(params.limit));
     const qs = q.toString();
     return request<QuizQuestionOut[]>(`/quizzes${qs ? `?${qs}` : ""}`);
@@ -114,6 +117,16 @@ export const api = {
     request<LinuxRunResult>(`/experiments/linux/${encodeURIComponent(id)}/run`, {
       method: "POST",
       body: JSON.stringify(params),
+    }),
+  execTerminalCommand: (sessionId: string, command: string) =>
+    request<TerminalExecResponse>("/experiments/linux/terminal/exec", {
+      method: "POST",
+      body: JSON.stringify({ session_id: sessionId, command }),
+    }),
+  resetTerminalSession: (sessionId: string) =>
+    request<TerminalResetResponse>("/experiments/linux/terminal/reset", {
+      method: "POST",
+      body: JSON.stringify({ session_id: sessionId }),
     }),
   compare: (module: string, algorithms: string[], workload: Record<string, unknown>) =>
     request<CompareResult>("/simulations/compare", {

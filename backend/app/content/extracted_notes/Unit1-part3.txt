@@ -1,0 +1,847 @@
+--- PAGE 1 ---
+OPERATING SYSTEMS
+ENCS303 - UNIT 1 - PART III
+CPU Scheduling
+Classroom-ready notes: CPU scheduling from the very beginning, clear diagrams, easy
+definitions, scheduling criteria, and step-by-step solved numericals for FCFS, SJF, Priority
+Scheduling and Round Robin.
+B.Tech Computer Science and Engineering
+Unit 1 scope: Part III only
+
+--- PAGE 2 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+Part III Learning Map
+WHAT YOU WILL LEARN
+By the end of this part, students should be able to:
+• explain why CPU scheduling is needed and how the ready queue
+works;
+• explain CPU burst, I/O burst, CPU scheduler and dispatcher;
+• distinguish preemptive and non-preemptive scheduling;
+• calculate CT, TAT, WT and RT correctly;
+• solve FCFS, SJF, Priority and Round Robin numericals step by step;
+• compare scheduling algorithms and explain their strengths and limita-
+tions;
+• explain introductory multiple-processor and real-time scheduling con-
+cepts.
+Many ready
+processes
+CPU
+Scheduler
+Scheduling
+Algorithm
+Selected
+Process CPU
+Figure 1: The central idea of CPU scheduling.
+IMPORTANT
+Teaching idea:First make students understand the ready queue and the meaning of AT, BT and CT. Only then move to the four scheduling
+algorithms.
+Page 1 of 33
+
+--- PAGE 3 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+1. CPU Scheduling - Introduction
+DEFINITION
+CPU Scheduling:The operating system activity of selecting one process from the ready queue and giving the CPU to that process.
+IN SIMPLE WORDS
+Many processes may be ready to run, but one CPU core can execute only one process at a time. The OS therefore needs a rule to decidewhich
+ready process should run next. That decision is called CPU scheduling.
+1.1 Why Is CPU Scheduling Required?
+• Several processes may be ready at the same time.
+• The CPU should not remain idle when useful work is ready.
+• Interactive programs should receive reasonable response.
+• The OS should use CPU time efficiently and fairly.
+• Different systems have different goals: speed, fairness, deadlines, etc.
+DAILY-LIFE EXAMPLE
+Imagine one doctor and many waiting patients. A rule is required to
+decide who will be seen next. The rule may be arrival order, emer-
+gency priority, shortest treatment, or time-sharing. CPU scheduling
+works in a similar way.
+P1
+P2
+P3
+Ready Queue
+Processes waiting
+for CPU
+CPU
+Scheduler CPU
+Figure 2: The scheduler selects a process from the ready queue.
+KEY POINT
+Ready means the process has everything it needs to run except the
+CPU.
+Page 2 of 33
+
+--- PAGE 4 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+2. CPU-I/O Burst Cycle
+DEFINITION
+CPU Burst: A period during which a process is actively executing instructions on the CPU.I/O Burst: A period during which the process is
+waiting for or using an input/output operation such as disk, keyboard, network or printer access.
+IN SIMPLE WORDS
+A process normally does not use the CPU continuously from beginning to end. It usually alternates betweenCPU workand I/O work. When
+one process waits for I/O, the OS can give the CPU to another ready process.
+CPU Burst I/O Burst CPU Burst I/O Burst CPU Burst Process finishes
+Figure 3: A process usually alternates between CPU bursts and I/O bursts.
+TECHNICAL EXAMPLE
+A browser process may:
+1. use the CPU to prepare a network request;
+2. wait for data from the network;
+3. use the CPU to process the received data;
+4. wait for another I/O event;
+5. use the CPU to render the page.
+COMMON CONFUSION
+Burst Time (BT) in scheduling numericals normally means the
+amount of CPU time required by the process for the scheduling problem
+being solved. It is not the same as arrival time or completion time.
+Page 3 of 33
+
+--- PAGE 5 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+3. CPU Scheduler and Dispatcher
+3.1 CPU Scheduler
+DEFINITION
+The CPU Scheduleris the OS component that selects the next
+process from the ready queue according to the scheduling algorithm.
+Examples of the selection rule:
+• FCFS: choose the process that arrived first.
+• SJF: choose the process with the shortest CPU burst.
+• Priority: choose the process with the highest priority.
+• RR: choose the next process in the circular ready queue.
+3.2 Dispatcher
+DEFINITION
+The Dispatcher is the OS component that actually hands control of
+the CPU to the process selected by the scheduler.
+At an introductory level, the dispatcher performs activities such as:
+• saving/restoring process CPU state during a context switch;
+• switching to the selected process;
+• starting or resuming execution at the correct instruction.
+Ready Queue CPU Scheduler Decides who runs Dispatcher Gives CPU control CPU Running Process
+Figure 4: Scheduler decides; dispatcher carries out the decision.
+IMPORTANT
+Scheduler = selection. Dispatcher = execution handoff.Students often mix these two terms.
+Page 4 of 33
+
+--- PAGE 6 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+4. Preemptive vs Non-Preemptive Scheduling
+NON-PREEMPTIVE SCHEDULING
+Once a process gets the CPU, it normally keeps the CPU until it
+finishes its CPU burst or voluntarily blocks for an event such as I/O.
+DAILY-LIFE EXAMPLE
+One student is allowed to finish the complete answer before the
+teacher gives a turn to the next student.
+Examples: FCFS and the usual introductory non-preemptive SJF exam-
+ple.
+PREEMPTIVE SCHEDULING
+The OS may take the CPU away from a running process before its
+CPU burst finishes and give it to another process.
+DAILY-LIFE EXAMPLE
+Each student gets only two minutes to speak. After two minutes, the
+turn moves to the next student even if the first student has more to
+say.
+Examples: Round Robin; preemptive Priority; SRTF as the preemptive
+form related to SJF.
+Non-preemptive: P1 starts P1 continues P1 finishes / blocks
+Preemptive: P1 starts OS preempts P1 P2 runs
+Figure 5: Non-preemptive scheduling lets the current burst continue; preemptive scheduling can interrupt it.
+Point Non-Preemptive Preemptive
+Can OS forcibly take
+CPU?
+Normally no, during the current CPU burst Yes
+Implementation Simpler More complex
+Context switches Usually fewer Can be more frequent
+Responsiveness May be weaker for interactive work Usually better for interactive/time-sharing work
+Examples FCFS, non-preemptive SJF Round Robin, preemptive Priority
+Page 5 of 33
+
+--- PAGE 7 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+5. Scheduling Criteria and Important Terms
+IN SIMPLE WORDS
+A scheduling algorithm is judged by how well it uses the CPU and how quickly processes complete or receive service. The following terms are
+essential for every numerical.
+Term Full Form / Meaning Easy Explanation Desired Direction
+AT Arrival Time Time at which the process enters the ready queue Given value
+BT Burst Time CPU time required by the process Given value
+CT Completion Time Time at which the process completes Earlier is gener-
+ally better
+TAT Turnaround Time Total time from arrival to completion Minimize
+WT Waiting Time Total time spent waiting in the ready queue Minimize
+RT Response Time Time from arrival until the process first gets CPU Minimize
+CPU Uti-
+lization
+Percentage of time CPU is
+busy
+Higher means less CPU idle time Maximize
+Throughput Processes completed per
+unit time
+More completed work in the same time Maximize
+FORMULA
+T AT = CT− AT
+Turnaround Time: total time the process
+stays in the system after arrival.
+W T = T AT− BT
+Waiting Time: time the process spends wait-
+ing for CPU service.
+RT = F ST− AT
+Response Time: time until first CPU service.
+FST = First Start Time.
+OTHER IMPORTANT FORMULAS
+Average WT=
+∑ W T
+n , Average TAT=
+∑ T AT
+n , CPU Utilization = CPU Busy Time Total Observation Time× 100%
+Throughput = Number of Processes Completed Total Time
+Page 6 of 33
+
+--- PAGE 8 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+6. Do Not Confuse WT, TAT and RT
+Arrival First Start Wait Again Completion
+Waiting Running Waiting Running
+Response Time
+Turnaround Time
+Figure 6: Response time ends at the first CPU service; turnaround time ends at final completion.
+COMMON CONFUSION
+• Turnaround Timeincludes both waiting time and CPU execution time.
+• Waiting Timeis the total time waiting in the ready queue.
+• Response Timecounts only until the process gets the CPU for the first time.
+• In a non-preemptive example, WT and RT are often equal. In Round Robin they can be very different.
+EXAM POINT
+Always calculateCT first. Then calculateTAT = CT - AT. Then calculateWT = TAT - BT. For RT, separately note the first time each
+process starts.
+Page 7 of 33
+
+--- PAGE 9 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+7. Standard Method for Solving Scheduling Numericals
+USE THESE STEPS EVERY TIME
+1. Write the given process table clearly: Process, AT, BT and Priority if required.
+2. Apply the scheduling rule to determine the execution order.
+3. Draw theGantt Chartand mark all time values.
+4. Read Completion Time (CT)from the Gantt Chart.
+5. Calculate TAT = CT - AT.
+6. Calculate WT = TAT - BT.
+7. Calculate RT = FST - ATwhere required.
+8. Calculate averages and write the final result clearly.
+Given
+Table
+Apply
+Algorithm Rule
+Draw
+Gantt Chart
+Find
+CT
+Find TAT,
+WT, RT
+Find
+Averages
+Figure 7: A reliable order for solving scheduling numericals.
+IMPORTANT
+Do not try to calculate waiting time directly from the process table before drawing the schedule. First create the correct Gantt Chart.
+Page 8 of 33
+
+--- PAGE 10 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+8. FCFS - First Come, First Served
+DEFINITION
+FCFS - First Come, First Servedschedules processes in the order in which they arrive in the ready queue. It follows the basic idea ofFIFO -
+First In, First Out.
+Type: Non-preemptive.
+Working:
+1. Check arrival times.
+2. Put processes in arrival order.
+3. Give CPU to the first process.
+4. Let it finish its CPU burst.
+5. Give CPU to the next process.
+DAILY-LIFE EXAMPLE
+People standing in a normal ticket queue are served in the order in
+which they joined the queue.
+P1 P2 P3 P4 CPU
+Figure 8: FCFS follows arrival order.
+KEY POINT
+Once P1 starts in FCFS, a newly arrived short process cannot take
+the CPU away from P1.
+8.1 Convoy Effect
+If one very long process reaches the CPU before many short processes, all the short processes may have to wait behind it. This is called theConvoy
+Effect.
+EXAMPLE
+A slow truck at the front of a one-lane road can make many faster vehicles move slowly behind it. Similarly, a long CPU burst at the front can
+make many short jobs wait.
+Page 9 of 33
+
+--- PAGE 11 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+9. FCFS Solved Numerical - Step by Step
+Given
+Process Arrival Time (AT) Burst Time (BT)
+P1 0 5
+P2 1 3
+P3 2 1
+P4 3 2
+Step 1 - Determine Execution Order
+FCFS uses arrival order:
+P 1→ P 2→ P 3→ P 4
+Step 2 - Draw the Gantt Chart
+P1 P2 P3 P4
+0 5 8 9 11
+Step 3 - Completion Time
+From the end of each process in the Gantt Chart:
+• P1: CT = 5
+• P2: CT = 8
+• P3: CT = 9
+• P4: CT = 11
+Step 4 - Use the Formulas
+T AT = CT− AT, W T = T AT− BT
+Because FCFS is non-preemptive here, each process starts only once, so
+RT = F ST− AT is also easy to read.
+Page 10 of 33
+
+--- PAGE 12 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+Step 5 - Calculation Table
+Process AT BT CT TAT = CT-AT WT = TAT-BT RT
+P1 0 5 5 5 0 0
+P2 1 3 8 7 4 4
+P3 2 1 9 7 6 6
+P4 3 2 11 8 6 6
+STEP 6 - AVERAGES
+Average WT= 0 + 4 + 6 + 6 4 = 4 .00 Average TAT= 5 + 7 + 7 + 8 4 = 6 .75
+10. FCFS - Advantages, Limitations and Exam Points
+ADVANTAGES
+• Very simple to understand and implement.
+• Processes are served in clear arrival order.
+• No starvation caused by continuously choosing newer processes.
+• Low decision overhead.
+DISADVANTAGES / LIMITATIONS
+• A long process can make many short processes wait.
+• Average waiting time may be poor.
+• Weak response for interactive users.
+• Suffers from the convoy effect.
+EXAM POINT
+FCFS = arrival order + non-preemptive + FIFO idea.In numerical problems, sort by arrival time first. If two processes have the same
+arrival time, use the tie rule stated in the question; if none is stated, process order in the table is commonly used.
+Page 11 of 33
+
+--- PAGE 13 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+11. SJF - Shortest Job First
+DEFINITION
+SJF - Shortest Job Firstselects, from the processes that are currently ready, the process with the smallest CPU burst time.
+IN SIMPLE WORDS
+Do not choose the globally shortest process if it has not arrived yet. At each decision point, look only at theready processes.
+Primary version taught here:Non-preemptive SJF.
+Working:
+1. Check which processes have already arrived.
+2. Compare their burst times.
+3. Select the ready process with the smallest BT.
+4. Run it until its CPU burst completes.
+5. Repeat the selection.
+DAILY-LIFE EXAMPLE
+A service counter chooses the customer whose task will take the least
+time among the customers currently waiting.
+P1
+BT=7
+P2
+BT=4
+P3
+BT=1
+P4
+BT=4
+Choose shortest ready burst
+Figure 9: SJF selects the shortest burst among ready processes.
+IMPORTANT
+If exact future CPU-burst lengths were known, SJF gives the minimum
+average waiting time among non-preemptive choices for that set of
+ready jobs. In real systems, exact future burst lengths are usually not
+known and must be estimated.
+11.1 Preemptive Extension: SRTF
+SRTF - Shortest Remaining Time Firstis the preemptive form related to SJF. A newly arrived process with a shorter remaining time can preempt
+the current process. For this Unit 1 numerical set, the main solved SJF example below isnon-preemptive.
+Page 12 of 33
+
+--- PAGE 14 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+12. SJF Solved Numerical - Step by Step
+Given
+Process AT BT
+P1 0 7
+P2 2 4
+P3 4 1
+P4 5 4
+Step 1 - Select at Each Decision Point
+At time 0:only P1 has arrived, so P1 must run. P1 runs from 0 to 7.
+At time 7:P2, P3 and P4 are ready. Their BT values are 4, 1 and 4.
+Choose P3.
+At time 8:P2 and P4 both have BT=4. P2 arrived earlier, so choose
+P2, then P4.
+P 1→ P 3→ P 2→ P 4
+Step 2 - Gantt Chart
+P1 P3 P2 P4
+0 7 8 12 16
+Step 3 - Completion Times
+CT P 1 = 7, CT P 3 = 8, CT P 2 = 12, CT P 4 = 16
+Step 4 - Calculate TAT, WT and RT
+Process AT BT CT TAT WT RT
+P1 0 7 7 7 0 0
+P2 2 4 12 10 6 6
+P3 4 1 8 4 3 3
+P4 5 4 16 11 7 7
+Page 13 of 33
+
+--- PAGE 15 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+STEP 5 - AVERAGES
+Average WT= 0 + 6 + 3 + 7 4 = 4 .00 Average TAT= 7 + 10 + 4 + 11 4 = 8 .00
+13. SJF - Advantages, Limitations and Exam Points
+ADVANTAGES
+• Gives very good average waiting time when burst information is
+accurate.
+• Short jobs finish quickly.
+• Useful for workloads where CPU-burst estimates are available.
+DISADVANTAGES / LIMITATIONS
+• Exact future CPU burst time is usually not known.
+• Long jobs can wait for a long time if short jobs keep arriving.
+• This long waiting problem is calledstarvation.
+COMMON CONFUSION
+FCFS asks: Who arrived first? SJF asks: Among the processes ready now, who has the shortest burst?
+EXAM POINT
+In SJF numericals with arrival times, you must repeatedly check the ready set. Do not sort the entire table by BT once and use that order blindly.
+Page 14 of 33
+
+--- PAGE 16 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+14. Priority Scheduling
+DEFINITION
+In Priority Scheduling, each process is assigned a priority, and the CPU is given to the highest-priority process among the ready processes.
+IMPORTANT
+Priority numbering is a convention. Some questions usesmaller number = higher priority; others use the opposite. Always read the question.
+In the solved example below,1 is the highest priority.
+Priority scheduling can be:
+• Non-preemptive: current process continues until its CPU burst
+finishes.
+• Preemptive: a newly arrived higher-priority process may take the
+CPU.
+DAILY-LIFE EXAMPLE
+In a hospital emergency department, a critical patient may be treated
+before a less urgent patient even if the less urgent patient arrived
+earlier.
+P1
+Priority 2
+P2
+Priority 1
+P3
+Priority 3
+P4
+Priority 2
+Highest priority ready process
+Figure 10: With 1 as highest, Priority 1 is selected before Priority 2 or 3.
+14.1 Starvation and Aging
+Starvation: A low-priority process may wait for a very long time if higher-priority processes keep arriving.
+Aging: Gradually improve the priority of a process that has waited a long time. This helps prevent starvation.
+Page 15 of 33
+
+--- PAGE 17 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+15. Priority Scheduling - Solved Numerical
+Assumption: Non-preemptive Priority Scheduling;smaller priority number means higher priority.
+Given
+Process AT BT Priority
+P1 0 4 2
+P2 1 3 1
+P3 2 5 3
+P4 3 2 2
+Step 1 - Select Processes
+At time 0:only P1 is ready, so run P1 from 0 to 4.
+At time 4:P2, P3, P4 are ready. Highest priority is P2 (priority 1).
+Run P2 from 4 to 7.
+At time 7:P4 has priority 2 and P3 has priority 3. Run P4, then P3.
+P 1→ P 2→ P 4→ P 3
+Step 2 - Gantt Chart
+P1 P2 P4 P3
+0 4 7 9 14
+Step 3 - Calculation Table
+Process AT BT Priority CT TAT WT RT
+P1 0 4 2 4 4 0 0
+P2 1 3 1 7 6 3 3
+P3 2 5 3 14 12 7 7
+P4 3 2 2 9 6 4 4
+Page 16 of 33
+
+--- PAGE 18 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+STEP 4 - AVERAGES
+Average WT= 0 + 3 + 7 + 4 4 = 3 .50 Average TAT= 4 + 6 + 12 + 6 4 = 7 .00
+16. Priority Scheduling - Advantages and Limitations
+ADVANTAGES
+• Important processes can receive CPU service earlier.
+• Flexible: can be preemptive or non-preemptive.
+• Useful when tasks have different importance levels.
+• Can support system policies and urgent work.
+DISADVANTAGES / LIMITATIONS
+• Low-priority processes may starve.
+• Priorities must be assigned carefully.
+• Preemptive priority can increase context-switch overhead.
+• Priority inversion can be a concern in more advanced systems,
+but that is beyond this Unit 1 treatment.
+KEY POINT
+Remember: Starvation is the problem;aging is the basic solution taught at this level.
+Page 17 of 33
+
+--- PAGE 19 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+17. RR - Round Robin Scheduling
+DEFINITION
+RR - Round Robinis a preemptive scheduling algorithm in which each ready process gets the CPU for a small fixed time called theTime
+Quantum or Time Slice.
+IN SIMPLE WORDS
+Processes take turns. If a process finishes before its quantum ends, it leaves the CPU. If it still has work left when the quantum ends, the OS
+preempts it and places it back at the end of the ready queue.
+How it works:
+1. Ready processes are kept in a circular/FIFO-style queue.
+2. Give the first process up to one time quantum.
+3. If finished, remove it.
+4. If unfinished, place it at the rear of the queue.
+5. Repeat until all processes finish.
+DAILY-LIFE EXAMPLE
+Four students each get two minutes to ask questions. After two
+minutes, the turn goes to the next student. A student who still has
+questions waits for the next round.
+P1 P2
+P3P4 Each turn = one quantum
+Figure 11: Round Robin gives repeated turns in cyclic order.
+Page 18 of 33
+
+--- PAGE 20 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+17.1 Effect of Time Quantum
+Quantum Choice Effect Practical Meaning
+Very small Many preemptions and context switches Good responsiveness, but more overhead
+Very large Behaves more like FCFS Fewer switches, but weaker responsiveness
+Reasonable middle
+value
+Balances response and overhead Typical goal in time-sharing systems
+Page 19 of 33
+
+--- PAGE 21 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+18. Round Robin Solved Numerical - Build the Schedule
+Time Quantum = 2 time units
+Given
+Process AT BT
+P1 0 5
+P2 1 4
+P3 2 2
+P4 4 1
+Step 1 - Follow the Queue Carefully
+Time Process Runs Remaining Burst After Run What Happens Next
+0-2 P1 P1 has 3 left P2 and P3 are ready; unfinished P1 returns to queue
+2-4 P2 P2 has 2 left P4 arrives at time 4; unfinished P2 returns to queue
+4-6 P3 P3 has 0 left P3 completes
+6-8 P1 P1 has 1 left P1 returns to queue
+8-9 P4 P4 has 0 left P4 completes before full quantum
+9-11 P2 P2 has 0 left P2 completes
+11-12 P1 P1 has 0 left P1 completes
+Step 2 - Gantt Chart
+P1 P2 P3 P1 P4 P2 P1
+0 2 4 6 8 9 11 12
+Page 20 of 33
+
+--- PAGE 22 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+19. Round Robin Solved Numerical - Calculate the Times
+Step 3 - Completion Time and First Start Time
+From the Gantt Chart:
+Process First Start Time (FST) Completion Time (CT)
+P1 0 12
+P2 2 11
+P3 4 6
+P4 8 9
+Step 4 - Apply the Formulas
+T AT = CT− AT, W T = T AT− BT, RT = F ST− AT
+Process AT BT FST CT TAT WT RT
+P1 0 5 0 12 12 7 0
+P2 1 4 2 11 10 6 1
+P3 2 2 4 6 4 2 2
+P4 4 1 8 9 5 4 4
+STEP 5 - AVERAGES
+Average WT= 7 + 6 + 2 + 4 4 = 4 .75
+Average TAT= 12 + 10 + 4 + 5 4 = 7 .75 Average RT= 0 + 1 + 2 + 4 4 = 1 .75
+COMMON CONFUSION
+Notice P1 hasRT = 0because it starts immediately, butWT = 7because after its first turn it later waits several times in the ready queue. This
+is why response time and waiting time are not the same in Round Robin.
+Page 21 of 33
+
+--- PAGE 23 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+20. Round Robin - Advantages, Limitations and Exam Points
+ADVANTAGES
+• Fair: each ready process gets repeated turns.
+• Good response for interactive/time-sharing systems.
+• A process cannot keep the CPU for an unlimited time quantum.
+• Simple circular-queue idea.
+DISADVANTAGES / LIMITATIONS
+• Performance depends strongly on time quantum.
+• Very small quantum causes many context switches.
+• Very large quantum starts behaving like FCFS.
+• Average waiting time is not always the smallest.
+EXAM POINT
+For Round Robin, do not calculate CT until theentire Gantt Chart is complete. A process can appear several times before it finally completes.
+Page 22 of 33
+
+--- PAGE 24 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+21. FCFS vs SJF vs Priority vs Round Robin
+Algorithm Selection Basis Preemptive? Major Strength Major Weakness
+FCFS Earliest arrival No Very simple and predictable order Convoy effect; poor response behind long
+jobs
+SJF Shortest ready CPU
+burst
+Usually taught first
+as non-preemptive
+Excellent average waiting behavior when
+bursts are known
+Burst length is difficult to know; long jobs
+may starve
+Priority Highest-priority
+ready process
+Can be either Important work can run earlier Low-priority starvation; needs priority
+policy
+Round Robin Cyclic turns using
+time quantum
+Yes Fair and responsive for time-sharing Quantum choice and context-switch over-
+head
+CPU
+Scheduling
+FCFS
+Arrival Order
+SJF
+Shortest Burst
+Priority
+Importance
+Round Robin
+Time Quantum
+Figure 12: The four Unit 1 scheduling algorithms differ mainly in their selection rule.
+Page 23 of 33
+
+--- PAGE 25 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+KEY POINT
+No single algorithm is “best” for every system. The correct choice depends on the system goal: simplicity, short waiting time, importance,
+responsiveness, fairness or deadlines.
+Page 24 of 33
+
+--- PAGE 26 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+22. Multiple Processor Scheduling
+DEFINITION
+Multiple Processor Schedulingdeals with deciding how ready processes or threads should be assigned when the system has more than one CPU
+or processing core available.
+IN SIMPLE WORDS
+With one CPU core, the main question is “Who runs next?” With several cores, the OS must also decide “On which core should the work
+run?”
+IMPORTANT
+An 8-core processormeans the processor contains eight CPU cores. In principle, different runnable tasks can execute at the same time on different
+cores, subject to the OS, hardware and workload.
+Shared
+Ready Queue
+Core 1 Core 2
+Core 3 Core 4
+Figure 13: A shared ready queue can supply work to several CPU cores.
+Page 25 of 33
+
+--- PAGE 27 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+23. AMP, SMP, Load Balancing and Processor Affinity
+23.1 Asymmetric Multiprocessing (AMP)
+In AMP - Asymmetric Multiprocessing, one processor may act as
+the master and handle major scheduling/system-control decisions, while
+other processors execute assigned work.
+23.2 Symmetric Multiprocessing (SMP)
+In SMP - Symmetric Multiprocessing, processors/cores are treated
+more equally and each can participate in executing system and user work
+under the OS scheduling design.
+EXAMPLE
+Modern multicore desktop and server operating systems commonly
+use SMP-style designs.
+23.3 Load Balancing
+Load balancingmeans distributing work so that one core is not over-
+loaded while another core remains idle.
+23.4 Processor Affinity
+Processor affinitymeans trying to keep a process/thread on the same
+processor or core when useful. This can help because recently used data
+may still be available in that core’s cache.
+DAILY-LIFE EXAMPLE
+Four billing counters should share customers reasonably evenly. If
+one counter has 20 customers and another has none, the workload is
+poorly balanced.
+KEY POINT
+Introductory idea: multiprocessor scheduling adds a second decision - not onlywhich task, but alsowhich processor/core.
+Page 26 of 33
+
+--- PAGE 28 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+24. Real-Time Scheduling
+DEFINITION
+A Real-Time Systemis a system in which producing the correct result is important, but producing it within the required time is also important.
+DEADLINE
+A deadline is the latest time by which a task is expected or required to complete its important work.
+IN SIMPLE WORDS
+Ordinary scheduling often tries to improve averages such as waiting time. Real-time scheduling must also consider whether important tasks can
+finish before their deadlines.
+time
+Task executes and finishes
+Deadline
+Finish before deadline = timing requirement met
+Figure 14: Real-time scheduling pays special attention to task deadlines.
+EXAMPLE
+Examples include airbag control, industrial control, some medical monitoring/control tasks, robotics and multimedia systems with timing
+requirements.
+Page 27 of 33
+
+--- PAGE 29 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+25. Hard Real-Time vs Soft Real-Time
+Point Hard Real-Time Soft Real-Time
+Meaning Missing an important deadline can make the system unac-
+ceptable or unsafe
+Occasional deadline misses reduce quality, but the system
+may still continue usefully
+Deadline importance Strict Important, but some lateness can be tolerated
+Examples Airbag deployment control; certain safety-critical industrial
+controls
+Multimedia playback, video conferencing, some interactive
+media workloads
+Scheduling goal Strong assurance that critical timing requirements are metGood timely performance and low lateness
+HARD REAL-TIME ANALOGY
+Acarairbagmustrespondwithintherequiredsafetytime. Aresponse
+that is correct but too late may be useless.
+SOFT REAL-TIME ANALOGY
+A video frame arriving slightly late may cause a brief stutter. Quality
+becomes worse, but the entire system does not necessarily fail.
+25.1 Basic Deadline-Based Ideas
+Two well-known real-time scheduling ideas are:
+• EDF - Earliest Deadline First:prefer the ready task with the nearest deadline.
+• RMS - Rate Monotonic Scheduling:for periodic tasks, shorter periods are assigned higher fixed priority.
+These are introduced here only for basic awareness; detailed real-time scheduling analysis is beyond Unit 1.
+Page 28 of 33
+
+--- PAGE 30 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+26. Part III Quick Recap
+QUICK RECAP
+• CPU scheduling selects the next ready process for the CPU.
+• A process alternates between CPU bursts and I/O bursts.
+• Scheduler chooses; dispatcher hands over CPU control.
+• Non-preemptive: running process is not forcibly removed during its
+current CPU burst.
+• Preemptive: OS can take CPU away before the burst completes.
+• FCFS uses arrival order.
+• SJF uses the shortest ready CPU burst.
+• Priority Scheduling uses process priority.
+• Round Robin uses cyclic turns and a time quantum.
+• TAT = CT - AT.
+• WT = TAT - BT.
+• RT = FST - AT.
+• Multiprocessor scheduling also decides which core should run a task.
+• Real-time scheduling considers deadlines.
+Important Full Forms
+CPU Central Processing Unit FCFS First Come, First Served
+SJF Shortest Job First SRTF Shortest Remaining Time First
+RR Round Robin AT Arrival Time
+BT Burst Time CT Completion Time
+TAT Turnaround Time WT Waiting Time
+RT Response Time FST First Start Time
+SMP Symmetric Multiprocessing AMP Asymmetric Multiprocessing
+EDF Earliest Deadline First RMS Rate Monotonic Scheduling
+Page 29 of 33
+
+--- PAGE 31 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+27. Formula Sheet and Common Mistakes
+FORMULA SHEET
+T AT = CT− AT W T = T AT− BT RT = F ST− AT
+Average WT=
+∑
+W T
+n Average TAT=
+∑
+T AT
+n
+CPU Utilization = Busy Time Total Time× 100% Throughput = Completed Processes Total Time
+Common Mistakes Students Make
+• Confusing BT with CT.
+• Using T AT = BT− AT instead of CT− AT.
+• Treating waiting time and turnaround time as the same.
+• Assuming response time always equals waiting time.
+• In SJF, selecting a process that has not arrived yet.
+• Forgetting the priority-number convention.
+• In RR, forgetting to requeue an unfinished process.
+• In RR, giving every process a full quantum even when it needs less time.
+• Forgetting that a very large RR quantum approaches FCFS behavior.
+• Assuming every priority algorithm is preemptive.
+Page 30 of 33
+
+--- PAGE 32 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+28. Check Your Understanding
+A. Short Conceptual Questions
+1. What is CPU scheduling and why is it required?
+2. What is the difference between CPU Scheduler and Dispatcher?
+3. Differentiate preemptive and non-preemptive scheduling.
+4. What is the convoy effect in FCFS?
+5. Why can starvation occur in SJF or Priority Scheduling?
+6. What is aging?
+7. What happens in Round Robin when the time quantum is very large?
+8. Why is response time especially important for interactive systems?
+9. What does an 8-core processor mean?
+10. Differentiate hard and soft real-time systems.
+B. Practice Numerical 1 - FCFS
+For P1(AT=0,BT=4), P2(AT=1,BT=2), P3(AT=2,BT=3), find the Gantt Chart, CT, TAT, WT and average WT using FCFS.
+ANSWER CHECK
+FCFS order: P 1→ P 2→ P 3. Gantt: 0-4-6-9. CT = 4, 6, 9. TAT = 4, 5, 7. WT = 0, 3, 4.Average WT = 2.33 time units.
+Page 31 of 33
+
+--- PAGE 33 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+29. More Practice Numericals
+Practice Numerical 2 - SJF (Non-Preemptive)
+All processes arrive at time 0.
+Process BT
+P1 6
+P2 2
+P3 4
+P4 1
+Find execution order and average waiting time.
+ANSWER CHECK
+Order: P 4→ P 2→ P 3→ P 1. Waiting times: P4=0, P2=1, P3=3, P1=7.Average WT = 2.75 time units.
+Practice Numerical 3 - Round Robin
+All processes arrive at time 0. P1 has BT=5, P2 has BT=3, P3 has BT=1. Time quantum = 2. Draw the complete Gantt Chart and find CT, TAT and
+WT.
+ANSWER CHECK
+Gantt Chart: P1(0-2), P2(2-4), P3(4-5), P1(5-7), P2(7-8), P1(8-9). CT: P1=9, P2=8, P3=5. Since all AT=0, TAT equals CT. WT: P1=4, P2=5,
+P3=4. Average WT = 4.33 time units.
+Page 32 of 33
+
+--- PAGE 34 ---
+ENCS303 - Operating Systems | Unit 1 - Part III CPU Scheduling
+30. Unit 1 Part III at a Glance
+CPU
+Scheduling
+Basics
+Scheduler, Dispatcher
+Criteria
+WT, TAT, RT
+Algorithms
+FCFS, SJF, Priority, RR
+Multiple Processors
+SMP, Load Balancing
+Real-Time
+Deadlines
+Preemption
+Preemptive vs Non-Preemptive
+Figure 15: Complete visual summary of Unit 1 Part III.
+KEY POINT
+For classroom teaching, the most important sequence is:Ready Queue→ Scheduling Rule→ Gantt Chart→ CT→ TAT→ WT→ RT
+and averages.
+Page 33 of 33

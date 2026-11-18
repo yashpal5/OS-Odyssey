@@ -1,52 +1,98 @@
-# Demand Paging & Performance
+# Demand Paging & Effective Access Time (EAT)
 
-**Unit 3: Virtual Memory & I/O Management**
+## A. Learning Objectives
+- Trace the complete 6-step lifecycle of a **Page Fault** trap from hardware interrupt to instruction restart.
+- Understand the hardware requirements for demand paging: page table with valid/invalid bit, secondary swap storage, and instruction restart capability.
+- Formulate and calculate **Effective Access Time (EAT)** given memory access time, page fault rate $p$, and page fault service time.
+- Analyze the dramatic performance impact of minor increases in page fault frequency.
 
-## Overview
+## B. The Demand Paging Principle: "Lazy Swapper"
+Demand paging loads pages into physical RAM **only when they are referenced** during execution. A "lazy swapper" (pager) never swaps a page into memory unless that page will actually be accessed by the running instruction.
 
-Demand Paging & Performance. In modern computer architecture, this represents a foundational requirement for resource virtualization, system reliability, and process isolation.
+When a thread attempts to reference an address on a page not currently resident in physical memory:
+1. The MMU examines the Page Table Entry (PTE).
+2. It detects the `invalid` (`i`) bit.
+3. The MMU raises a hardware interrupt / trap to the operating system kernel: a **Page Fault Trap**.
 
-An operating system coordinates hardware resources while presenting an abstract, uniform programming interface to user-space applications. Understanding `demand-paging` is crucial for diagnosing system bottlenecks, designing concurrent software, and excelling in university operating system examinations.
-
-## Core Concepts & Mechanics
-
-### Architectural Fundamentals
-
-The operating system enforces strict boundaries between hardware mechanisms and policy decisions:
-
-- **Separation of Policy and Mechanism**: Mechanisms determine *how* something is executed (e.g., hardware privilege levels, context switching routines); policies determine *what* will be done (e.g., which process to schedule next, which page to evict).
-- **Invariants & Protection**: Hardware dual-mode operation (Kernel/Supervisor Mode vs User Mode) prevents unauthorized access to privileged instructions and hardware registers.
-- **State Management**: Every transition is tracked systematically through kernel data structures (such as Process Control Blocks, Page Tables, and Inode Tables).
+## C. Step-by-Step Page Fault Handling Procedure
 
 ```mermaid
-flowchart TD
-    UserApp["User Application"] -->|Privileged Request| SysCall["System Call Interface"]
-    SysCall -->|Mode Switch (Ring 3 -> Ring 0)| Kernel["OS Kernel Engine"]
-    Kernel -->|Hardware Control| Hardware["Hardware / CPU / Memory / Disk"]
-    Hardware -->|Status / Interrupt| Kernel
-    Kernel -->|Return Value| UserApp
+sequenceDiagram
+    autonumber
+    actor CPU as CPU / Instruction
+    participant MMU as MMU Hardware
+    participant OS as OS Kernel (Trap Handler)
+    participant Disk as Backing Store (Swap Disk)
+    participant RAM as Physical RAM Frame
+
+    CPU->>MMU: Reference Address (Load/Store)
+    MMU-->>OS: Trap: Page Fault (Invalid Bit detected)
+    OS->>OS: Check internal PCB table: Is address valid?
+    Note over OS: If illegal reference -> Terminate process (SIGSEGV)
+    OS->>RAM: Find free frame (or run Page Replacement)
+    OS->>Disk: Issue Disk I/O read: Fetch page into free frame
+    Disk-->>RAM: DMA Transfer completed
+    Disk-->>OS: Interrupt: I/O finished
+    OS->>MMU: Update Page Table (Set frame #, valid bit = v)
+    OS->>CPU: Context switch back & Restart interrupted instruction
 ```
 
-### Key Principles & Mathematical Formulations
+### Detailed Sequence:
+1. **Memory Reference**: CPU issues a memory load or store to logical address $(p, d)$.
+2. **Trap Detection**: MMU looks up page $p$. If PTE valid bit is `i`, a trap occurs.
+3. **Validity Check**: OS verifies whether the address is a legitimate virtual memory location or an illegal access (segmentation violation).
+4. **Locate Free Frame**: OS searches the free-frame list. If none are free, a **page replacement algorithm** is invoked to select a victim frame.
+5. **Disk I/O Transfer**: The required page is scheduled for reading from swap space into the allocated physical frame. The calling process is placed into `WAITING` state while other processes use the CPU.
+6. **Update Page Table**: Upon I/O completion interrupt, the OS updates the PTE with the physical frame number and flips the bit to `v` (valid).
+7. **Instruction Restart**: The process transitions to `READY`, resumes execution, and restarts the instruction that caused the trap.
 
-When analyzing `demand-paging`, keep in mind the governing trade-offs:
-1. **Latency vs Throughput**: Maximizing resource throughput frequently increases average response latency.
-2. **Space vs Time Overhead**: Maintaining detailed metadata (e.g., inverted page tables or priority queues) incurs memory overhead to accelerate lookup and dispatch time.
-3. **Correctness Invariants**: Ensure safety (nothing bad happens) and liveness (eventually something good happens).
+## D. Effective Access Time (EAT) Mathematical Model
 
-## Common Pitfalls & Exam Tips
+Let:
+- $ma$: Memory Access Time (typically 10 ns to 200 ns).
+- $p$: Page Fault Probability / Rate ($0 \le p \le 1$).
+- $PFT$: Page Fault Service Time (typically 5 ms to 25 ms, encompassing disk seek, rotational latency, transfer, and context switch).
 
-> [!WARNING] Typical Student Mistakes
-> - Confusing physical memory addresses with logical (virtual) addresses.
-> - Overlooking the cost of context switching, translation lookaside buffer (TLB) flushes, and cache pollution.
-> - Assuming scheduling policies like SJF or Optimal page replacement can be implemented directly in general-purpose operating systems without future knowledge heuristics.
+$$\text{EAT} = (1 - p) \times ma + p \times \text{Page Fault Service Time}$$
 
-### University Exam Focus Areas
-- Be prepared to derive step-by-step traces for sample workloads.
-- Pay attention to boundary conditions (e.g., initial head position, direction conventions, frame count changes, and tie-breaking rules).
-- Distinguish clearly between starvation (indefinite postponement) and deadlock (circular waiting where no progress is possible).
+Where:
+$$\text{Page Fault Service Time} = \text{Interrupt Overhead} + \text{Disk Read Time} + \text{Restart Overhead}$$
 
-## Practical Connections
+## E. Step-by-Step Solved Numerical Problems
 
-This architectural concept underlies modern enterprise operating systems including Linux, macOS, and Windows NT. You can observe the impact of these mechanisms using the **[Linux Lab](/labs/linux)** and by experimenting with related system parameters.
+### Problem 1: Standard EAT Calculation
+> **Question**: Suppose physical memory access time is $ma = 100\text{ ns}$, and the average page fault service time is $PFT = 8\text{ ms} = 8,000,000\text{ ns}$. If 1 out of every 10,000 memory accesses causes a page fault, calculate the Effective Access Time (EAT) and the performance slowdown factor.
 
+**Solution**:
+1. Identify the given parameters:
+   - $ma = 100\text{ ns}$
+   - $PFT = 8,000,000\text{ ns}$
+   - $p = \frac{1}{10,000} = 0.0001$
+2. Apply the EAT formula:
+   $$\text{EAT} = (1 - p) \times ma + p \times PFT$$
+   $$\text{EAT} = (1 - 0.0001) \times 100 + 0.0001 \times 8,000,000$$
+   $$\text{EAT} = 0.9999 \times 100 + 800$$
+   $$\text{EAT} = 99.99 + 800 = 899.99\text{ ns} \approx 900\text{ ns}$$
+3. Compute slowdown factor:
+   $$\text{Slowdown} = \frac{\text{EAT}}{ma} = \frac{900\text{ ns}}{100\text{ ns}} = 9\times$$
+   *A page fault rate of only 0.01% slows down memory access by 900%!*
+
+---
+
+### Problem 2: Maximum Acceptable Page Fault Rate for Target Degradation
+> **Question**: If normal memory access time is $200\text{ ns}$ and page fault service time is $20\text{ ms} = 20,000,000\text{ ns}$, what is the maximum acceptable page fault rate $p$ to allow no more than a $10\%$ performance degradation?
+
+**Solution**:
+1. Maximum allowable $\text{EAT} = 200\text{ ns} + 10\% \times 200\text{ ns} = 220\text{ ns}$.
+2. Set up equation:
+   $$220 = (1 - p) \times 200 + p \times 20,000,000$$
+   $$220 = 200 - 200p + 20,000,000p$$
+   $$20 = p \times (20,000,000 - 200) \approx 20,000,000p$$
+   $$p = \frac{20}{20,000,000} = 10^{-6} = 0.000001$$
+3. **Conclusion**: To keep performance loss under 10%, fewer than **1 in every 1,000,000 accesses** can trigger a page fault!
+
+## F. Exam Preparation & Review Questions
+1. *Why must the CPU support instruction restart for demand paging to work?*
+   - If an instruction faults midway through execution (e.g., an MVC block copy that faults across page boundaries), the CPU must be able to restore registers and program counter to the state before the instruction started.
+2. *State the components of Page Fault Service Time.*
+   - Servicing page fault trap, context switch to OS pager, searching for page on disk, read disk block into frame via DMA, wait in I/O queue, disk read interrupt handling, updating PTE, and context switch back to user process.

@@ -1,0 +1,492 @@
+--- PAGE 1 ---
+OPERATING SYSTEMS
+ENCS303 - UNIT 4 - PART I
+File-System Interface
+CLASSROOM-READY NOTES Beginner-friendly notes coveringFile Concept, Access Methods and Directory Structure.
+Every major idea is explained with easy language, daily-life examples, technical examples, diagrams, comparisons and exam-ready
+points.
+B.Tech Computer Science and Engineering
+Unit 4 scope: Part I - File-System Interface only
+
+--- PAGE 2 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+Part I Learning Map
+WHAT YOU WILL LEARN
+By the end of this part, you should be able to:
+• explain what a file is and why operating systems use files;
+• identify common file attributes and file operations;
+• distinguish sequential, direct and indexed access methods;
+• explain why different applications need different access methods;
+• explain the purpose of directories;
+• draw and compare single-level, two-level, tree and graph-style directory
+structures;
+• distinguish absolute and relative path names;
+• connect file-system interface concepts with familiar examples such as
+documents, media files and folders.
+File Concept File Attributes& Operations Access Methods Directory Structure
+Figure 1: Teaching sequence for Unit 4 - Part I.
+Page 1 of 25
+
+--- PAGE 3 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+1. File-System Interface - The Basic Idea
+DEFINITION
+A file system interfaceis the set of concepts and operations through which users and programs create, name, organize, access and manage files
+and directories.
+IN SIMPLE WORDS
+A storage device contains a huge number of bytes. Humans do not want to remember where every byte is physically stored. The operating system
+gives those bytes meaningful names such asreport.pdf, photo.jpg or main.c, and organizes them inside directories.
+User / Application File-System Interface Storage Device
+Figure 2: The file system gives a simple logical view of storage.
+DAILY-LIFE EXAMPLE
+Think of alibrary. Books are not identified by the exact centimetre position of paper on a shelf. They have titles, authors, categories and shelf
+locations. A file system gives stored data the same kind of organization.
+TECHNICAL EXAMPLE
+When a user opensC:
+Users
+Student
+Notes
+OS.pdf, the operating system interprets the path, finds the file’s metadata and locates its stored data blocks.
+Page 2 of 25
+
+--- PAGE 4 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+2. What is a File?
+DEFINITION
+A file is a named collection of related information stored on secondary storage such as an SSD or hard disk.
+IN SIMPLE WORDS
+A file is a convenient container for data. The data may represent text, an image, audio, program instructions, database records or any other
+information.
+FILE
+Text Image
+Audio / Video
+ProgramData Records
+Document
+Figure 3: A file may store many different kinds of information.
+DAILY-LIFE EXAMPLE
+A physical notebook is one named object containing related pages. Similarly,OS_Notes.pdf is one named digital object containing related data.
+TECHNICAL EXAMPLE
+A C source file such asscheduler.c stores program text. An executable file stores machine instructions. A JPEG file stores encoded image data.
+Key point: A file is alogical object; the user sees its name and contents while the OS internally maps it to storage blocks.
+Page 3 of 25
+
+--- PAGE 5 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+3. File Attributes - Information About a File
+IN SIMPLE WORDS
+The operating system stores informationabout each file in addition to the file’s actual contents. This descriptive information is called file metadata
+or file attributes.
+Attribute Meaning in easy language Example
+Name Human-readable file name assignment.docx
+Identifier Internal unique number used by the file system Internal file ID / inode number
+Type Kind of file PDF, image, executable
+Location Where its data is stored References to disk blocks
+Size Amount of data in the file 2.4 MB
+Protection Who may read/write/execute it Read-only for students
+Time/Date Creation or modification information Modified: 12 Nov 2026
+Owner User/account associated with the file Student / administrator
+DAILY-LIFE EXAMPLE
+A courier parcel has a label: receiver name, address, weight and tracking number. These are not the item inside the parcel; they are information
+about it. File attributes work similarly.
+TECHNICAL EXAMPLE
+Linux stores file metadata such as permissions, owner, size and timestamps in file-system metadata structures. The commandls -l displays several
+of these attributes.
+Page 4 of 25
+
+--- PAGE 6 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+4. Common File Operations
+IN SIMPLE WORDS
+Applications do not usually manipulate raw disk sectors. They ask the operating system to perform file operations.
+File
+Operations
+Create
+Open
+Read
+Write
+Seek
+Close
+Delete
+Rename
+Figure 4: Common file operations provided through the OS.
+• Create: make a new file and metadata entry.
+• Open: prepare an existing file for use.
+• Read: copy data from file to memory.
+• Write: copy new data from memory to file.
+• Seek/Reposition: move the current file position.
+• Close: finish the current file use.
+• Delete: remove file entry and release storage.
+• Rename: change the file’s name/path entry.
+Page 5 of 25
+
+--- PAGE 7 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+5. File Types and Extensions
+IN SIMPLE WORDS
+Many systems use file extensions to help users and applications identify the expected content or format of a file. The extension is part of the name;
+the actual file format is defined by its stored data.
+Example Typical category Meaning
+notes.txt Text Plain text data
+report.pdf Document Portable document format
+photo.jpg Image Compressed image data
+lecture.mp4 Video Multimedia container
+main.c Source code C program source
+app.exe Executable Program executable on compatible system
+data.csv Data Delimited table-like text data
+COMMON CONFUSION
+Changing photo.jpg to photo.pdf usually doesnot convert the actual file format. It mainly changes the name. Real conversion requires software
+to rewrite the contents in the new format.
+TECHNICAL EXAMPLE
+An operating system/application may inspect the extension, file metadata or internal file signatures to decide which program should open the file.
+Page 6 of 25
+
+--- PAGE 8 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+6. What is a File Access Method?
+DEFINITION
+A file access methoddefines how a program reads or writes records/bytes in a file.
+IN SIMPLE WORDS
+Sometimes we want to read data from beginning to end. Sometimes we want to jump directly to a particular location. Different access methods
+support these different patterns.
+Access
+Methods
+Sequential Direct / Random
+Indexed
+Figure 5: Three useful ways to think about file access.
+DAILY-LIFE EXAMPLE
+A storybook is commonly read from page 1 onward; a dictionary is opened directly near the required word; a textbook index tells you which page to
+visit. These correspond roughly to sequential, direct and indexed access.
+Page 7 of 25
+
+--- PAGE 9 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+7. Sequential Access
+DEFINITION
+In Sequential Access, data is processed in order, one record/portion after another from the current position.
+Record 1 Record 2 Record 3 Record 4 Record 5
+Figure 6: Sequential access moves through the file in order.
+Typical operations: read next, write next, rewind/reset.
+DAILY-LIFE EXAMPLE
+Watching a movie from the beginning is mostly sequential: minute 1, then minute 2, then minute 3.
+TECHNICAL EXAMPLE
+Reading a log file line by line to calculate how many errors occurred is naturally sequential. Backup tools also often stream file contents in order.
+ADVANTAGES
+• Simple and efficient for full-file processing.
+• Natural for streams, logs and tapes.
+LIMITATIONS
+• Inefficient if you repeatedly need a record near the end.
+• Not ideal for frequent random lookups.
+Page 8 of 25
+
+--- PAGE 10 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+8. Direct / Random Access
+DEFINITION
+In Direct Access, a program can move directly to a chosen block, record or byte position without reading all earlier data first.
+0 1 2 3 4
+Program asks for record 3
+Figure 7: Direct access jumps to the required location.
+DAILY-LIFE EXAMPLE
+In a 300-page book, if the teacher says “open page 215”, you directly turn to page 215 instead of reading pages 1-214.
+TECHNICAL EXAMPLE
+A database may directly read the block containing a specific record. A media player may seek from 10 seconds to 40 minutes in a video file.
+IMPORTANT
+Direct access works especially well on storage that supports efficient random access, such as disks/SSDs. It is not the natural model of a traditional
+sequential tape.
+Page 9 of 25
+
+--- PAGE 11 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+9. Indexed Access
+DEFINITION
+In Indexed Access, an index stores keys or logical positions together with references to the locations of the required records/data.
+Index
+A → 5 B → 18 C → 31
+File Records
+... 5 ... 18 ... 31 ...
+Figure 8: The index helps locate the desired data.
+DAILY-LIFE EXAMPLE
+A textbook index says “Deadlock - page 142”. You first search the small index, then jump to page 142.
+TECHNICAL EXAMPLE
+A database index can map a student roll number to the storage page containing that student’s record. The index speeds up searches when scanning
+the entire data file would be expensive.
+ADVANTAGES
+• Faster lookup for suitable indexed keys.
+• Useful for large structured files/databases.
+LIMITATIONS
+• Index consumes extra storage.
+• Index must be updated when relevant data changes.
+Page 10 of 25
+
+--- PAGE 12 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+10. Comparing Access Methods
+Point Sequential Direct / Random Indexed
+Main idea Move through data in order Jump directly to chosen location Search index, then locate data
+Daily analogy Read novel page by page Open page 215 directly Use textbook index first
+Best for Streams, logs, full scans Random records, media seeking Large searchable structured data
+Extra struc-
+ture
+Very little Needs addressable positions Requires index
+Random
+lookup
+Poor Good Often very good when index fits query
+Main cost Must pass earlier data Need known address/record number Maintain and store index
+EXAM POINT
+Do not write that one access method is “always best”. The correct method depends on the application’s access pattern and storage organization.
+TECHNICAL EXAMPLE
+A log analyzer may use sequential access; a video editor may seek directly; a database may use indexes for fast key-based search. A real system may
+use more than one access style.
+Page 11 of 25
+
+--- PAGE 13 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+11. What is a Directory?
+DEFINITION
+A directory is a file-system structure used to organize names of files and subdirectories and associate those names with file-system information.
+IN SIMPLE WORDS
+Directories are the folders we see in graphical operating systems. They help group related files, avoid name confusion and provide a path to each
+item.
+OS Notes
+Unit1 Unit2 Unit3
+Part1.pdf Threads.pdf VM.pdf
+Figure 9: A directory groups related files into a meaningful structure.
+DAILY-LIFE EXAMPLE
+A filing cabinet uses labelled drawers and folders: Fees, Attendance, Exams, Research. Directories perform a similar organizational role for digital
+files.
+Page 12 of 25
+
+--- PAGE 14 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+12. Common Directory Operations
+• Search: find a named file/directory.
+• Create file: add a new file name entry.
+• Delete file: remove a file entry.
+• List directory: show contained names.
+• Rename: change an entry name.
+• Traverse: move through the directory hierarchy.
+• Create directory: make a subdirectory.
+• Delete directory: remove a directory subject to system rules.
+DAILY-LIFE EXAMPLE
+In a physical office file cabinet you can add a folder, list its documents, rename a folder, remove a document and move from one cabinet section to
+another.
+TECHNICAL EXAMPLE
+Typical shell commands illustrate these ideas:mkdir creates a directory, ls lists entries, mv can rename/move, and rm removes files. Exact
+commands vary by operating system.
+KEY POINT
+A directory is not merely visual decoration. It is a core naming and organization structure used by the file system.
+Page 13 of 25
+
+--- PAGE 15 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+13. Single-Level Directory Structure
+DEFINITION
+A Single-Level Directorykeeps all files in one directory.
+One Directory
+A.txt Photo.jpg Code.c Notes.pdf
+Figure 10: All files share one directory.
+DAILY-LIFE EXAMPLE
+Imagine one classroom cupboard where every student’s notebooks are placed on a single shelf without personal sections. It is simple, but name
+conflicts and searching become difficult as the collection grows.
+ADVANTAGES
+• Very simple to understand and implement.
+• Suitable only for very small/simple environments.
+LIMITATIONS
+• File-name conflicts are common.
+• Poor organization for many users/files.
+• Searching becomes difficult as file count grows.
+Page 14 of 25
+
+--- PAGE 16 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+14. Two-Level Directory Structure
+DEFINITION
+A Two-Level Directorygives each user a separate user directory under a top-level structure.
+Master Directory
+User A User B
+report.txt code.c report.txt photo.jpg
+Figure 11: Different users may have files with the same name.
+DAILY-LIFE EXAMPLE
+A school cupboard has one labelled shelf for each student. Two students can each keep a notebook called “Maths” because their shelves are different.
+TECHNICAL EXAMPLE
+User A and User B may both havereport.txt because their paths are different. This reduces naming conflict between users.
+LIMITATIONS
+Organization inside each user directory is still limited if deeper grouping is not allowed.
+Page 15 of 25
+
+--- PAGE 17 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+15. Tree-Structured Directory
+DEFINITION
+A Tree-Structured Directoryallows directories to contain files and further subdirectories, creating a hierarchy.
+Root
+Home Etc
+Student Teacher
+Notes Photos Research
+Figure 12: Hierarchical folders create a tree-like structure.
+DAILY-LIFE EXAMPLE
+Think of university organization: University→ School → Department → Programme → Semester. Each level can contain more specific groups.
+TECHNICAL EXAMPLE
+Modern operating systems commonly present file systems as hierarchical directory trees. A user can organizeDocuments/OS/Unit4/Notes.pdf.
+Page 16 of 25
+
+--- PAGE 18 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+ADVANTAGES
+• Natural organization.
+• Scales well to large collections.
+• Same file name can exist in different directories.
+Page 17 of 25
+
+--- PAGE 19 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+16. Shared / Graph-Style Directory Structures
+IN SIMPLE WORDS
+Sometimes a file or subdirectory needs to be shared by more than one place in the directory structure. Links can create graph-like relationships
+rather than a strict tree.
+Root
+User A User B
+Shared Project
+Figure 13: A shared object can be referenced from more than one directory path.
+DAILY-LIFE EXAMPLE
+Two departments may both use the same shared laboratory instead of creating two separate labs. They reference one common resource.
+TECHNICAL EXAMPLE
+File-system links can allow more than one directory entry to refer to the same underlying file. Care is needed when deleting or managing shared
+references.
+IMPORTANT
+A strict tree has one parent for each non-root node. Sharing can introduce multiple references and therefore a graph-like structure.
+Page 18 of 25
+
+--- PAGE 20 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+17. Absolute and Relative Path Names
+DEFINITION
+A path namedescribes where a file or directory is located in the directory hierarchy.
+Absolute Path
+Starts from the root/top of the hierarchy and gives the complete route.
+TECHNICAL EXAMPLE
+Linux-style example: /home/student/os/unit4.pdf
+Windows-style example: C:
+Users
+Student
+OS
+unit4.pdf
+Relative Path
+Starts from the current working directory.
+TECHNICAL EXAMPLE
+If current directory is/home/student, then os/unit4.pdf may refer
+to the same file.
+DAILY-LIFE EXAMPLE
+Absolute address: “Room 204, Block B, Engineering Building, University Campus.” Relative direction: if you are already in Block B, someone may
+say “go to Room 204 on the second floor.”
+COMMON CONFUSION
+Relative paths depend on the current location. Absolute paths identify the route from the root regardless of the current directory.
+Page 19 of 25
+
+--- PAGE 21 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+18. Directory Structures - Comparison
+Point Single-Level Two-Level Tree Shared/Graph
+Organization One directory Separate user directories Multi-level hierarchy Hierarchy with sharing/links
+Name conflict High Reduced between users Low across directories Low, but sharing adds com-
+plexity
+Scalability Poor Moderate Good Good but more complex
+Sharing Difficult Limited Possible with mechanisms Natural goal
+Easy analogy One common shelf One shelf per student Cabinets within cabinets Two departments share one
+lab
+Main issue Clutter Limited depth Path management Link/deletion consistency
+EXAM POINT
+For a 5-mark directory-structure answer, draw at least one clear labelled diagram and explain why the structure was introduced, not just its
+definition.
+Page 20 of 25
+
+--- PAGE 22 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+19. Integrated Example - Student Project Folder
+Suppose a student has the following structure:
+Project
+Source Docs Media
+main.c report.pdf demo.mp4
+1. File concept: main.c, report.pdf and demo.mp4 are named files.
+2. Attributes: each has size, type, timestamps and protection information.
+3. Operations: the editor opens/writesmain.c; a viewer readsreport.pdf.
+4. Access method: a media player may directly seek insidedemo.mp4; a compiler may read source text sequentially.
+5. Directory structure: the tree separates source, documents and media.
+6. Path: Project/Docs/report.pdf identifies the report within the hierarchy.
+KEY POINT
+File-system interface is the user’s/programmer’s logical view: names, files, access methods, folders and paths. The next part explains how the OS
+implements these ideas internally.
+Page 21 of 25
+
+--- PAGE 23 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+20. Common Mistakes Students Make
+Common mistake Correct idea
+“A file is the same as a directory.” A file stores data; a directory organizes names of files/subdirectories.
+“Changing extension converts the file.” Renaming usually changes the name, not the internal format.
+“Sequential access means storage is physically sequential.” It describes the access pattern presented to the program.
+“Direct access always means fastest.” Performance depends on storage and workload.
+“Indexed access stores the whole file in the index.” The index stores lookup information/references, not necessarily all file
+data.
+“Ready-made folders are only GUI features.” Directories are core file-system naming/organization structures.
+“Relative and absolute paths are the same.” Relative paths depend on current directory; absolute paths start from
+root.
+Page 22 of 25
+
+--- PAGE 24 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+21. Part I Quick Recap
+QUICK RECAP
+• A file is a named collection of related information stored on secondary storage.
+• File attributes describe a file: name, size, owner, location, protection and timestamps.
+• Common operations include create, open, read, write, seek, close, rename and delete.
+• Sequential access moves in order; direct access jumps to a location; indexed access uses an index to find data.
+• Directories organize file names and subdirectories.
+• Single-level is simple but cluttered; two-level separates users; tree structure provides hierarchy; links can create graph-like sharing.
+• Absolute paths start from root; relative paths start from the current directory.
+Term Meaning
+File Named collection of stored information
+Metadata Information about a file
+Directory Structure organizing names of files/subdirectories
+Sequential Access Read/write in order
+Direct Access Jump directly to selected position
+Indexed Access Use an index to locate data
+Path Route identifying a file/directory in hierarchy
+Page 23 of 25
+
+--- PAGE 25 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+22. Check Your Understanding
+1. Define a file and explain any four file attributes.
+2. Explain create, open, read, write and close operations.
+3. Differentiate sequential, direct and indexed access with one example each.
+4. Why is a directory required? Explain any four directory operations.
+5. Draw single-level and two-level directory structures and compare them.
+6. Explain a tree-structured directory with a practical example.
+7. What is the difference between an absolute path and a relative path?
+8. A university wants separate folders for each school, department, programme and semester. Which directory structure is suitable and why?
+EXAM POINT
+High-value diagrams for revision: access-method classification, sequential access records, indexed lookup, two-level directory and tree-structured
+directory.
+Page 24 of 25
+
+--- PAGE 26 ---
+ENCS303 - Operating Systems | Unit 4 - Part I File-System Interface
+23. Part I at a Glance
+FILE
+Name + Data
+Attributes
+Metadata
+Operations
+Read/Write
+Access Methods
+Seq / Direct / Index
+Directories
+Hierarchy + Paths
+Figure 14: Complete learning map for Unit 4 - Part I.
+IMPORTANT
+Next Part:File-System Implementation - how the operating system internally organizes file-system layers, allocates file blocks, tracks free space
+and implements directories.
+End of Unit 4 - Part I
+File-System Interface
+Page 25 of 25

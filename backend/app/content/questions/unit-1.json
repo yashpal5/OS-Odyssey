@@ -30,9 +30,9 @@
     "unit": 1,
     "topic_id": "cpu-scheduling",
     "type": "numerical",
-    "prompt": "Consider two processes arriving at t=0: P1 (burst 6) and P2 (burst 4). Using Round Robin with time quantum q = 3 (order P1, P2), what is the completion time of process P1?",
+    "prompt": "Consider two processes arriving at t=0: P1 (burst 6) and P2 (burst 4). Using Round Robin with time quantum q = 3 (order P1, P2), what is the completion time of process P1 in milliseconds?",
     "correct_answer": 9.0,
-    "explanation": "t=0..3: P1 executes 3 units (remaining: 3). t=3..6: P2 executes 3 units (remaining: 1). t=6..9: P1 executes remaining 3 units and finishes at t=9... wait! P2 had remaining 1. At t=6..9 P1 finishes. At t=9..10 P2 finishes. So completion time of P1 is 9.0 ms.",
+    "explanation": "t=0..3: P1 executes 3 units (remaining: 3). t=3..6: P2 executes 3 units (remaining: 1). t=6..9: P1 executes remaining 3 units and finishes at t=9. So completion time of P1 is 9.0 ms.",
     "difficulty": "intermediate"
   },
   {
@@ -48,39 +48,159 @@
       "By writing to physical memory page 0"
     ],
     "correct_answer": "By executing a software trap / software interrupt instruction",
-    "explanation": "System calls are invoked via software interrupts or dedicated CPU trap instructions (e.g. `syscall`, `sysenter`, `int 0x80`). This causes the hardware to switch the CPU privilege ring and jump to a pre-registered kernel interrupt vector.",
+    "explanation": "Software traps (such as x86 'sysenter', 'syscall', or 'int 0x80') trigger a controlled hardware mode switch, changing the CPU execution privilege level from user mode (Ring 3) to supervisor/kernel mode (Ring 0).",
     "difficulty": "beginner"
   },
   {
     "id": "u1-q05",
     "unit": 1,
-    "topic_id": "threads",
+    "topic_id": "process-concept",
     "type": "mcq",
-    "prompt": "Which of the following resources is typically SHARED between peer threads belonging to the same process?",
+    "prompt": "Which component of the Process Control Block (PCB) is restored into the CPU registers during a context switch to resume instruction execution?",
     "options": [
-      "Heap memory and global variables",
-      "Register state and program counter",
-      "Call stack and local activation frames",
-      "Thread ID and stack pointer"
+      "Program Counter (PC) and processor status registers",
+      "The entire text segment from secondary storage",
+      "The system open-file table",
+      "The disk inode cache"
     ],
-    "correct_answer": "Heap memory and global variables",
-    "explanation": "Threads in the same process share the virtual address space (including code, global data, and heap) as well as open file descriptors. However, each thread must possess its own program counter, register set, and stack.",
+    "correct_answer": "Program Counter (PC) and processor status registers",
+    "explanation": "The hardware context\u2014primarily the Program Counter (pointing to the next instruction) and general-purpose CPU registers\u2014is loaded from the target process's PCB.",
     "difficulty": "beginner"
   },
   {
     "id": "u1-q06",
     "unit": 1,
-    "topic_id": "process-concept",
+    "topic_id": "threads",
     "type": "mcq",
-    "prompt": "When a process changes state from RUNNING to WAITING/BLOCKED, what event typically precipitated this transition?",
+    "prompt": "Which resource is privately owned by each thread within a multi-threaded process rather than shared?",
     "options": [
-      "Issuing a blocking I/O request or waiting for a synchronization primitive",
-      "Expiration of the CPU time quantum",
-      "Arrival of a higher-priority process in the ready queue",
-      "Calling `exit()` to terminate"
+      "Thread execution stack and CPU register state",
+      "Global variables in the data segment",
+      "Open file descriptors",
+      "Process heap space"
     ],
-    "correct_answer": "Issuing a blocking I/O request or waiting for a synchronization primitive",
-    "explanation": "A running process transitions to WAITING when it cannot continue execution until an external event completes (such as disk I/O, network packet, or acquiring a semaphore). Time-slice expiration transitions a process to READY.",
+    "correct_answer": "Thread execution stack and CPU register state",
+    "explanation": "Threads share text, global data, heap, and open files, but each thread must maintain its private call stack (local variables, return addresses) and register state to preserve independent control flow.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u1-q07",
+    "unit": 1,
+    "topic_id": "cpu-scheduling",
+    "type": "numerical",
+    "prompt": "Four processes arrive at time 0 with burst times: P1=6, P2=8, P3=7, P4=3. Using non-preemptive Shortest Job First (SJF), what is the average waiting time in milliseconds?",
+    "correct_answer": 7.0,
+    "explanation": "SJF execution order: P4 (burst 3), P1 (burst 6), P3 (burst 7), P2 (burst 8).\nWaiting times: P4=0, P1=3, P3=3+6=9, P2=9+7=16.\nSum of wait times = 0 + 3 + 9 + 16 = 28.\nAverage waiting time = 28 / 4 = 7.0 ms.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u1-q08",
+    "unit": 1,
+    "topic_id": "os-structure",
+    "type": "true_false",
+    "prompt": "In a pure microkernel architecture, device drivers and file systems run in user space as servers rather than inside supervisor kernel mode.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct_answer": "True",
+    "explanation": "True. Microkernels (like Mach or seL4) minimize kernel code to basic IPC, virtual memory primitives, and low-level scheduling. File systems and drivers run in user space to maximize fault tolerance.",
+    "difficulty": "beginner"
+  },
+  {
+    "id": "u1-q09",
+    "unit": 1,
+    "topic_id": "process-concept",
+    "type": "viva",
+    "prompt": "What is the difference between a Program and a Process, and what causes a process to become a Zombie?",
+    "options": [
+      "A program is passive code on disk; a process is active in memory. A zombie has terminated but its PCB remains until parent calls wait().",
+      "A program runs in kernel mode; a process runs in user mode. A zombie has infinite loop.",
+      "A process is passive code; a program is active in memory. A zombie is swapped to disk.",
+      "A program is multithreaded; a process is single-threaded. A zombie is deadlocked."
+    ],
+    "correct_answer": "A program is passive code on disk; a process is active in memory. A zombie has terminated but its PCB remains until parent calls wait().",
+    "explanation": "A program is a passive executable file stored on secondary disk. A process is an active instance with program counter, stack, and PCB. When a child terminates, its exit status is retained in the PCB as a 'Zombie' until the parent collects it via wait() or waitpid().",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "u1-q10",
+    "unit": 1,
+    "topic_id": "cpu-scheduling",
+    "type": "true_false",
+    "prompt": "Preemptive SJF scheduling is mathematically identical to Shortest Remaining Time First (SRTF).",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct_answer": "True",
+    "explanation": "True. Preemptive Shortest Job First continually evaluates remaining burst times whenever a new process arrives, choosing whichever has the shortest remaining CPU time (SRTF).",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u1-q11",
+    "unit": 1,
+    "topic_id": "cpu-scheduling",
+    "type": "numerical",
+    "prompt": "A system uses Shortest Remaining Time First (SRTF). P1 arrives at t=0 with burst 8ms. P2 arrives at t=1 with burst 4ms. P3 arrives at t=2 with burst 2ms. At what time (in ms) does P3 complete execution?",
+    "correct_answer": 4.0,
+    "explanation": "At t=0, P1 starts (remaining 8). At t=1, P2 arrives (burst 4 vs P1 remaining 7); P2 preempts P1. At t=2, P3 arrives (burst 2 vs P2 remaining 3); P3 preempts P2. P3 runs from t=2 to t=4 and completes at t=4.0 ms.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u1-q12",
+    "unit": 1,
+    "topic_id": "cpu-scheduling",
+    "type": "numerical",
+    "prompt": "Consider Priority Scheduling (preemptive, lower integer = higher priority). P1 arrives at t=0 (burst 10, prio 3). P2 arrives at t=2 (burst 5, prio 1). At what time does P1 resume execution after P2 completes?",
+    "correct_answer": 7.0,
+    "explanation": "P1 runs from t=0 to t=2 (remaining burst 8). At t=2, P2 arrives with priority 1 (higher than 3), preempts P1 and executes for 5ms until t=7. At t=7, P1 resumes.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u1-q13",
+    "unit": 1,
+    "topic_id": "cpu-scheduling",
+    "type": "mcq",
+    "prompt": "What major issue can occur in strict priority scheduling when low-priority processes are indefinitely starved of CPU time, and how is it solved?",
+    "options": [
+      "Starvation, solved by Aging (gradually increasing process priority as time passes)",
+      "Deadlock, solved by Banker algorithm",
+      "Thrashing, solved by increasing page table size",
+      "Convoy effect, solved by decreasing time quantum"
+    ],
+    "correct_answer": "Starvation, solved by Aging (gradually increasing process priority as time passes)",
+    "explanation": "Indefinite blocking or starvation occurs when high-priority processes continually arrive. Aging solves this by progressively raising the priority of waiting processes.",
+    "difficulty": "beginner"
+  },
+  {
+    "id": "u1-q14",
+    "unit": 1,
+    "topic_id": "process-concept",
+    "type": "viva",
+    "prompt": "What is a Zombie process in Unix/Linux, and how does it differ from an Orphan process?",
+    "options": [
+      "A Zombie has terminated but its PCB entry remains until the parent calls wait(); an Orphan process has a parent that terminated before it and is adopted by init/systemd (PID 1).",
+      "A Zombie is stuck in an infinite loop; an Orphan has no file descriptors open.",
+      "A Zombie is swapped to disk; an Orphan is in the zombie state in RAM.",
+      "An Orphan cannot receive signals; a Zombie consumes 100% CPU time."
+    ],
+    "correct_answer": "A Zombie has terminated but its PCB entry remains until the parent calls wait(); an Orphan process has a parent that terminated before it and is adopted by init/systemd (PID 1).",
+    "explanation": "When a child finishes, its exit status is retained in the process table until wait()/waitpid() is invoked. An orphan occurs when the parent dies first; init/systemd reaps it.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u1-q15",
+    "unit": 1,
+    "topic_id": "cpu-scheduling",
+    "type": "true_false",
+    "prompt": "The Convoy Effect is typically observed in Shortest Job First scheduling when a CPU-bound process blocks smaller I/O-bound processes.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct_answer": "False",
+    "explanation": "False. The Convoy Effect is characteristic of First-Come First-Served (FCFS) scheduling, where I/O-bound jobs wait behind a massive CPU-bound job.",
     "difficulty": "beginner"
   }
 ]

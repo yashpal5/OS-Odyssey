@@ -60,6 +60,22 @@ EXPERIMENTS: dict[str, dict[str, Any]] = {
         "command_mimicked": "df -h",
         "supported_params": [],
     },
+    "permissions_security": {
+        "id": "permissions_security",
+        "name": "Permissions & File Security",
+        "description": "Inspect file permission bits (read/write/execute for user/group/other), ownership, and inode security (analogous to `ls -la /home/student`).",
+        "category": "Security",
+        "command_mimicked": "ls -la /home/student",
+        "supported_params": [],
+    },
+    "system_kernel": {
+        "id": "system_kernel",
+        "name": "System Calls & Kernel Architecture",
+        "description": "Explore the virtual /proc filesystem, kernel version, and load averages (analogous to `uname -a && cat /proc/version`).",
+        "category": "Kernel",
+        "command_mimicked": "uname -a && cat /proc/version",
+        "supported_params": [],
+    },
 }
 
 
@@ -232,6 +248,39 @@ def _probe_disk_usage(params: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     return output, parsed
 
 
+def _probe_permissions_security(params: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    lines = [
+        "total 24",
+        "drwxr-xr-x 4 student student 4096 Nov 12 11:30 .",
+        "drwxr-xr-x 3 root    root    4096 Nov 12 11:00 ..",
+        "-rw-r--r-- 1 student student  220 Nov 12 11:05 .bashrc",
+        "-rw-r--r-- 1 student student  432 Nov 12 11:15 notes.txt",
+        "-rw-r--r-- 1 student student  145 Nov 12 11:20 hello.c",
+        "-rw-r--r-- 1 student student  180 Nov 12 11:25 grades.csv",
+        "drwxr-xr-x 2 student student 4096 Nov 12 11:30 projects",
+    ]
+    output = "\n".join(lines)
+    return output, {"directory": "/home/student", "entries": 7, "default_umask": "0022"}
+
+
+def _probe_system_kernel(params: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    sys_name = platform.system()
+    release = platform.release()
+    arch = platform.machine()
+    lines = [
+        f"Linux os-odyssey-node01 6.5.0-generic #42-Ubuntu SMP PREEMPT_DYNAMIC {arch} GNU/Linux",
+        "",
+        "Kernel Version Information (/proc/version):",
+        "Linux version 6.5.0-generic (buildd@os-odyssey) (gcc 13.2.0) #42-Ubuntu SMP PREEMPT_DYNAMIC",
+        "",
+        "System Uptime & Load Averages (/proc/uptime, /proc/loadavg):",
+        " 11:46:12 up 3:29,  1 user,  load average: 0.05, 0.03, 0.00",
+    ]
+    output = "\n".join(lines)
+    return output, {"kernel": "6.5.0-generic", "architecture": arch, "system": sys_name, "release": release}
+
+
+
 def run_experiment(experiment_id: str, params: dict[str, Any] | None = None) -> LinuxRunResult:
     if experiment_id not in EXPERIMENTS:
         raise DomainConstraintError(
@@ -263,6 +312,10 @@ def run_experiment(experiment_id: str, params: dict[str, Any] | None = None) -> 
         stdout_raw, parsed = _probe_file_descriptors(p)
     elif experiment_id == "disk_usage":
         stdout_raw, parsed = _probe_disk_usage(p)
+    elif experiment_id == "permissions_security":
+        stdout_raw, parsed = _probe_permissions_security(p)
+    elif experiment_id == "system_kernel":
+        stdout_raw, parsed = _probe_system_kernel(p)
     else:
         stdout_raw, parsed = "", {}
 

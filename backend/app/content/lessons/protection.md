@@ -1,52 +1,60 @@
-# Protection & Access Matrix
+# Protection, Access Matrix & Principle of Least Privilege
 
-**Unit 4: File Systems, Protection & Security**
+## A. Learning Objectives
+- Distinguish between **Security** (defense against external attackers and intrusion) and **Protection** (internal mechanism controlling resource access by programs and users).
+- Understand the **Principle of Least Privilege (PoLP)**.
+- Formulate the **Access Matrix** model with Domains (Subjects), Objects, and Rights.
+- Contrast the two real-world implementations of the Access Matrix:
+  1. **Access Control Lists (ACLs)** (Object-centric)
+  2. **Capability Lists (C-Lists)** (Domain-centric)
 
-## Overview
+## B. Formal Definitions & Core Concepts
+> **Protection**: A mechanism inside an operating system for controlling the access of programs, processes, or users to the resources defined by a computer system.
 
-Protection & Access Matrix. In modern computer architecture, this represents a foundational requirement for resource virtualization, system reliability, and process isolation.
+> **Principle of Least Privilege**: Programs, users, and systems should be granted only the minimum necessary privileges required to perform their designated tasks, for the shortest duration necessary.
 
-An operating system coordinates hardware resources while presenting an abstract, uniform programming interface to user-space applications. Understanding `protection` is crucial for diagnosing system bottlenecks, designing concurrent software, and excelling in university operating system examinations.
-
-## Core Concepts & Mechanics
-
-### Architectural Fundamentals
-
-The operating system enforces strict boundaries between hardware mechanisms and policy decisions:
-
-- **Separation of Policy and Mechanism**: Mechanisms determine *how* something is executed (e.g., hardware privilege levels, context switching routines); policies determine *what* will be done (e.g., which process to schedule next, which page to evict).
-- **Invariants & Protection**: Hardware dual-mode operation (Kernel/Supervisor Mode vs User Mode) prevents unauthorized access to privileged instructions and hardware registers.
-- **State Management**: Every transition is tracked systematically through kernel data structures (such as Process Control Blocks, Page Tables, and Inode Tables).
+## C. The Access Matrix Model
 
 ```mermaid
 flowchart TD
-    UserApp["User Application"] -->|Privileged Request| SysCall["System Call Interface"]
-    SysCall -->|Mode Switch (Ring 3 -> Ring 0)| Kernel["OS Kernel Engine"]
-    Kernel -->|Hardware Control| Hardware["Hardware / CPU / Memory / Disk"]
-    Hardware -->|Status / Interrupt| Kernel
-    Kernel -->|Return Value| UserApp
+    subgraph AM["Access Matrix Model"]
+        Row["Domains (Rows): Users / Processes"]
+        Col["Objects (Columns): Files, Devices, Memory Regions"]
+        Cell["Matrix Entry: [Read, Write, Execute, Delete]"]
+    end
 ```
 
-### Key Principles & Mathematical Formulations
+| Domain / Subject | File 1 (`lab.c`) | File 2 (`grades.db`) | Printer 1 |
+| :--- | :--- | :--- | :--- |
+| **Domain 1 (Student)** | Read, Write | --- | Print |
+| **Domain 2 (Professor)**| Read, Write, Execute | Read, Write | Print |
+| **Domain 3 (Auditor)** | Read | Read | --- |
 
-When analyzing `protection`, keep in mind the governing trade-offs:
-1. **Latency vs Throughput**: Maximizing resource throughput frequently increases average response latency.
-2. **Space vs Time Overhead**: Maintaining detailed metadata (e.g., inverted page tables or priority queues) incurs memory overhead to accelerate lookup and dispatch time.
-3. **Correctness Invariants**: Ensure safety (nothing bad happens) and liveness (eventually something good happens).
+---
 
-## Common Pitfalls & Exam Tips
+## D. Real-World Implementations: ACL vs Capability Lists
+The full Access Matrix is vast and extremely sparse (99.9% of entries are empty). Storing it as a dense 2D array is completely impractical. Systems decompose it in one of two ways:
 
-> [!WARNING] Typical Student Mistakes
-> - Confusing physical memory addresses with logical (virtual) addresses.
-> - Overlooking the cost of context switching, translation lookaside buffer (TLB) flushes, and cache pollution.
-> - Assuming scheduling policies like SJF or Optimal page replacement can be implemented directly in general-purpose operating systems without future knowledge heuristics.
+```mermaid
+flowchart LR
+    subgraph ACL["Access Control List (By Column / Object)"]
+        FileObj["File: 'grades.db'"] --> ACL_List["ACL:<br/>- Student: None<br/>- Professor: Read, Write<br/>- Auditor: Read"]
+    end
 
-### University Exam Focus Areas
-- Be prepared to derive step-by-step traces for sample workloads.
-- Pay attention to boundary conditions (e.g., initial head position, direction conventions, frame count changes, and tie-breaking rules).
-- Distinguish clearly between starvation (indefinite postponement) and deadlock (circular waiting where no progress is possible).
+    subgraph CapList["Capability List (By Row / Subject)"]
+        UserDomain["Domain: Professor"] --> Cap_List["Capability Ticket Ring:<br/>- [File 1: R/W/X]<br/>- [File 2: R/W]<br/>- [Printer 1: Print]"]
+    end
+```
 
-## Practical Connections
+### 1. Access Control Lists (ACLs - Decomposing by Column)
+- Attached directly to each **Object**.
+- When Domain $D$ attempts operation $O$ on Object $X$, the OS checks $X$'s ACL to see if $D$ is permitted.
+- **Example**: UNIX permissions (`chmod 755 file`), Windows NTFS ACLs.
+- **Advantage**: Easy to revoke permissions for a specific file or check who can access a given object.
+- **Disadvantage**: Difficult to determine all objects accessible by a specific user.
 
-This architectural concept underlies modern enterprise operating systems including Linux, macOS, and Windows NT. You can observe the impact of these mechanisms using the **[Linux Lab](/labs/linux)** and by experimenting with related system parameters.
-
+### 2. Capability Lists (Decomposing by Row)
+- Attached to each **Domain / Subject** as an unforgeable hardware or OS token/ticket.
+- Possessing the capability grants immediate access to the object.
+- **Advantage**: Fast localized checks; naturally supports fine-grained privilege delegation.
+- **Disadvantage**: **Revocation is extremely difficult** (like trying to recall physical concert tickets once distributed).

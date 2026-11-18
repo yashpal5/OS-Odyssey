@@ -1,0 +1,677 @@
+--- PAGE 1 ---
+OPERATING SYSTEMS
+ENCS303 - UNIT 4 - PART III
+Security
+CLASSROOM-READY NOTES Easy and detailed notes coveringSecurity Problems, Goals of Protection, Access
+Matrix, Authentication, Program Threats, System Threats and Intrusion Detection. Every concept uses simple language,
+daily-life examples, technical examples, diagrams, comparison tables and exam-ready points.
+B.Tech Computer Science and Engineering
+Unit 4 scope: Part III - Security only
+
+--- PAGE 2 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+Part III Learning Map
+WHAT YOU WILL LEARN
+By the end of this part, you should be able to:
+• explain why operating-system security is required;
+• distinguish security from protection at an introductory level;
+• explain confidentiality, integrity and availability;
+• explain least privilege and access control;
+• construct and interpret a simple access matrix;
+• explain authentication using passwords, tokens, biometrics and MFA;
+• identify common program threats and system threats at a conceptual
+level;
+• explain signature-based and anomaly-based intrusion detection;
+• connect security mechanisms with practical examples such as university
+accounts, files and servers.
+Security
+Problems
+Protection
+Goals
+Access
+Matrix
+Authentication Threats Intrusion Detection
+Figure 1: Teaching sequence for Unit 4 - Part III.
+Page 1 of 38
+
+--- PAGE 3 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+1. Security - Basic Idea
+DEFINITION
+Computer securityis the protection of systems, data and resources against unauthorized access, misuse, modification, disruption or destruction.
+IN SIMPLE WORDS
+The operating system controls files, memory, processes, devices and user accounts. If security is weak, an unauthorized person or malicious program
+may read private data, change information, stop services or misuse resources.
+DAILY-LIFE EXAMPLE
+A university campus uses gates, ID cards, locks, CCTV and permission rules. These controls protect people, rooms and records. Computer security
+uses digital controls for the same reason.
+TECHNICAL EXAMPLE
+An OS may require login credentials, enforce file permissions, isolate processes, restrict administrator functions and record suspicious activity.
+KEY POINT
+Security is not one feature. It is a combination ofidentity, permissions, isolation, monitoring and safe system design.
+Page 2 of 38
+
+--- PAGE 4 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+2. Security vs Protection
+Security
+Focuses broadly on defending the system from threats and unauthorized
+actions.
+DAILY-LIFE EXAMPLE
+Campus security checks who enters the university and watches for
+suspicious activity.
+TECHNICAL EXAMPLE
+Login security, malware defence, intrusion detection and network
+controls are security concerns.
+Protection
+Focuses on controlling how authenticated users/processes access system
+resources.
+DAILY-LIFE EXAMPLE
+A faculty member may enter a faculty room, while a student may not
+have that permission.
+TECHNICAL EXAMPLE
+File permissions determine whether a user can read, write or execute
+a file.
+COMMON CONFUSION
+Authentication answers“Who are you?”Protection/authorization answers“What are you allowed to do?”
+Page 3 of 38
+
+--- PAGE 5 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+3. Common Security Problems
+IN SIMPLE WORDS
+Security problems can affect data, programs, user accounts or the availability of the whole system.
+Security
+Problems
+Unauthorized
+Access
+Data
+Modification Data
+Disclosure
+Service
+Disruption
+Malicious
+ProgramsIdentity
+Misuse
+Privilege
+Misuse
+Resource
+Abuse
+Figure 2: Major categories of security problems.
+DAILY-LIFE EXAMPLE
+Examples include someone reading another student’s marks, changing an attendance register without permission, blocking a classroom door, or
+using somebody else’s ID card.
+TECHNICAL EXAMPLE
+Digital equivalents include unauthorized file access, tampering with database records, account takeover, malware execution and denial of service.
+Page 4 of 38
+
+--- PAGE 6 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+4. Goals of Protection - CIA Triad
+IN SIMPLE WORDS
+A useful beginner framework is theCIA Triad: Confidentiality, Integrity and Availability.
+Confidentiality
+Integrity Availability
+Figure 3: Three central security goals.
+• Confidentiality: only authorized users should see protected information.
+• Integrity: data should not be changed improperly or without authorization.
+• Availability:authorized users should be able to access services/resources when needed.
+DAILY-LIFE EXAMPLE
+Exam marks should be visible only to authorized people (confidentiality), must not be secretly changed (integrity), and the result portal should be
+available when students need it (availability).
+Page 5 of 38
+
+--- PAGE 7 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+5. Confidentiality
+DEFINITION
+Confidentiality means preventing information from being disclosed to unauthorized users or processes.
+DAILY-LIFE EXAMPLE
+A sealed examination paper should only be opened by authorized staff at the proper time.
+TECHNICAL EXAMPLE
+Student records may be readable only by the student and authorized university staff. File permissions and encryption can help protect confidentiality.
+Possible controls:
+• authentication;
+• access permissions;
+• encryption where appropriate;
+• process isolation;
+• careful handling of backups and logs.
+EXAM POINT
+Confidentiality is aboutwho can see information. It is not the same as integrity, which is about unauthorized change.
+Page 6 of 38
+
+--- PAGE 8 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+6. Integrity
+DEFINITION
+Integrity means maintaining the correctness, consistency and trustworthiness of data and system state.
+DAILY-LIFE EXAMPLE
+If a teacher records 18 marks, nobody should secretly change them to 28. The record must remain correct unless an authorized correction is made.
+TECHNICAL EXAMPLE
+An operating system protects system files from unauthorized modification. Databases may use controlled updates, logs and checks to reduce
+accidental or malicious corruption.
+IMPORTANT
+Integrity does not mean data can never change. It means changes should beauthorized and correct.
+Page 7 of 38
+
+--- PAGE 9 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+7. Availability
+DEFINITION
+Availabilitymeans keeping systems and resources accessible to authorized users when required.
+DAILY-LIFE EXAMPLE
+A university library may contain perfect books, but if it is always locked during working hours, the service is not available.
+TECHNICAL EXAMPLE
+A web server should continue serving legitimate requests despite hardware faults, overload or attacks. Backups, redundancy, resource controls and
+monitoring help availability.
+COMMON CONFUSION
+A system can maintain confidentiality but still have poor availability. Example: a secure result portal that is down all day protects data but does
+not provide service.
+Page 8 of 38
+
+--- PAGE 10 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+8. Principle of Least Privilege
+DEFINITION
+The Principle of Least Privilegemeans giving a user or program only the permissions required to perform its current task, and no unnecessary
+extra privileges.
+DAILY-LIFE EXAMPLE
+A teaching assistant may need access to attendance records but not to payroll records. Giving complete administrator access would be unnecessary
+risk.
+TECHNICAL EXAMPLE
+A normal application should not run with administrator/root privileges if it only needs to read files from its own folder.
+KEY POINT
+More privilege means more possible damage if the account or program is misused. Least privilege reduces the impact of mistakes and compromise.
+Page 9 of 38
+
+--- PAGE 11 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+9. Access Control - Basic Idea
+DEFINITION
+Access controldecides which subject may perform which operation on which object.
+Subject
+User / Process
+Access Right
+Read / Write / Execute
+Object
+File / Device / Resource
+Figure 4: Access control connects subjects, rights and objects.
+DAILY-LIFE EXAMPLE
+Student A may read her own answer-sheet feedback but cannot edit it. Faculty may read and update marks. Different roles have different rights
+over the same object.
+TECHNICAL EXAMPLE
+A file permission may allow User A to read and write, User B to read only, and Process C to execute a program.
+Page 10 of 38
+
+--- PAGE 12 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+10. Access Matrix
+DEFINITION
+An Access Matrixis a conceptual table in which rows represent subjects/domains, columns represent objects, and each cell lists the permitted
+access rights.
+Subject / Do-
+main
+File A File B Printer
+Student Read - Use
+Faculty Read, Write Read Use
+Administrator Read, Write, Delete Read, Write, Delete Control
+DAILY-LIFE EXAMPLE
+A hostel permission table may list which residents can enter which rooms: student can enter own room, warden can enter management areas,
+electrician can enter equipment room when authorized.
+TECHNICAL EXAMPLE
+The matrix is a model for reasoning about permissions. Real systems usually store permissions using practical structures rather than one huge
+literal matrix.
+Page 11 of 38
+
+--- PAGE 13 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+11. Reading an Access Matrix - Example
+Consider:
+Report.pdf Marks.xlsx Printer
+Student R - U
+Teacher R,W R,W U
+Admin R,W,D R,W,D C
+Where R=Read, W=Write, D=Delete, U=Use, C=Control.
+1. Can a student modifyReport.pdf? No; only R is listed.
+2. Can a teacher modifyMarks.xlsx? Yes; R,W is listed.
+3. Can a student readMarks.xlsx? No; the cell is empty.
+4. Who can deleteMarks.xlsx? Admin in this example.
+EXAM POINT
+When interpreting an access matrix, always identify three things:subject, object, requested right.
+Page 12 of 38
+
+--- PAGE 14 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+12. Access Matrix - Practical Views
+IN SIMPLE WORDS
+A conceptual matrix can be stored in different practical ways. Two useful views are permissions attached to an object and capabilities attached to a
+subject.
+Object-centered view
+For one file, list who can do what.
+TECHNICAL EXAMPLE
+report.pdf: Student=Read; Teacher=Read/Write; Admin=All.
+This resembles anAccess Control List (ACL)concept.
+Subject-centered view
+For one user/domain, list accessible objects and rights.
+TECHNICAL EXAMPLE
+Teacher: report.pdf(R/W), printer(U), marks.xlsx(R/W).
+This resembles acapability-style view.
+DAILY-LIFE EXAMPLE
+Object view: classroom door lists who may enter. Subject view: one faculty ID card contains permissions for several rooms.
+Page 13 of 38
+
+--- PAGE 15 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+13. Authentication - Who Are You?
+DEFINITION
+Authentication is the process of verifying the identity claimed by a user, device or process.
+IN SIMPLE WORDS
+Before deciding what you may access, the system first needs reasonable confidence about who you are.
+Claimed Identity Verify Credential Identity Accepted or Rejected
+Figure 5: Basic authentication flow.
+DAILY-LIFE EXAMPLE
+At an examination hall, a student presents an admit card and ID. Invigilator verifies identity before allowing entry.
+TECHNICAL EXAMPLE
+A user enters username/password; the system verifies the credential before creating a logged-in session.
+Page 14 of 38
+
+--- PAGE 16 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+14. Authentication Factors
+Authentication methods are commonly grouped by the type of evidence they use.
+Factor Meaning Example
+Something you know Secret information Password, PIN
+Something you have Physical/digital possession Security token, phone, smart card
+Something you are Biometric characteristic Fingerprint, face recognition
+DAILY-LIFE EXAMPLE
+Bank ATM may require card (something you have) plus PIN (something you know).
+TECHNICAL EXAMPLE
+An account login may require password plus a one-time code from an authenticator app. This combines two different factors.
+KEY POINT
+Using more than one independent factor is calledMulti-Factor Authentication (MFA).
+Page 15 of 38
+
+--- PAGE 17 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+15. Password Authentication
+DEFINITION
+A password is a secret value used to prove knowledge associated with an account.
+DAILY-LIFE EXAMPLE
+A locker combination works only if the person knows the secret code.
+TECHNICAL EXAMPLE
+Systems should store password verifiers securely rather than keeping plain-text passwords. Strong systems also limit repeated guesses and may use
+MFA.
+Good user practices:
+• use long, unique passwords/passphrases;
+• do not reuse the same password everywhere;
+• use a password manager when appropriate;
+• enable MFA where available;
+• never share passwords through insecure channels.
+EXAM POINT
+Authentication confirms identity; it does not automatically grant every permission. Authorization/access control still decides allowed actions.
+Page 16 of 38
+
+--- PAGE 18 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+16. Multi-Factor Authentication (MFA)
+DEFINITION
+MFArequires evidence from two or more different authentication-factor categories.
+Password One-Time Code or Token Login
+DAILY-LIFE EXAMPLE
+Entering a secure lab may require both an ID card and a fingerprint. Losing only the card is not enough to enter.
+TECHNICAL EXAMPLE
+Even if an attacker learns a password, a second factor can still prevent account access if that factor remains secure.
+COMMON CONFUSION
+Two passwords are not normally two independent factors; both are “something you know.” MFA combines different factor types.
+Page 17 of 38
+
+--- PAGE 19 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+17. Program Threats - Overview
+DEFINITION
+Program threatsare malicious or unsafe behaviours embedded in or triggered by programs that can misuse privileges, alter data or perform
+unauthorized actions.
+IN SIMPLE WORDS
+A program may look useful but contain hidden behaviour, activate under a condition, exploit a programming error or spread malicious code.
+Program
+Threats
+Trojan
+Horse
+Backdoor /
+Trapdoor
+Logic
+Bomb
+Malicious
+CodeUnsafe Memory
+Handling
+Figure 6: Common program-threat ideas discussed conceptually.
+IMPORTANT
+These notes explain threats for defensive understanding only: what they mean, why they are dangerous and what broad controls reduce risk.
+Page 18 of 38
+
+--- PAGE 20 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+18. Trojan Horse
+DEFINITION
+A Trojan Horseis a program that appears useful or legitimate but performs hidden unauthorized actions when executed.
+DAILY-LIFE EXAMPLE
+Someone gives a “free gift box” that secretly contains a tracking device. The visible purpose looks harmless; hidden behaviour is malicious.
+TECHNICAL EXAMPLE
+A fake utility may claim to convert documents but secretly attempts to collect user data or modify settings. The user voluntarily runs it because it
+appears legitimate.
+Defensive ideas:
+• install software from trusted sources;
+• use least privilege;
+• keep endpoint protection and OS updates current;
+• verify publisher/signature information when available.
+Page 19 of 38
+
+--- PAGE 21 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+19. Backdoor / Trapdoor
+DEFINITION
+A backdoor or trapdoor is a hidden or undocumented way of bypassing normal access-control or authentication mechanisms.
+DAILY-LIFE EXAMPLE
+A building has a hidden door that bypasses the security checkpoint. If unauthorized people know it, normal entry controls become ineffective.
+TECHNICAL EXAMPLE
+An application containing an undocumented privileged access path can bypass the intended login/permission flow. Secure development and code
+review aim to prevent such hidden access.
+KEY POINT
+The core risk isbypassing the normal security path.
+Page 20 of 38
+
+--- PAGE 22 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+20. Logic Bomb
+DEFINITION
+A Logic Bombis malicious code designed to activate when a particular condition or event occurs.
+DAILY-LIFE EXAMPLE
+Imagine a device deliberately programmed to fail on a certain date or when a specific switch is pressed. It remains inactive until the trigger occurs.
+TECHNICAL EXAMPLE
+Malicious code could remain dormant until a date, account state or event matches its trigger, then delete or modify data. Monitoring and change
+control reduce such risks.
+COMMON CONFUSION
+A logic bomb describes theconditional trigger behaviour. It is not the same concept as a Trojan horse, although malicious software could
+combine multiple behaviours.
+Page 21 of 38
+
+--- PAGE 23 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+21. Unsafe Memory Handling / Buffer Overflow - Concept
+DEFINITION
+A buffer overflowoccurs when a program writes more data into a fixed-size memory buffer than the buffer was designed to hold, potentially
+corrupting nearby memory.
+DAILY-LIFE EXAMPLE
+Pouring 2 litres of water into a 1-litre bottle causes overflow into the surrounding area.
+TECHNICAL EXAMPLE
+If a program reserves space for 20 characters but incorrectly accepts much more input without checking bounds, adjacent memory may be overwritten.
+Modern systems use safer programming practices and protections to reduce the impact.
+IMPORTANT
+For this course, understand the defensive concept:incorrect bounds checking can corrupt memory and create security risk. Detailed
+exploitation is outside the required scope.
+Page 22 of 38
+
+--- PAGE 24 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+22. Malicious Code and Viruses - Basic Idea
+DEFINITION
+A computer virusis malicious code that attaches to or modifies a host file/program and can reproduce when the infected host executes or is
+shared.
+DAILY-LIFE EXAMPLE
+A contaminated document physically passed from person to person can spread a problem with each copy. The analogy is imperfect but helps show
+dependence on a host/carrier.
+TECHNICAL EXAMPLE
+An infected executable or document may carry malicious code that activates when opened. Security tools, trusted software sources, updates and
+backups reduce risk.
+COMMON CONFUSION
+A virus generally depends on a host file/program. A worm is usually described as a self-propagating network/system threat that can spread without
+attaching to a host file in the same way.
+Page 23 of 38
+
+--- PAGE 25 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+23. System Threats - Overview
+DEFINITION
+System threatstarget the operation, availability or broader security of the computer/network environment rather than only one local program.
+System
+Threats
+Worms Denial of Service
+Unauthorized
+Scanning
+Account /
+Resource Abuse
+Figure 7: Examples of system-level threat categories.
+DAILY-LIFE EXAMPLE
+A system-level problem is like someone blocking the university main gate: even people with valid ID cards cannot enter, so the entire service is
+affected.
+Page 24 of 38
+
+--- PAGE 26 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+24. Worm
+DEFINITION
+A worm is malicious software that can propagate across systems/networks, often by taking advantage of weaknesses or unsafe configurations.
+DAILY-LIFE EXAMPLE
+A rumour spreading from person to person without needing one fixed document as a carrier is a rough analogy for self-propagation.
+TECHNICAL EXAMPLE
+A network worm may attempt to spread from one vulnerable machine to others. Defensive controls include patching, network segmentation,
+endpoint protection and monitoring.
+IMPORTANT
+The key exam idea:worm = self-propagating malicious software across systems/networks. Focus on concept and defence.
+Page 25 of 38
+
+--- PAGE 27 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+25. Denial of Service (DoS)
+DEFINITION
+A Denial-of-Service (DoS)attack attempts to make a system or service unavailable to legitimate users by exhausting or disrupting resources.
+DAILY-LIFE EXAMPLE
+If one person continuously occupies a help-desk phone with meaningless calls, genuine students cannot reach the help desk.
+TECHNICAL EXAMPLE
+A service may become unavailable if it receives more requests than it can handle or if an attacker deliberately consumes key resources. Rate limiting,
+filtering, capacity planning and monitoring are defensive measures.
+IN SIMPLE WORDS
+A Distributed DoS (DDoS)uses many systems/sources to generate disruptive traffic or requests, making defence harder.
+Page 26 of 38
+
+--- PAGE 28 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+26. Port Scanning - Defensive Meaning
+DEFINITION
+Port scanningis the process of checking network service endpoints to discover which services appear reachable on a host.
+DAILY-LIFE EXAMPLE
+Walking through a corridor and checking which doors are open reveals which rooms may be accessible. That information can be useful to an
+administrator, but also useful to an attacker.
+TECHNICAL EXAMPLE
+Administrators may scan their own systems to identify unnecessary exposed services. Attackers may use similar reconnaissance to look for potential
+targets.
+IMPORTANT
+Security principle: expose only required services, configure firewalls correctly, patch systems and monitor unexpected scanning activity.
+Page 27 of 38
+
+--- PAGE 29 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+27. Intrusion Detection - Basic Idea
+DEFINITION
+Intrusion Detectionis the monitoring and analysis of system or network activity to identify signs of unauthorized, suspicious or malicious
+behaviour.
+IN SIMPLE WORDS
+Prevention tries to stop an attack. Detection asks: “Did something suspicious happen or is something suspicious happening?”
+System / Network
+Activity
+Monitor +
+Analyze Suspicious? Alert / Investigation
+Figure 8: Simplified intrusion-detection flow.
+DAILY-LIFE EXAMPLE
+CCTV does not physically lock every door, but it helps security staff notice unusual behaviour and investigate it.
+Page 28 of 38
+
+--- PAGE 30 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+28. Signature-Based Intrusion Detection
+DEFINITION
+Signature-based detectionlooks for known patterns associated with previously identified attacks or malicious activity.
+DAILY-LIFE EXAMPLE
+A security guard has a list of known fake ID-card patterns. If an ID matches one of those known patterns, it is flagged.
+TECHNICAL EXAMPLE
+An IDS may compare activity with known malicious signatures/rules. It can be accurate for known threats but may miss genuinely new behaviour
+that has no signature yet.
+ADVANTAGES
+• Good at recognizing known patterns.
+• Alerts can be easier to explain.
+LIMITATIONS
+• Needs updated signatures.
+• Novel/unknown attacks may not match existing patterns.
+Page 29 of 38
+
+--- PAGE 31 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+29. Anomaly-Based Intrusion Detection
+DEFINITION
+Anomaly-based detectionlooks for behaviour that significantly differs from an established normal pattern.
+DAILY-LIFE EXAMPLE
+If a faculty office is normally used from 9 AM to 5 PM but access suddenly occurs repeatedly at 3 AM, the unusual pattern may deserve investigation.
+TECHNICAL EXAMPLE
+If a user account normally downloads a few MB per day but suddenly transfers hundreds of GB at an unusual time, an anomaly detector may flag
+the activity.
+ADVANTAGES
+• Can identify unusual behaviour even without a known signature.
+• Useful for discovering new patterns.
+LIMITATIONS
+• Normal behaviour can change, causing false alarms.
+• Requires a useful model/baseline of normal activity.
+Page 30 of 38
+
+--- PAGE 32 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+30. Signature vs Anomaly Detection
+Point Signature-Based Anomaly-Based
+Looks for Known malicious pattern Deviation from normal behaviour
+Strong at Known threats Unusual/new behaviour
+Main require-
+ment
+Updated signature/rule database Good normal baseline/model
+Main limitation May miss unknown attacks Can generate false positives
+Daily analogy Match fake ID to known list Notice unusual 3 AM activity
+KEY POINT
+Real security monitoring may combine multiple methods. Detection is not proof by itself; alerts require context and investigation.
+Page 31 of 38
+
+--- PAGE 33 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+31. Host-Based and Network-Based Detection
+Host-Based IDS (HIDS)
+Monitors activity on an individual computer/server.
+TECHNICAL EXAMPLE
+May observe system logs, file changes, process activity and local
+security events.
+DAILY-LIFE EXAMPLE
+A security camera inside one laboratory watches that specific room.
+Network-Based IDS (NIDS)
+Monitors network traffic/activity at selected network points.
+TECHNICAL EXAMPLE
+Can observe traffic patterns crossing a network segment or gateway.
+DAILY-LIFE EXAMPLE
+A camera at the main campus gate watches traffic entering/leaving
+the campus.
+IMPORTANT
+Host and network visibility complement each other: one sees inside a machine; the other sees communication across network paths.
+Page 32 of 38
+
+--- PAGE 34 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+32. Authentication vs Authorization vs Accounting
+Concept Main question Example
+Authentication Who are you? Verify student login
+Authorization What may you do? Student may read own result, not edit marks
+Accounting / Au-
+diting
+What happened? Log who accessed/changed a record
+DAILY-LIFE EXAMPLE
+At a library: ID card proves identity, membership rules decide which books you may borrow, and the issue register records which book you borrowed
+and when.
+TECHNICAL EXAMPLE
+A login identifies the user; file permissions authorize operations; audit logs record important security events.
+EXAM POINT
+Students often mix these terms. Use the three questions:Who? What allowed? What happened?
+Page 33 of 38
+
+--- PAGE 35 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+33. Layered Security Example - University ERP
+Suppose a university ERP stores attendance and marks.
+1. Authentication: faculty logs in using password + second factor.
+2. Authorization: faculty can edit only assigned courses; students can view only their own result.
+3. Access matrix idea:roles and resources define read/write rights.
+4. Confidentiality: marks are hidden from unauthorized users.
+5. Integrity: only approved users can change marks; changes are validated.
+6. Availability:servers, backups and monitoring help keep the portal usable.
+7. Least privilege: normal users are not given administrator access.
+8. Intrusion detection:unusual login attempts or abnormal data access can trigger alerts.
+9. Audit logs:important actions can be recorded for review.
+KEY POINT
+Security works best in layers. No single password, firewall or antivirus tool is enough for every security problem.
+Page 34 of 38
+
+--- PAGE 36 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+34. Common Mistakes Students Make
+Common mistake Correct idea
+“Authentication and authorization are the same.” Authentication verifies identity; authorization decides permissions.
+“Confidentiality means data cannot change.” That is mainly integrity; confidentiality controls disclosure.
+“Availability means data is public.” Availability means authorized users can access required service.
+“Access matrix is literally stored as one huge table in every OS.” It is a conceptual model; real implementations use practical permission
+structures.
+“MFA means two passwords.” MFA uses different factor categories.
+“Virus and worm are identical.” A virus commonly depends on a host; a worm is typically self-
+propagating.
+“IDS always blocks attacks.” Detection primarily identifies/alerts; prevention/blocking may be han-
+dled by other controls.
+“Anomaly alert proves an attack.” It indicates unusual behaviour requiring analysis.
+Page 35 of 38
+
+--- PAGE 37 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+35. Part III Quick Recap
+QUICK RECAP
+• Security protects systems and data from unauthorized disclosure, modification, misuse and disruption.
+• Confidentiality, Integrity and Availability form the CIA triad.
+• Least privilege limits unnecessary permissions.
+• Access control connects subjects, objects and rights; an access matrix models these permissions.
+• Authentication verifies identity using knowledge, possession or biometric factors; MFA combines independent factors.
+• Program threats include Trojan horses, backdoors, logic bombs and unsafe memory handling.
+• System threats include worms, denial of service and reconnaissance/scanning activity.
+• Intrusion detection monitors activity; signature methods recognize known patterns, while anomaly methods identify unusual behaviour.
+Page 36 of 38
+
+--- PAGE 38 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+36. Check Your Understanding
+1. Explain confidentiality, integrity and availability with one example each.
+2. Differentiate authentication and authorization.
+3. Explain the principle of least privilege.
+4. Draw a simple access matrix for Student, Faculty and Admin over two files and one printer.
+5. Explain password authentication and MFA.
+6. What is a Trojan horse? Give a daily-life and technical example.
+7. Differentiate Trojan horse, logic bomb and backdoor.
+8. Explain a worm at a conceptual level and mention defensive controls.
+9. What is denial of service? How does it affect availability?
+10. Differentiate signature-based and anomaly-based intrusion detection.
+11. Differentiate HIDS and NIDS.
+12. Explain the layered security of a university ERP or online examination portal.
+EXAM POINT
+High-value diagrams: CIA triangle, subject-right-object model, access matrix, authentication flow, program-threat classification and intrusion-
+detection flow.
+Page 37 of 38
+
+--- PAGE 39 ---
+ENCS303 - Operating Systems | Unit 4 - Part III Security
+37. Unit 4 Part III at a Glance
+CIA Goals Access Matrix Authentication
+Program Threats System Threats Intrusion Detection
+Figure 9: Complete learning map for Unit 4 - Part III.
+IMPORTANT
+This completes the syllabus scope of Unit 4 across the three parts: File-System Interface, File-System Implementation and Security.
+End of Unit 4 - Part III
+Security
+Page 38 of 38

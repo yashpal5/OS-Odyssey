@@ -1,54 +1,33 @@
-# Deadlock Detection
+# Deadlock Detection & Recovery
 
 **Unit 2: Concurrency, Deadlocks & Memory Management**
 
-## Overview
+## A. Learning Objectives
+- Formulate the Wait-For Graph (WFG) variant of resource allocation graphs for single-instance resources.
+- Execute the Deadlock Detection Algorithm for multi-instance resources.
+- Compare deadlock recovery mechanisms: Process Termination vs Resource Preemption.
 
-Deadlock Detection. In modern computer architecture, this represents a foundational requirement for resource virtualization, system reliability, and process isolation.
-
-An operating system coordinates hardware resources while presenting an abstract, uniform programming interface to user-space applications. Understanding `deadlock-detection` is crucial for diagnosing system bottlenecks, designing concurrent software, and excelling in university operating system examinations.
-
-## Core Concepts & Mechanics
-
-### Architectural Fundamentals
-
-The operating system enforces strict boundaries between hardware mechanisms and policy decisions:
-
-- **Separation of Policy and Mechanism**: Mechanisms determine *how* something is executed (e.g., hardware privilege levels, context switching routines); policies determine *what* will be done (e.g., which process to schedule next, which page to evict).
-- **Invariants & Protection**: Hardware dual-mode operation (Kernel/Supervisor Mode vs User Mode) prevents unauthorized access to privileged instructions and hardware registers.
-- **State Management**: Every transition is tracked systematically through kernel data structures (such as Process Control Blocks, Page Tables, and Inode Tables).
+## B. Single-Instance Resources: The Wait-For Graph
+If all resources have only a single instance:
+1. Collapse resource nodes out of the Resource Allocation Graph.
+2. Draw a directed edge $P_i \rightarrow P_j$ if $P_i$ is waiting for a resource held by $P_j$.
+- **Theorem**: An operating system is in deadlock if and only if the **Wait-For Graph contains a cycle**. Cycle detection takes $\mathcal{O}(V^2)$ operations via Depth-First Search (DFS).
 
 ```mermaid
-flowchart TD
-    UserApp["User Application"] -->|Privileged Request| SysCall["System Call Interface"]
-    SysCall -->|Mode Switch (Ring 3 -> Ring 0)| Kernel["OS Kernel Engine"]
-    Kernel -->|Hardware Control| Hardware["Hardware / CPU / Memory / Disk"]
-    Hardware -->|Status / Interrupt| Kernel
-    Kernel -->|Return Value| UserApp
+flowchart LR
+    P1((P1)) --> P2((P2))
+    P2 --> P3((P3))
+    P3 --> P1
+    style P1 fill:#FEE2E2,stroke:#EF4444
+    style P2 fill:#FEE2E2,stroke:#EF4444
+    style P3 fill:#FEE2E2,stroke:#EF4444
 ```
 
-### Key Principles & Mathematical Formulations
-
-When analyzing `deadlock-detection`, keep in mind the governing trade-offs:
-1. **Latency vs Throughput**: Maximizing resource throughput frequently increases average response latency.
-2. **Space vs Time Overhead**: Maintaining detailed metadata (e.g., inverted page tables or priority queues) incurs memory overhead to accelerate lookup and dispatch time.
-3. **Correctness Invariants**: Ensure safety (nothing bad happens) and liveness (eventually something good happens).
-
-## Common Pitfalls & Exam Tips
-
-> [!WARNING] Typical Student Mistakes
-> - Confusing physical memory addresses with logical (virtual) addresses.
-> - Overlooking the cost of context switching, translation lookaside buffer (TLB) flushes, and cache pollution.
-> - Assuming scheduling policies like SJF or Optimal page replacement can be implemented directly in general-purpose operating systems without future knowledge heuristics.
-
-### University Exam Focus Areas
-- Be prepared to derive step-by-step traces for sample workloads.
-- Pay attention to boundary conditions (e.g., initial head position, direction conventions, frame count changes, and tie-breaking rules).
-- Distinguish clearly between starvation (indefinite postponement) and deadlock (circular waiting where no progress is possible).
-
-## Interactive Lab Exploration
-
-> [!TIP] Hands-on Simulation Available
-> Put theory into practice with the interactive **[Deadlock Detection Lab](/labs/deadlock)**.
-> Detect cycles and unresolvable dependencies in allocation matrices.
-
+## C. Deadlock Recovery Mechanisms
+1. **Process Termination**:
+   - Abort all deadlocked processes (brute-force; expensive computation lost).
+   - Abort one process at a time until the deadlock cycle is broken (requires running detection after each termination).
+2. **Resource Preemption**:
+   - **Selecting a Victim**: Preempt from processes with minimum cost (consumed least CPU time).
+   - **Rollback**: Roll back the victim process to a safe checkpoint state.
+   - **Starvation Prevention**: Ensure the same process is not repeatedly chosen as the victim (include rollback count in cost function).

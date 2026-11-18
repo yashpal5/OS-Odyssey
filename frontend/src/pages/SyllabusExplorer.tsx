@@ -101,9 +101,6 @@ export const SyllabusExplorer: React.FC = () => {
                       <span className={`chip ${t.coverage === "interactive_lab" ? "chip-lab" : "chip-guided"}`}>
                         {t.coverage === "interactive_lab" ? "Deep Lab" : "Guided Lesson"}
                       </span>
-                      {t.lab_status === "available" && (
-                        <span className="chip chip-ok chip-dot">Ready to Run</span>
-                      )}
                     </div>
 
                     <h3 style={{ fontSize: "16px", fontWeight: 700 }}>
@@ -112,12 +109,19 @@ export const SyllabusExplorer: React.FC = () => {
 
                     <p className="small muted" style={{ flex: 1 }}>{t.summary}</p>
 
-                    <div className="row" style={{ marginTop: "auto", paddingTop: "8px" }}>
+                    <div className="row" style={{ marginTop: "auto", paddingTop: "8px", gap: "8px" }}>
                       <Link to={`/syllabus/${t.id}`} className="btn btn-sm btn-ghost">
                         Study Details →
                       </Link>
-                      {t.lab_id === "cpu-scheduling" && (
-                        <Link to="/labs/cpu-scheduling" className="btn btn-sm btn-accent">
+                      {t.lab_id && (
+                        <Link
+                          to={
+                            t.lab_id === "disk-scheduling"
+                              ? "/labs/disk"
+                              : `/labs/${t.lab_id}`
+                          }
+                          className="btn btn-sm btn-accent"
+                        >
                           Open Simulator
                         </Link>
                       )}

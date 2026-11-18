@@ -1,52 +1,38 @@
-# Page Size & Other Considerations
+# Page Size Considerations & Hardware Influences
 
-**Unit 3: Virtual Memory & I/O Management**
+## A. Learning Objectives
+- Evaluate the trade-offs involved in choosing physical Page Size ($4\text{ KB}$, $2\text{ MB}$, $1\text{ GB}$).
+- Analyze the impact of page size on internal fragmentation, page table size, I/O efficiency, and locality.
+- Explain the role of **TLB Reach** and modern **Huge Pages**.
 
-## Overview
+## B. Architectural Trade-offs in Page Size Selection
 
-Page Size & Other Considerations. In modern computer architecture, this represents a foundational requirement for resource virtualization, system reliability, and process isolation.
+| Factor | Favors Small Page Size | Favors Large Page Size |
+| :--- | :--- | :--- |
+| **Internal Fragmentation** | **Small Pages**: On average, only $\frac{1}{2}$ page wasted per segment. | **Large Pages**: Large wasted padding on the last page. |
+| **Page Table Overhead** | **Disadvantage**: Massive page tables required to map physical space. | **Large Pages**: Vastly smaller page tables, saving kernel memory. |
+| **I/O Transfer Efficiency** | **Disadvantage**: Many disk seek overheads for tiny chunks. | **Large Pages**: High disk transfer throughput (seek time dominates). |
+| **Locality of Reference** | **Small Pages**: Fine-grained matching of working sets without pulling irrelevant code. | **Disadvantage**: Pulls unreferenced data into memory, polluting frames. |
+| **TLB Coverage** | **Disadvantage**: Standard 64-entry TLB covers only $64 \times 4\text{ KB} = 256\text{ KB}$. | **Large Pages**: 64 entries of $2\text{ MB}$ cover $128\text{ MB}$ of memory! |
 
-An operating system coordinates hardware resources while presenting an abstract, uniform programming interface to user-space applications. Understanding `page-size` is crucial for diagnosing system bottlenecks, designing concurrent software, and excelling in university operating system examinations.
+## C. Mathematical Model: Optimal Page Size Calculation
+Let:
+- $s$: Average process size (bytes).
+- $p$: Page size (bytes).
+- $e$: Page table entry size (typically 4 to 8 bytes).
 
-## Core Concepts & Mechanics
+The total memory overhead per process is:
+$$f(p) = \frac{s}{p} \times e + \frac{p}{2}$$
+*(First term = Page Table Size; Second term = Average Internal Fragmentation)*
 
-### Architectural Fundamentals
+To find the minimum overhead, differentiate with respect to $p$ and set to 0:
+$$f'(p) = -\frac{s \times e}{p^2} + \frac{1}{2} = 0 \implies p^2 = 2 s e \implies p = \sqrt{2 s e}$$
 
-The operating system enforces strict boundaries between hardware mechanisms and policy decisions:
+### Solved Example:
+If average process size $s = 4\text{ MB} = 4,194,304\text{ bytes}$ and PTE size $e = 8\text{ bytes}$:
+$$p = \sqrt{2 \times 4,194,304 \times 8} = \sqrt{67,108,864} = 8,192\text{ bytes} = 8\text{ KB}$$
 
-- **Separation of Policy and Mechanism**: Mechanisms determine *how* something is executed (e.g., hardware privilege levels, context switching routines); policies determine *what* will be done (e.g., which process to schedule next, which page to evict).
-- **Invariants & Protection**: Hardware dual-mode operation (Kernel/Supervisor Mode vs User Mode) prevents unauthorized access to privileged instructions and hardware registers.
-- **State Management**: Every transition is tracked systematically through kernel data structures (such as Process Control Blocks, Page Tables, and Inode Tables).
-
-```mermaid
-flowchart TD
-    UserApp["User Application"] -->|Privileged Request| SysCall["System Call Interface"]
-    SysCall -->|Mode Switch (Ring 3 -> Ring 0)| Kernel["OS Kernel Engine"]
-    Kernel -->|Hardware Control| Hardware["Hardware / CPU / Memory / Disk"]
-    Hardware -->|Status / Interrupt| Kernel
-    Kernel -->|Return Value| UserApp
-```
-
-### Key Principles & Mathematical Formulations
-
-When analyzing `page-size`, keep in mind the governing trade-offs:
-1. **Latency vs Throughput**: Maximizing resource throughput frequently increases average response latency.
-2. **Space vs Time Overhead**: Maintaining detailed metadata (e.g., inverted page tables or priority queues) incurs memory overhead to accelerate lookup and dispatch time.
-3. **Correctness Invariants**: Ensure safety (nothing bad happens) and liveness (eventually something good happens).
-
-## Common Pitfalls & Exam Tips
-
-> [!WARNING] Typical Student Mistakes
-> - Confusing physical memory addresses with logical (virtual) addresses.
-> - Overlooking the cost of context switching, translation lookaside buffer (TLB) flushes, and cache pollution.
-> - Assuming scheduling policies like SJF or Optimal page replacement can be implemented directly in general-purpose operating systems without future knowledge heuristics.
-
-### University Exam Focus Areas
-- Be prepared to derive step-by-step traces for sample workloads.
-- Pay attention to boundary conditions (e.g., initial head position, direction conventions, frame count changes, and tie-breaking rules).
-- Distinguish clearly between starvation (indefinite postponement) and deadlock (circular waiting where no progress is possible).
-
-## Practical Connections
-
-This architectural concept underlies modern enterprise operating systems including Linux, macOS, and Windows NT. You can observe the impact of these mechanisms using the **[Linux Lab](/labs/linux)** and by experimenting with related system parameters.
-
+## D. Modern Huge Pages & TLB Reach
+- **TLB Reach**: Total amount of memory accessible directly through the TLB without incurring an extra memory walk:
+  $$\text{TLB Reach} = \text{Number of TLB Entries} \times \text{Page Size}$$
+- For database servers with 64 GB working sets, standard 4 KB pages cause massive TLB misses. Linux supports **Transparent Huge Pages (THP)** of 2 MB and 1 GB sizes, expanding TLB reach by $500\times$.

@@ -1,52 +1,43 @@
-# Intrusion Detection
+# Intrusion Detection Systems (IDS) & Cryptographic Principles
 
-**Unit 4: File Systems, Protection & Security**
+## A. Learning Objectives
+- Formulate the architecture and objectives of **Intrusion Detection Systems (IDS)** and **Intrusion Prevention Systems (IPS)**.
+- Contrast **Signature-Based (Knowledge-Based) Detection** with **Anomaly-Based (Behavioral) Detection**.
+- Analyze the operational trade-off between **False Positives** (Type I error) and **False Negatives** (Type II error).
+- Distinguish between Host-based IDS (HIDS) and Network-based IDS (NIDS).
 
-## Overview
-
-Intrusion Detection. In modern computer architecture, this represents a foundational requirement for resource virtualization, system reliability, and process isolation.
-
-An operating system coordinates hardware resources while presenting an abstract, uniform programming interface to user-space applications. Understanding `intrusion-detection` is crucial for diagnosing system bottlenecks, designing concurrent software, and excelling in university operating system examinations.
-
-## Core Concepts & Mechanics
-
-### Architectural Fundamentals
-
-The operating system enforces strict boundaries between hardware mechanisms and policy decisions:
-
-- **Separation of Policy and Mechanism**: Mechanisms determine *how* something is executed (e.g., hardware privilege levels, context switching routines); policies determine *what* will be done (e.g., which process to schedule next, which page to evict).
-- **Invariants & Protection**: Hardware dual-mode operation (Kernel/Supervisor Mode vs User Mode) prevents unauthorized access to privileged instructions and hardware registers.
-- **State Management**: Every transition is tracked systematically through kernel data structures (such as Process Control Blocks, Page Tables, and Inode Tables).
+## B. Detection Methodologies
 
 ```mermaid
 flowchart TD
-    UserApp["User Application"] -->|Privileged Request| SysCall["System Call Interface"]
-    SysCall -->|Mode Switch (Ring 3 -> Ring 0)| Kernel["OS Kernel Engine"]
-    Kernel -->|Hardware Control| Hardware["Hardware / CPU / Memory / Disk"]
-    Hardware -->|Status / Interrupt| Kernel
-    Kernel -->|Return Value| UserApp
+    Traffic["Network Packets & System Logs"] --> Engine{"Detection Engine"}
+    Engine -->|Matches known attack patterns| Sig["1. Signature-Based Detection<br/>- Fast, deterministic<br/>- Zero false positives on known attacks<br/>- Completely blind to Zero-Day exploits"]
+    Engine -->|Deviates from baseline profile| Anom["2. Anomaly-Based Detection<br/>- Builds statistical baseline of normal activity<br/>- Flags statistical outliers<br/>- Can detect brand new Zero-Day attacks<br/>- Higher false alarm rate"]
 ```
 
-### Key Principles & Mathematical Formulations
+---
 
-When analyzing `intrusion-detection`, keep in mind the governing trade-offs:
-1. **Latency vs Throughput**: Maximizing resource throughput frequently increases average response latency.
-2. **Space vs Time Overhead**: Maintaining detailed metadata (e.g., inverted page tables or priority queues) incurs memory overhead to accelerate lookup and dispatch time.
-3. **Correctness Invariants**: Ensure safety (nothing bad happens) and liveness (eventually something good happens).
+## C. The False Positive vs False Negative Dilemma
 
-## Common Pitfalls & Exam Tips
+```mermaid
+flowchart LR
+    subgraph Matrix["IDS Decision Matrix"]
+        TP["True Positive: Real attack correctly alerted"]
+        TN["True Negative: Normal traffic correctly ignored"]
+        FP["False Positive (Type I): Normal traffic flagged as attack (Alarm fatigue)"]
+        FN["False Negative (Type II): Real attack undetected (Catastrophic breach!)"]
+    end
+```
 
-> [!WARNING] Typical Student Mistakes
-> - Confusing physical memory addresses with logical (virtual) addresses.
-> - Overlooking the cost of context switching, translation lookaside buffer (TLB) flushes, and cache pollution.
-> - Assuming scheduling policies like SJF or Optimal page replacement can be implemented directly in general-purpose operating systems without future knowledge heuristics.
+- In security operations, **False Negatives are fatal** (an attacker infiltrates the network completely unnoticed).
+- However, if an IDS has too many **False Positives**, security analysts experience alert fatigue and begin ignoring all alarms. Tuning detection thresholds is an engineering balancing act.
 
-### University Exam Focus Areas
-- Be prepared to derive step-by-step traces for sample workloads.
-- Pay attention to boundary conditions (e.g., initial head position, direction conventions, frame count changes, and tie-breaking rules).
-- Distinguish clearly between starvation (indefinite postponement) and deadlock (circular waiting where no progress is possible).
-
-## Practical Connections
-
-This architectural concept underlies modern enterprise operating systems including Linux, macOS, and Windows NT. You can observe the impact of these mechanisms using the **[Linux Lab](/labs/linux)** and by experimenting with related system parameters.
-
+## D. HIDS vs NIDS Architecture
+1. **NIDS (Network Intrusion Detection System)**:
+   - Positioned at network perimeter / switch SPAN mirror ports (e.g., Snort, Zeek).
+   - Inspects packet headers, payload signatures, and port patterns across the entire network segment.
+   - Limitation: Cannot inspect encrypted payloads (TLS/HTTPS traffic).
+2. **HIDS (Host-Based Intrusion Detection System)**:
+   - Installed locally on the target server/endpoint (e.g., OSSEC, auditd, Wazuh).
+   - Monitors kernel system calls, file integrity checksums (`tripwire`), authentication logs (`/var/log/auth.log`), and privilege escalations.
+   - Can inspect unencrypted operations directly at the system call boundary.

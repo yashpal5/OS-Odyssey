@@ -2,53 +2,39 @@
 
 **Unit 1: Foundations, Processes & CPU Scheduling**
 
-## Overview
+## A. Learning Objectives
+- Understand the architectural challenges of scheduling on systems with multiple physical CPUs and multi-core processors.
+- Contrast Asymmetric Multiprocessing (AMP) with Symmetric Multiprocessing (SMP).
+- Explain Processor Affinity (Soft vs Hard) and Memory Locality (NUMA architectures).
+- Analyze Load Balancing strategies: Push Migration vs Pull Migration.
 
-Multiprocessor Scheduling. In modern computer architecture, this represents a foundational requirement for resource virtualization, system reliability, and process isolation.
+## B. Concepts & Architecture
 
-An operating system coordinates hardware resources while presenting an abstract, uniform programming interface to user-space applications. Understanding `multiprocessor-scheduling` is crucial for diagnosing system bottlenecks, designing concurrent software, and excelling in university operating system examinations.
-
-## Core Concepts & Mechanics
-
-### Architectural Fundamentals
-
-The operating system enforces strict boundaries between hardware mechanisms and policy decisions:
-
-- **Separation of Policy and Mechanism**: Mechanisms determine *how* something is executed (e.g., hardware privilege levels, context switching routines); policies determine *what* will be done (e.g., which process to schedule next, which page to evict).
-- **Invariants & Protection**: Hardware dual-mode operation (Kernel/Supervisor Mode vs User Mode) prevents unauthorized access to privileged instructions and hardware registers.
-- **State Management**: Every transition is tracked systematically through kernel data structures (such as Process Control Blocks, Page Tables, and Inode Tables).
+### 1. Asymmetric vs Symmetric Multiprocessing
+- **Asymmetric Multiprocessing (AMP)**: One master processor handles all OS scheduling, I/O processing, and system tasks; slave processors execute only user application code. Simple architecture, but master CPU is a single point of failure and bottleneck.
+- **Symmetric Multiprocessing (SMP)**: Each processor core is self-scheduling. All processors share a common ready queue or each has its own private ready queue. Standard in modern operating systems (Linux, Windows, macOS).
 
 ```mermaid
 flowchart TD
-    UserApp["User Application"] -->|Privileged Request| SysCall["System Call Interface"]
-    SysCall -->|Mode Switch (Ring 3 -> Ring 0)| Kernel["OS Kernel Engine"]
-    Kernel -->|Hardware Control| Hardware["Hardware / CPU / Memory / Disk"]
-    Hardware -->|Status / Interrupt| Kernel
-    Kernel -->|Return Value| UserApp
+    subgraph SharedQueue["Shared Ready Queue (Lock Contention)"]
+        SQ["Global Ready Queue"] --> Core1["CPU Core 0"]
+        SQ --> Core2["CPU Core 1"]
+        style SQ fill:#FEE2E2,stroke:#EF4444
+    end
+
+    subgraph PrivateQueue["Per-Core Queues (Modern SMP)"]
+        Q0["Queue 0"] --> C0["CPU Core 0"]
+        Q1["Queue 1"] --> C1["CPU Core 1"]
+        style Q0 fill:#EFF6FF,stroke:#2563EB
+        style Q1 fill:#EFF6FF,stroke:#2563EB
+    end
 ```
 
-### Key Principles & Mathematical Formulations
+### 2. Processor Affinity
+When a process executes on Core 0, its data fills Core 0's high-speed hardware cache. If the process is moved to Core 1, all cached data must be invalidated and re-fetched from main memory.
+- **Soft Affinity**: The OS attempts to keep a process on the same core, but will migrate it if load imbalance occurs.
+- **Hard Affinity**: A process explicitly pins itself to a specific set of cores using system calls (e.g., `sched_setaffinity()` in Linux).
 
-When analyzing `multiprocessor-scheduling`, keep in mind the governing trade-offs:
-1. **Latency vs Throughput**: Maximizing resource throughput frequently increases average response latency.
-2. **Space vs Time Overhead**: Maintaining detailed metadata (e.g., inverted page tables or priority queues) incurs memory overhead to accelerate lookup and dispatch time.
-3. **Correctness Invariants**: Ensure safety (nothing bad happens) and liveness (eventually something good happens).
-
-## Common Pitfalls & Exam Tips
-
-> [!WARNING] Typical Student Mistakes
-> - Confusing physical memory addresses with logical (virtual) addresses.
-> - Overlooking the cost of context switching, translation lookaside buffer (TLB) flushes, and cache pollution.
-> - Assuming scheduling policies like SJF or Optimal page replacement can be implemented directly in general-purpose operating systems without future knowledge heuristics.
-
-### University Exam Focus Areas
-- Be prepared to derive step-by-step traces for sample workloads.
-- Pay attention to boundary conditions (e.g., initial head position, direction conventions, frame count changes, and tie-breaking rules).
-- Distinguish clearly between starvation (indefinite postponement) and deadlock (circular waiting where no progress is possible).
-
-## Interactive Lab Exploration
-
-> [!TIP] Hands-on Simulation Available
-> Put theory into practice with the interactive **[CPU Scheduling Lab](/labs/cpu)**.
-> Examine scheduling queue disciplines and latency.
-
+### 3. Load Balancing: Push vs Pull Migration
+- **Push Migration**: A periodic kernel task inspects per-core queue lengths. If one core is overloaded, it pushes processes to idle cores.
+- **Pull Migration**: An idle processor actively pulls waiting processes from the queue of a busy processor.

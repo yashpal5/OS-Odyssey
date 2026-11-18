@@ -28,8 +28,20 @@ def test_get_quiz_questions_filter_unit():
         assert q.unit == 2
 
 
+def test_get_quiz_questions_filter_types():
+    num_qs = get_quiz_questions(question_type="numerical")
+    assert len(num_qs) >= 10
+    for q in num_qs:
+        assert q.type == "numerical"
+
+    viva_qs = get_quiz_questions(question_type="viva")
+    assert len(viva_qs) >= 4
+    for q in viva_qs:
+        assert q.type == "viva"
+
+
 def test_grade_quiz_mcq_and_numerical():
-    # Submit 1 correct MCQ and 1 correct numerical, 1 wrong numerical
+    # Submit 1 correct MCQ and 1 correct numerical with units, 1 wrong numerical
     subs = [
         QuizSubmission(
             question_id="u1-q01",
@@ -37,7 +49,7 @@ def test_grade_quiz_mcq_and_numerical():
         ),
         QuizSubmission(
             question_id="u1-q02",
-            answer=17.0,
+            answer="17.0 ms",  # should parse float 17.0 and pass
         ),
         QuizSubmission(
             question_id="u2-q03",

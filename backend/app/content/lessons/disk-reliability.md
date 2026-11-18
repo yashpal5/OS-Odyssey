@@ -1,52 +1,63 @@
-# Disk Reliability & RAID
+# Disk Reliability, Bad-Block Management & RAID Architectures
 
-**Unit 3: Virtual Memory & I/O Management**
+## A. Learning Objectives
+- Understand secondary storage reliability challenges: sector failure, head crashes, and MTBF (Mean Time Between Failures).
+- Explain **Bad-Block Management** and sector sparing techniques.
+- Master all major **RAID Architectures**:
+  - **RAID 0**: Striping (Performance only, zero redundancy)
+  - **RAID 1**: Mirroring (High redundancy, 50% capacity overhead)
+  - **RAID 4**: Block-level striping with dedicated parity disk
+  - **RAID 5**: Block-level striping with distributed parity
+  - **RAID 6**: Dual distributed parity (survives 2 simultaneous drive failures)
+  - **RAID 10 (1+0)**: Striped mirrors (high throughput and enterprise fault tolerance)
 
-## Overview
+## B. Bad Block Management
+Disks with billions of sectors inevitably develop defective regions over time:
+1. **Low-Level Formatting**: Disks are formatted at the factory with a list of initial defective sectors (P-list).
+2. **Sector Sparing**: The disk controller reserves a pool of spare sectors on each cylinder. When bad sectors develop during usage, the controller remaps the bad sector to a spare sector (**Sector Forwarding**).
 
-Disk Reliability & RAID. In modern computer architecture, this represents a foundational requirement for resource virtualization, system reliability, and process isolation.
+---
 
-An operating system coordinates hardware resources while presenting an abstract, uniform programming interface to user-space applications. Understanding `disk-reliability` is crucial for diagnosing system bottlenecks, designing concurrent software, and excelling in university operating system examinations.
-
-## Core Concepts & Mechanics
-
-### Architectural Fundamentals
-
-The operating system enforces strict boundaries between hardware mechanisms and policy decisions:
-
-- **Separation of Policy and Mechanism**: Mechanisms determine *how* something is executed (e.g., hardware privilege levels, context switching routines); policies determine *what* will be done (e.g., which process to schedule next, which page to evict).
-- **Invariants & Protection**: Hardware dual-mode operation (Kernel/Supervisor Mode vs User Mode) prevents unauthorized access to privileged instructions and hardware registers.
-- **State Management**: Every transition is tracked systematically through kernel data structures (such as Process Control Blocks, Page Tables, and Inode Tables).
+## C. RAID (Redundant Array of Independent Disks)
 
 ```mermaid
 flowchart TD
-    UserApp["User Application"] -->|Privileged Request| SysCall["System Call Interface"]
-    SysCall -->|Mode Switch (Ring 3 -> Ring 0)| Kernel["OS Kernel Engine"]
-    Kernel -->|Hardware Control| Hardware["Hardware / CPU / Memory / Disk"]
-    Hardware -->|Status / Interrupt| Kernel
-    Kernel -->|Return Value| UserApp
+    subgraph R0["RAID 0: Striping"]
+        D0["Disk 0: Blocks 0, 2, 4"]
+        D1["Disk 1: Blocks 1, 3, 5"]
+    end
+    subgraph R1["RAID 1: Mirroring"]
+        M0["Disk 0: Data D"]
+        M1["Disk 1: Copy D"]
+    end
+    subgraph R5["RAID 5: Distributed Parity"]
+        P0["Disk 0: A1, B1, C_par"]
+        P1["Disk 1: A2, B_par, C1"]
+        P2["Disk 2: A_par, B2, C2"]
+    end
 ```
 
-### Key Principles & Mathematical Formulations
+### RAID Level Comparison Table
 
-When analyzing `disk-reliability`, keep in mind the governing trade-offs:
-1. **Latency vs Throughput**: Maximizing resource throughput frequently increases average response latency.
-2. **Space vs Time Overhead**: Maintaining detailed metadata (e.g., inverted page tables or priority queues) incurs memory overhead to accelerate lookup and dispatch time.
-3. **Correctness Invariants**: Ensure safety (nothing bad happens) and liveness (eventually something good happens).
+| Level | Technique | Redundancy Mechanism | Min Disks | Usable Capacity | Read Speed | Write Speed | Fault Tolerance |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **RAID 0** | Block striping | None | 2 | $N \times S$ ($100\%$) | High | High | **0 disk failures** |
+| **RAID 1** | Mirroring | Duplicate copy | 2 | $1 \times S$ ($50\%$) | High | Normal | 1 disk failure |
+| **RAID 4** | Striping + Dedicated Parity | Single Parity Disk ($P = D_1 \oplus D_2$) | 3 | $(N-1) \times S$ | High | Bottlenecked on Parity Disk | 1 disk failure |
+| **RAID 5** | Striping + Distributed Parity | Distributed Parity ($P$ rotated) | 3 | $(N-1) \times S$ | High | Good (no single bottleneck) | 1 disk failure |
+| **RAID 6** | Dual distributed parity | $P + Q$ Parity codes | 4 | $(N-2) \times S$ | High | Slower (two parities) | **2 disk failures** |
+| **RAID 10** | Striped mirrors | RAID 1 mirrored pairs striped | 4 | $\frac{N}{2} \times S$ ($50\%$) | Very High | High | Up to 1 disk per pair |
 
-## Common Pitfalls & Exam Tips
+## D. Step-by-Step Solved Numerical Problem
+> **Exam Problem**: An enterprise data center has four 2 TB hard disk drives ($N = 4$, $S = 2\text{ TB}$). Calculate the usable capacity and fault tolerance if configured as (a) RAID 0, (b) RAID 1 (2 pairs), (c) RAID 5, and (d) RAID 6.
 
-> [!WARNING] Typical Student Mistakes
-> - Confusing physical memory addresses with logical (virtual) addresses.
-> - Overlooking the cost of context switching, translation lookaside buffer (TLB) flushes, and cache pollution.
-> - Assuming scheduling policies like SJF or Optimal page replacement can be implemented directly in general-purpose operating systems without future knowledge heuristics.
-
-### University Exam Focus Areas
-- Be prepared to derive step-by-step traces for sample workloads.
-- Pay attention to boundary conditions (e.g., initial head position, direction conventions, frame count changes, and tie-breaking rules).
-- Distinguish clearly between starvation (indefinite postponement) and deadlock (circular waiting where no progress is possible).
-
-## Practical Connections
-
-This architectural concept underlies modern enterprise operating systems including Linux, macOS, and Windows NT. You can observe the impact of these mechanisms using the **[Linux Lab](/labs/linux)** and by experimenting with related system parameters.
-
+**Solution**:
+- Total raw capacity = $4 \times 2\text{ TB} = 8\text{ TB}$.
+- **(a) RAID 0**:
+  - Capacity: $4 \times 2 = \mathbf{8\text{ TB}}$. Fault tolerance: 0 disk failure (loss of any drive corrupts all data).
+- **(b) RAID 1 (RAID 10)**:
+  - Capacity: $\frac{4}{2} \times 2 = \mathbf{4\text{ TB}}$ ($50\%$ efficiency). Fault tolerance: 1 drive per mirror pair.
+- **(c) RAID 5**:
+  - Capacity: $(4 - 1) \times 2 = \mathbf{6\text{ TB}}$ ($75\%$ efficiency). Fault tolerance: Any 1 disk failure.
+- **(d) RAID 6**:
+  - Capacity: $(4 - 2) \times 2 = \mathbf{4\text{ TB}}$ ($50\%$ efficiency). Fault tolerance: Any 2 simultaneous disk failures.

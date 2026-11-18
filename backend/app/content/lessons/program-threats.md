@@ -1,52 +1,49 @@
-# Program Threats
+# Program Threats: Viruses, Worms, Trojans & Buffer Overflows
 
-**Unit 4: File Systems, Protection & Security**
+## A. Learning Objectives
+- Classify major software security threats: Trojan Horses, Trap Doors (Backdoors), Logic Bombs, Viruses, and Worms.
+- Formulate the precise architectural anatomy of a **Stack Buffer Overflow** attack.
+- Understand modern OS mitigations: **Stack Canaries**, **Address Space Layout Randomization (ASLR)**, and **Non-Executable Stacks ($W \oplus X$)**.
 
-## Overview
-
-Program Threats. In modern computer architecture, this represents a foundational requirement for resource virtualization, system reliability, and process isolation.
-
-An operating system coordinates hardware resources while presenting an abstract, uniform programming interface to user-space applications. Understanding `program-threats` is crucial for diagnosing system bottlenecks, designing concurrent software, and excelling in university operating system examinations.
-
-## Core Concepts & Mechanics
-
-### Architectural Fundamentals
-
-The operating system enforces strict boundaries between hardware mechanisms and policy decisions:
-
-- **Separation of Policy and Mechanism**: Mechanisms determine *how* something is executed (e.g., hardware privilege levels, context switching routines); policies determine *what* will be done (e.g., which process to schedule next, which page to evict).
-- **Invariants & Protection**: Hardware dual-mode operation (Kernel/Supervisor Mode vs User Mode) prevents unauthorized access to privileged instructions and hardware registers.
-- **State Management**: Every transition is tracked systematically through kernel data structures (such as Process Control Blocks, Page Tables, and Inode Tables).
+## B. Classification of Program Threats
 
 ```mermaid
 flowchart TD
-    UserApp["User Application"] -->|Privileged Request| SysCall["System Call Interface"]
-    SysCall -->|Mode Switch (Ring 3 -> Ring 0)| Kernel["OS Kernel Engine"]
-    Kernel -->|Hardware Control| Hardware["Hardware / CPU / Memory / Disk"]
-    Hardware -->|Status / Interrupt| Kernel
-    Kernel -->|Return Value| UserApp
+    Threats["Program Security Threats"] --> Trojan["Trojan Horse<br/>Disguised as useful tool, carries malicious payload"]
+    Threats --> Trap["Trap Door / Backdoor<br/>Undocumented bypass left by developer"]
+    Threats --> Logic["Logic Bomb<br/>Executes malicious action when condition is met"]
+    Threats --> Buffer["Stack Buffer Overflow<br/>Overwrites return address on call stack"]
+    Threats --> Virus["Computer Virus<br/>Self-replicating code attached to host files"]
 ```
 
-### Key Principles & Mathematical Formulations
+---
 
-When analyzing `program-threats`, keep in mind the governing trade-offs:
-1. **Latency vs Throughput**: Maximizing resource throughput frequently increases average response latency.
-2. **Space vs Time Overhead**: Maintaining detailed metadata (e.g., inverted page tables or priority queues) incurs memory overhead to accelerate lookup and dispatch time.
-3. **Correctness Invariants**: Ensure safety (nothing bad happens) and liveness (eventually something good happens).
+## C. Deep Dive: Stack Buffer Overflow Anatomy
+In C and C++, functions that do not perform strict array bounds checking (such as `strcpy()`, `gets()`, `sprintf()`) are vulnerable to buffer overflows.
 
-## Common Pitfalls & Exam Tips
+```mermaid
+flowchart TD
+    subgraph NormalStack["Normal Stack Frame"]
+        Local["Local Array Buffer: char buf[64]"]
+        SavedFP["Saved Frame Pointer (EBP / RBP)"]
+        RetAddr["Saved Return Address (Points back to caller)"]
+        Params["Function Arguments"]
+    end
 
-> [!WARNING] Typical Student Mistakes
-> - Confusing physical memory addresses with logical (virtual) addresses.
-> - Overlooking the cost of context switching, translation lookaside buffer (TLB) flushes, and cache pollution.
-> - Assuming scheduling policies like SJF or Optimal page replacement can be implemented directly in general-purpose operating systems without future knowledge heuristics.
+    subgraph OverflowStack["Corrupted Stack during Exploit"]
+        AttackData["Attacker Shellcode Payload (64 bytes)"]
+        AttackFP["Overwritten Junk EBP (8 bytes)"]
+        TargetAddr["Target Address: Points to Shellcode / ROP Gadget!"]
+    end
+```
 
-### University Exam Focus Areas
-- Be prepared to derive step-by-step traces for sample workloads.
-- Pay attention to boundary conditions (e.g., initial head position, direction conventions, frame count changes, and tie-breaking rules).
-- Distinguish clearly between starvation (indefinite postponement) and deadlock (circular waiting where no progress is possible).
+### Exploit Sequence:
+1. Function `foo()` allocates a 64-byte stack buffer.
+2. An attacker inputs 80 bytes of carefully crafted binary data.
+3. The excess bytes overflow past `buf`, smash the saved Frame Pointer, and overwrite the **Saved Return Address**.
+4. When `foo()` executes `RET`, the CPU does not return to the caller; instead, the instruction pointer (`RIP`) jumps directly into the attacker's shellcode with full process privileges!
 
-## Practical Connections
-
-This architectural concept underlies modern enterprise operating systems including Linux, macOS, and Windows NT. You can observe the impact of these mechanisms using the **[Linux Lab](/labs/linux)** and by experimenting with related system parameters.
-
+### Modern Operating System Mitigations:
+1. **Stack Canaries**: Compiler inserts a random secret value before the return address. Before returning, the function verifies the canary is untouched; if altered, it immediately halts (`__stack_chk_fail`).
+2. **$W \oplus X$ (Write XOR Execute / NX Bit)**: Hardware MMU bit marks memory pages as either writable OR executable, but never both. Stack memory cannot execute code.
+3. **ASLR (Address Space Layout Randomization)**: The OS randomizes base addresses of stack, heap, and libraries on every program execution, preventing attackers from predicting hardcoded memory addresses.

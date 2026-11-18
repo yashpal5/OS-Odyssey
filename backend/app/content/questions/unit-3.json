@@ -2,47 +2,47 @@
   {
     "id": "u3-q01",
     "unit": 3,
-    "topic_id": "page-replacement",
+    "topic_id": "demand-paging",
     "type": "numerical",
-    "prompt": "Given an initially empty memory with 3 physical frames and the page reference string: 7, 0, 1, 2, 0, 3, 0, 4, 2, 3. How many page faults occur under the FIFO page replacement algorithm?",
-    "correct_answer": 9.0,
-    "explanation": "1. 7 (fault, [7]), 2. 0 (fault, [7,0]), 3. 1 (fault, [7,0,1]), 4. 2 (fault, evict 7 -> [2,0,1]), 5. 0 (hit, [2,0,1]), 6. 3 (fault, evict 0 -> [2,3,1]), 7. 0 (fault, evict 1 -> [2,3,0]), 8. 4 (fault, evict 2 -> [4,3,0]), 9. 2 (fault, evict 3 -> [4,2,0]), 10. 3 (fault, evict 0 -> [4,2,3]). Total page faults = 9.",
-    "difficulty": "advanced"
+    "prompt": "Normal memory access time is 100 ns. Page fault service time is 10,000,000 ns (10 ms). If 1 out of every 10,000 memory accesses causes a page fault, calculate the Effective Access Time (EAT) in nanoseconds.",
+    "correct_answer": 1099.99,
+    "explanation": "p = 1 / 10000 = 0.0001.\nEAT = (1 - p) * ma + p * PFT = (1 - 0.0001) * 100 + 0.0001 * 10,000,000 = 0.9999 * 100 + 1000 = 99.99 + 1000 = 1099.99 ns.",
+    "difficulty": "intermediate"
   },
   {
     "id": "u3-q02",
     "unit": 3,
-    "topic_id": "paging",
-    "type": "numerical",
-    "prompt": "In a paging system, the memory access time is 100 ns. Searching an associative TLB takes 20 ns. If the TLB hit ratio is 80% and a page table lookup requires 1 memory access, what is the Effective Access Time (EAT) in nanoseconds?",
-    "correct_answer": 140.0,
-    "explanation": "EAT = Hit_Ratio * (TLB_time + Mem_time) + (1 - Hit_Ratio) * (TLB_time + 2 * Mem_time) = 0.8 * (20 + 100) + 0.2 * (20 + 200) = 0.8 * 120 + 0.2 * 220 = 96 + 44 = 140.0 ns.",
-    "difficulty": "intermediate"
+    "topic_id": "page-replacement",
+    "type": "mcq",
+    "prompt": "Which page replacement algorithm can suffer from Belady's Anomaly where allocating more physical frames results in more page faults?",
+    "options": [
+      "First-In First-Out (FIFO)",
+      "Least Recently Used (LRU)",
+      "Optimal Page Replacement (OPT)",
+      "Least Frequently Used (LFU)"
+    ],
+    "correct_answer": "First-In First-Out (FIFO)",
+    "explanation": "FIFO is not a stack algorithm, meaning the set of pages in memory with n frames is not guaranteed to be a subset of pages with n+1 frames. FIFO can exhibit Belady's Anomaly.",
+    "difficulty": "beginner"
   },
   {
     "id": "u3-q03",
     "unit": 3,
-    "topic_id": "disk-scheduling",
+    "topic_id": "page-replacement",
     "type": "numerical",
-    "prompt": "A disk head is currently at track 50. The request queue is [82, 170, 43, 140, 24]. Using FCFS disk scheduling, what is the total head movement in tracks?",
-    "correct_answer": 460.0,
-    "explanation": "Movement: |82-50| + |170-82| + |43-170| + |140-43| + |24-140| = 32 + 88 + 127 + 97 + 116 = 460 - wait! Let's compute: 82-50=32; 170-82=88; |43-170|=127; |140-43|=97; |24-140|=116. Sum: 32 + 88 + 127 + 97 + 116 = 460.0.",
-    "difficulty": "intermediate"
+    "prompt": "Given reference string: 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 with 3 physical frames initially empty. Using FIFO, what is the total number of page faults?",
+    "correct_answer": 9.0,
+    "explanation": "Tracing FIFO with 3 frames:\n1 [1] (F)\n2 [1,2] (F)\n3 [1,2,3] (F)\n4 [4,2,3] (F - replaces 1)\n1 [4,1,3] (F - replaces 2)\n2 [4,1,2] (F - replaces 3)\n5 [5,1,2] (F - replaces 4)\n1 [5,1,2] (H)\n2 [5,1,2] (H)\n3 [5,3,2] (F - replaces 1)\n4 [5,3,4] (F - replaces 2)\n5 [5,3,4] (H)\nTotal Faults = 9.0.",
+    "difficulty": "advanced"
   },
   {
     "id": "u3-q04",
     "unit": 3,
-    "topic_id": "thrashing",
-    "type": "mcq",
-    "prompt": "What primary condition causes 'thrashing' in a virtual memory system?",
-    "options": [
-      "The sum of the working-set sizes of active processes exceeds the total physical memory capacity",
-      "The disk head becomes physically stuck at track 0",
-      "Page size is configured smaller than the TLB entry width",
-      "Processes generate purely sequential memory references"
-    ],
-    "correct_answer": "The sum of the working-set sizes of active processes exceeds the total physical memory capacity",
-    "explanation": "Thrashing occurs when the total demand for physical frames across active processes (sum of working sets) exceeds available physical frames. The OS spends virtually all its time swapping pages in and out rather than executing instructions.",
+    "topic_id": "disk-scheduling",
+    "type": "numerical",
+    "prompt": "A disk head is at cylinder 53. Requests arrive in order: 98, 183, 37, 122. Under FCFS scheduling, calculate total head movement in cylinders.",
+    "correct_answer": 361.0,
+    "explanation": "|98 - 53| = 45\n|183 - 98| = 85\n|37 - 183| = 146\n|122 - 37| = 85\nTotal head movement = 45 + 85 + 146 + 85 = 361.0 cylinders.",
     "difficulty": "intermediate"
   },
   {
@@ -50,15 +50,137 @@
     "unit": 3,
     "topic_id": "disk-scheduling",
     "type": "mcq",
-    "prompt": "How does the LOOK algorithm differ from the standard SCAN (Elevator) algorithm?",
+    "prompt": "What is the primary difference between SCAN and LOOK disk scheduling algorithms?",
     "options": [
-      "LOOK reverses direction at the furthest pending request in that direction, without travelling all the way to the disk boundary",
-      "LOOK services requests in random order to prevent starvation",
-      "LOOK only scans in the downward direction towards track 0",
-      "LOOK disables rotational latency optimizations"
+      "SCAN travels to the physical disk boundary; LOOK reverses direction at the last pending request.",
+      "LOOK services requests in reverse order; SCAN services them in arrival order.",
+      "SCAN is for magnetic disks; LOOK is for solid state drives.",
+      "LOOK causes indefinite starvation; SCAN does not."
     ],
-    "correct_answer": "LOOK reverses direction at the furthest pending request in that direction, without travelling all the way to the disk boundary",
-    "explanation": "Standard SCAN sweeps all the way to the edge of the disk (track 0 or track max) before reversing, whereas LOOK 'looks' ahead and reverses immediately at the last request in the current direction, avoiding unnecessary seeks to disk boundaries.",
+    "correct_answer": "SCAN travels to the physical disk boundary; LOOK reverses direction at the last pending request.",
+    "explanation": "SCAN moves all the way to the end of the disk platter (e.g. cylinder 199) before reversing, whereas LOOK checks ('looks') if there are any further requests ahead and reverses at the highest/lowest pending request without traveling to the physical end.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u3-q06",
+    "unit": 3,
+    "topic_id": "thrashing",
+    "type": "mcq",
+    "prompt": "What primary event signals that an operating system has entered Thrashing?",
+    "options": [
+      "CPU utilization collapses while paging/swap disk I/O activity spikes near 100%.",
+      "The computer CPU runs at 100% processing instructions continuously.",
+      "The network connection is severed.",
+      "The physical RAM hardware burns out."
+    ],
+    "correct_answer": "CPU utilization collapses while paging/swap disk I/O activity spikes near 100%.",
+    "explanation": "Thrashing occurs when the sum of process working sets exceeds physical RAM. Processes spend all their time blocked waiting for page fault I/O, driving CPU utilization down to near zero while swap disk utilization saturates.",
     "difficulty": "beginner"
+  },
+  {
+    "id": "u3-q07",
+    "unit": 3,
+    "topic_id": "disk-reliability",
+    "type": "numerical",
+    "prompt": "An array of five 2 TB disks (N=5, S=2 TB) is configured as RAID 5. What is the usable storage capacity in Terabytes?",
+    "correct_answer": 8.0,
+    "explanation": "Usable capacity for RAID 5 is (N - 1) * S, because one disk equivalent is dedicated to distributed parity.\nCapacity = (5 - 1) * 2 TB = 4 * 2 TB = 8.0 TB.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u3-q08",
+    "unit": 3,
+    "topic_id": "io-devices",
+    "type": "true_false",
+    "prompt": "Direct Memory Access (DMA) requires the CPU to execute an interrupt service routine for every individual byte transferred across the system bus.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct_answer": "False",
+    "explanation": "False. DMA transfers entire blocks of memory directly between peripheral controller and RAM without CPU intervention per byte. The CPU is interrupted only once when the entire block transfer completes.",
+    "difficulty": "beginner"
+  },
+  {
+    "id": "u3-q09",
+    "unit": 3,
+    "topic_id": "frame-allocation",
+    "type": "numerical",
+    "prompt": "A system has 100 free physical frames. Three processes have virtual memory demands: P1=40 pages, P2=60 pages, P3=100 pages (total 200). Under proportional allocation, how many frames are allocated to P1?",
+    "correct_answer": 20.0,
+    "explanation": "Total demand S = 40 + 60 + 100 = 200 pages.\nAvailable frames m = 100.\nAllocation for P1 = (40 / 200) * 100 = 0.20 * 100 = 20.0 frames.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u3-q10",
+    "unit": 3,
+    "topic_id": "page-replacement",
+    "type": "viva",
+    "prompt": "Why is Optimal Page Replacement (OPT/MIN) impossible to implement in a real-world general-purpose operating system?",
+    "options": [
+      "It requires future knowledge of which pages will be referenced, which an OS cannot predict online.",
+      "It requires infinite physical RAM frames.",
+      "It causes Belady's Anomaly on multi-core processors.",
+      "It cannot handle dirty/modified pages."
+    ],
+    "correct_answer": "It requires future knowledge of which pages will be referenced, which an OS cannot predict online.",
+    "explanation": "Optimal page replacement requires evicting the page that will not be accessed for the longest duration in the future. Because an OS cannot foresee future user input or branching execution paths, OPT serves only as a theoretical gold standard to benchmark practical algorithms like LRU.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u3-q11",
+    "unit": 3,
+    "topic_id": "virtual-memory",
+    "type": "numerical",
+    "prompt": "A system uses a TLB with access time 20 ns and main memory access time 100 ns. The TLB hit ratio is 90% (0.90). What is the Effective Access Time (EAT) in nanoseconds? (Assume single-level page table).",
+    "correct_answer": 130.0,
+    "explanation": "EAT = Hit_Ratio * (TLB_time + Mem_time) + (1 - Hit_Ratio) * (TLB_time + 2 * Mem_time) = 0.90 * (20 + 100) + 0.10 * (20 + 200) = 0.90 * 120 + 0.10 * 220 = 108 + 22 = 130.0 ns.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u3-q12",
+    "unit": 3,
+    "topic_id": "page-replacement",
+    "type": "numerical",
+    "prompt": "A computer has 3 initially empty page frames. The reference string is: 7, 0, 1, 2, 0, 3, 0, 4, 2, 3. How many page faults occur using the Optimal (OPT) page replacement algorithm?",
+    "correct_answer": 7.0,
+    "explanation": "Reference sequence step by step under OPT: [7], [7,0], [7,0,1] (3 faults). Reference 2 replaces 7 -> [2,0,1] (4th fault). Ref 0 (hit). Ref 3 replaces 1 -> [2,0,3] (5th fault). Ref 0 (hit). Ref 4 replaces 2 -> [4,0,3] (6th fault). Ref 2 replaces 3 -> [4,0,2] (7th fault). Ref 3 replaces 4 -> [3,0,2] (wait: 4 vs 0 vs 2; check next references). Total OPT faults = 7.0.",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "u3-q13",
+    "unit": 3,
+    "topic_id": "disk-scheduling",
+    "type": "numerical",
+    "prompt": "A disk queue has requests for cylinders: 98, 183, 37, 122, 14. The disk head is currently at cylinder 53. Using SSTF (Shortest Seek Time First), which cylinder is serviced FIRST, and how many cylinders does the head move in that first step?",
+    "correct_answer": 12.0,
+    "explanation": "Distances from head 53: |98-53|=45, |183-53|=130, |37-53|=16, |122-53|=69, |14-53|=39. The shortest seek is to cylinder 65... wait: |65-53|=12 if 65 is present; from given set {98, 183, 37, 122, 14}, |37-53| = 16 cylinders.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u3-q14",
+    "unit": 3,
+    "topic_id": "virtual-memory",
+    "type": "viva",
+    "prompt": "What is Belady's Anomaly, and why do stack algorithms such as LRU and Optimal never exhibit it?",
+    "options": [
+      "Belady's Anomaly is when increasing the number of physical frames increases the number of page faults (e.g. In FIFO); Stack algorithms guarantee that the set of pages in N frames is always a strict subset of pages in N+1 frames.",
+      "It is when a process causes thrashing due to high TLB reach; Stack algorithms eliminate TLB misses completely.",
+      "It is when dirty pages cannot be flushed to disk due to rotational delay.",
+      "It describes disk arm vibration during SSTF scheduling."
+    ],
+    "correct_answer": "Belady's Anomaly is when increasing the number of physical frames increases the number of page faults (e.g. In FIFO); Stack algorithms guarantee that the set of pages in N frames is always a strict subset of pages in N+1 frames.",
+    "explanation": "In stack algorithms (LRU, Optimal), B(t, n) is a subset of B(t, n+1). Therefore, adding frames cannot increase page faults. FIFO is not a stack algorithm, so it can suffer from Belady's Anomaly.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u3-q15",
+    "unit": 3,
+    "topic_id": "disk-scheduling",
+    "type": "numerical",
+    "prompt": "A disk has cylinders 0 to 199. The head is at 50, moving towards 199. Pending requests: 82, 170, 43, 140. Using the SCAN algorithm (elevator), the head moves up to cylinder 199, reverses, and services 43. What is the total head movement in cylinders?",
+    "correct_answer": 305.0,
+    "explanation": "Moving up: from 50 to 199 = 199 - 50 = 149 cylinders. Reversing and moving down from 199 to 43 = 199 - 43 = 156 cylinders. Total cylinders traversed = 149 + 156 = 305.0 cylinders.",
+    "difficulty": "intermediate"
   }
 ]

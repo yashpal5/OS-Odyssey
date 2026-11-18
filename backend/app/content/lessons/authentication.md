@@ -1,52 +1,39 @@
-# User Authentication
+# User Authentication & Password Hashing
 
-**Unit 4: File Systems, Protection & Security**
+## A. Learning Objectives
+- Formulate the role of User Authentication in binding an active process to a verified human identity.
+- Analyze the 4 fundamental authentication factors:
+  1. **Knowledge Factor**: Something you know (Passwords, Passphrases, PINs)
+  2. **Possession Factor**: Something you have (Smartcards, Hardware OTP Fobs, SMS/Authenticator Apps)
+  3. **Inherence Factor**: Something you are (Biometrics: Fingerprint, Retina, Facial recognition)
+  4. **Context Factor**: Where you are (IP subnet, GPS geolocation, device posture)
+- Master cryptographic password storage: **Cryptographic Hashes (SHA-256, Argon2, bcrypt)**, **Salting**, and defense against Rainbow Table attacks.
 
-## Overview
-
-User Authentication. In modern computer architecture, this represents a foundational requirement for resource virtualization, system reliability, and process isolation.
-
-An operating system coordinates hardware resources while presenting an abstract, uniform programming interface to user-space applications. Understanding `authentication` is crucial for diagnosing system bottlenecks, designing concurrent software, and excelling in university operating system examinations.
-
-## Core Concepts & Mechanics
-
-### Architectural Fundamentals
-
-The operating system enforces strict boundaries between hardware mechanisms and policy decisions:
-
-- **Separation of Policy and Mechanism**: Mechanisms determine *how* something is executed (e.g., hardware privilege levels, context switching routines); policies determine *what* will be done (e.g., which process to schedule next, which page to evict).
-- **Invariants & Protection**: Hardware dual-mode operation (Kernel/Supervisor Mode vs User Mode) prevents unauthorized access to privileged instructions and hardware registers.
-- **State Management**: Every transition is tracked systematically through kernel data structures (such as Process Control Blocks, Page Tables, and Inode Tables).
+## B. Cryptographic Password Storage & Salting
 
 ```mermaid
 flowchart TD
-    UserApp["User Application"] -->|Privileged Request| SysCall["System Call Interface"]
-    SysCall -->|Mode Switch (Ring 3 -> Ring 0)| Kernel["OS Kernel Engine"]
-    Kernel -->|Hardware Control| Hardware["Hardware / CPU / Memory / Disk"]
-    Hardware -->|Status / Interrupt| Kernel
-    Kernel -->|Return Value| UserApp
+    subgraph Registration["1. User Registration"]
+        Pass["User Plaintext Password: 'Secret123'"] --> SaltGen["Generate Cryptographically Secure Random Salt: 'x9#k2!Lq'"]
+        Pass & SaltGen --> HashFunc["Slow Cryptographic Hash (Argon2id / bcrypt)"]
+        HashFunc --> Digest["Hash Digest: '$argon2id$v=19$...$'"]
+        Digest & SaltGen --> DB["Store [Username, Salt, Hash] in Database (NEVER PLAINTEXT!)"]
+    end
+
+    subgraph Verification["2. Login Verification"]
+        InputPass["Login Attempt: 'Secret123'"] --> FetchSalt["Fetch stored Salt from DB"]
+        InputPass & FetchSalt --> ReHash["Run identical Hash Function"]
+        ReHash --> Compare{"Recomputed Hash == Stored Hash?"}
+        Compare -- Yes --> Grant["AUTHENTICATED"]
+        Compare -- No --> Deny["REJECT ACCESS"]
+    end
 ```
 
-### Key Principles & Mathematical Formulations
+### Why Salting is Crucial:
+1. **Identical Passwords Produce Different Hashes**: If Alice and Bob both choose `password123`, unique random salts ensure their database hashes look completely different.
+2. **Defeats Precomputed Rainbow Tables**: Attackers cannot look up precomputed hash tables because the salt must be included in the hash calculation.
+3. **Key Stretching**: Modern algorithms (Argon2, bcrypt, scrypt) deliberately consume CPU iterations and memory to make offline brute-force attacks computationally infeasible.
 
-When analyzing `authentication`, keep in mind the governing trade-offs:
-1. **Latency vs Throughput**: Maximizing resource throughput frequently increases average response latency.
-2. **Space vs Time Overhead**: Maintaining detailed metadata (e.g., inverted page tables or priority queues) incurs memory overhead to accelerate lookup and dispatch time.
-3. **Correctness Invariants**: Ensure safety (nothing bad happens) and liveness (eventually something good happens).
-
-## Common Pitfalls & Exam Tips
-
-> [!WARNING] Typical Student Mistakes
-> - Confusing physical memory addresses with logical (virtual) addresses.
-> - Overlooking the cost of context switching, translation lookaside buffer (TLB) flushes, and cache pollution.
-> - Assuming scheduling policies like SJF or Optimal page replacement can be implemented directly in general-purpose operating systems without future knowledge heuristics.
-
-### University Exam Focus Areas
-- Be prepared to derive step-by-step traces for sample workloads.
-- Pay attention to boundary conditions (e.g., initial head position, direction conventions, frame count changes, and tie-breaking rules).
-- Distinguish clearly between starvation (indefinite postponement) and deadlock (circular waiting where no progress is possible).
-
-## Practical Connections
-
-This architectural concept underlies modern enterprise operating systems including Linux, macOS, and Windows NT. You can observe the impact of these mechanisms using the **[Linux Lab](/labs/linux)** and by experimenting with related system parameters.
-
+## C. Multi-Factor Authentication (MFA)
+- True MFA requires credentials from **two or more distinct factors** (e.g., Password [Knowledge] + TOTP Authenticator Code [Possession]).
+- Presenting two things from the same factor (e.g., password + mother's maiden name) is **not** MFA; it is simply two knowledge-based checks.

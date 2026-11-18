@@ -442,7 +442,7 @@ export type SyncResult = SimulationResult<
 
 // ---------------------------------------------------------------- Quizzes
 
-export type QuestionType = "mcq" | "numerical";
+export type QuestionType = "mcq" | "numerical" | "true_false" | "short_answer" | "viva";
 export type DifficultyLevel = "beginner" | "intermediate" | "advanced";
 
 export interface QuizQuestionOut {
@@ -482,7 +482,9 @@ export type LinuxExperimentId =
   | "memory_stats"
   | "cpu_info"
   | "file_descriptors"
-  | "disk_usage";
+  | "disk_usage"
+  | "permissions_security"
+  | "system_kernel";
 
 export interface LinuxExperimentDescriptor {
   id: LinuxExperimentId;
@@ -502,4 +504,17 @@ export interface LinuxRunResult {
   execution_time_ms: number;
   parsed_data: Record<string, any>;
   notes: string[];
+}
+
+export interface TerminalExecResponse {
+  stdout: string;
+  stderr: string;
+  exit_code: number;
+  cwd: string;
+}
+
+export interface TerminalResetResponse {
+  message: string;
+  session_id: string;
+  cwd: string;
 }

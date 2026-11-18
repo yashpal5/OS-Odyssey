@@ -3,74 +3,200 @@
     "id": "u4-q01",
     "unit": 4,
     "topic_id": "file-allocation",
-    "type": "mcq",
-    "prompt": "Which file allocation method suffers from severe external fragmentation and requires files to declare their maximum size upon creation?",
-    "options": [
-      "Contiguous Allocation",
-      "Linked Allocation",
-      "Indexed Allocation",
-      "Multi-level Inode Allocation"
-    ],
-    "correct_answer": "Contiguous Allocation",
-    "explanation": "Contiguous allocation stores each file in a contiguous set of disk blocks. As files are created and deleted, free disk space becomes fragmented into unusable disjoint blocks (external fragmentation).",
+    "type": "numerical",
+    "prompt": "A UNIX inode has 12 direct block pointers, 1 single indirect, 1 double indirect, and 1 triple indirect pointer. Disk block size is 4 KB and each pointer is 4 bytes. How many block pointers fit in a single indirect block?",
+    "correct_answer": 1024.0,
+    "explanation": "Pointers per block = Block Size / Pointer Size = 4096 bytes / 4 bytes = 1024.0 pointers.",
     "difficulty": "beginner"
   },
   {
     "id": "u4-q02",
     "unit": 4,
-    "topic_id": "directory-structures",
-    "type": "mcq",
-    "prompt": "In an acyclic graph directory structure, what mechanism prevents dangling pointers when a shared file is deleted?",
-    "options": [
-      "Reference counting (hard link count) maintained in the file's inode metadata",
-      "Immediate recursive deletion of all parent directories",
-      "Moving the file to a hidden swap partition",
-      "Re-formatting the filesystem journal"
-    ],
-    "correct_answer": "Reference counting (hard link count) maintained in the file's inode metadata",
-    "explanation": "UNIX-style file systems maintain a reference count (link count) in the inode. Deleting a directory entry decrements the link count; the file blocks are deallocated only when the link count reaches zero and no open file handles remain.",
+    "topic_id": "free-space-management",
+    "type": "numerical",
+    "prompt": "A disk drive has a capacity of 2 Terabytes (2 * 2^40 bytes) and a block size of 4 Kilobytes (4 * 2^10 bytes). Calculate the memory required for a free-space bitmap in Megabytes (MB).",
+    "correct_answer": 64.0,
+    "explanation": "Total blocks = 2 TB / 4 KB = (2 * 2^40) / (4 * 2^10) = 2^41 / 2^12 = 2^29 blocks.\nEach block requires 1 bit -> Bitmap size = 2^29 bits.\nIn bytes = 2^29 / 8 = 2^29 / 2^3 = 2^26 bytes.\nIn Megabytes (MB) = 2^26 / 2^20 = 2^6 MB = 64.0 MB.",
     "difficulty": "intermediate"
   },
   {
     "id": "u4-q03",
     "unit": 4,
-    "topic_id": "protection",
+    "topic_id": "directory-structures",
     "type": "mcq",
-    "prompt": "In the Access Matrix model, what is a column-wise decomposition representing the set of domains authorized to access a specific object called?",
+    "prompt": "What happens when you delete the original target file that a Symbolic (Soft) Link points to?",
     "options": [
-      "Access Control List (ACL)",
-      "Capability List (C-List)",
-      "Lock and Key Table",
-      "Privilege Token Vector"
+      "The symbolic link becomes a dangling link pointing to a non-existent path.",
+      "The symbolic link is automatically deleted.",
+      "The data remains intact because the symbolic link retains an inode reference count.",
+      "The operating system raises a kernel panic."
     ],
-    "correct_answer": "Access Control List (ACL)",
-    "explanation": "Decomposing the Access Matrix by columns associates each object with an Access Control List (ACL), defining which domains/users can perform which operations on that object.",
+    "correct_answer": "The symbolic link becomes a dangling link pointing to a non-existent path.",
+    "explanation": "A symbolic link contains only a path string. It does not share the inode or increment the inode reference count. When the target file is deleted, the symlink remains, becoming a broken/dangling link.",
     "difficulty": "intermediate"
   },
   {
     "id": "u4-q04",
     "unit": 4,
-    "topic_id": "disk-reliability",
-    "type": "numerical",
-    "prompt": "A storage array consists of 5 disks of 1 TB each configured in RAID 5 (block-level striping with distributed parity). What is the usable storage capacity of this array in TB?",
-    "correct_answer": 4.0,
-    "explanation": "In RAID 5 with N disks, the equivalent capacity of 1 disk is dedicated to distributed parity. Usable capacity = (N - 1) * Capacity = (5 - 1) * 1 TB = 4.0 TB.",
-    "difficulty": "intermediate"
+    "topic_id": "file-allocation",
+    "type": "mcq",
+    "prompt": "Which file allocation method suffers from severe External Fragmentation and requires compaction or file size estimation before creation?",
+    "options": [
+      "Contiguous Allocation",
+      "Linked Allocation",
+      "Indexed Allocation",
+      "Inverted Allocation"
+    ],
+    "correct_answer": "Contiguous Allocation",
+    "explanation": "Contiguous allocation requires contiguous free blocks on disk. As files are created and deleted, free disk space is broken into small holes (external fragmentation), making it impossible to allocate space for large files even when total free space is sufficient.",
+    "difficulty": "beginner"
   },
   {
     "id": "u4-q05",
     "unit": 4,
+    "topic_id": "protection",
+    "type": "mcq",
+    "prompt": "In an Access Matrix model, which real-world implementation attaches the access rights directly to the Object (file) rather than to the Subject (user)?",
+    "options": [
+      "Access Control List (ACL)",
+      "Capability List (C-List)",
+      "Role Token Table",
+      "Ticket Granting Service"
+    ],
+    "correct_answer": "Access Control List (ACL)",
+    "explanation": "An Access Control List (ACL) decomposes the access matrix by column: each object has a list of domains and the operations each domain is permitted to perform (e.g. UNIX rwxr-xr--).",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u4-q06",
+    "unit": 4,
     "topic_id": "program-threats",
     "type": "mcq",
-    "prompt": "What security mechanism randomizes the memory addresses of the stack, heap, and shared libraries to prevent reliable exploitation of buffer overflow vulnerabilities?",
+    "prompt": "Which security vulnerability allows an attacker to overwrite the saved instruction return address on the call stack and redirect execution flow?",
     "options": [
-      "Address Space Layout Randomization (ASLR)",
-      "Translation Lookaside Buffer (TLB)",
-      "Cyclic Redundancy Check (CRC)",
-      "Static Inode Mapping"
+      "Stack Buffer Overflow",
+      "Denial of Service (DoS)",
+      "Port Scanning",
+      "Man-in-the-Middle (MitM)"
     ],
-    "correct_answer": "Address Space Layout Randomization (ASLR)",
-    "explanation": "ASLR arranges key data areas randomly within the address space of a process, making it difficult for an attacker to predict target memory addresses for Return-Oriented Programming (ROP) or shellcode execution.",
+    "correct_answer": "Stack Buffer Overflow",
+    "explanation": "A stack buffer overflow occurs when unchecked input writes past the boundary of a stack buffer, overwriting the saved frame pointer (EBP) and saved return address (EIP/RIP), redirecting CPU control flow to injected shellcode.",
     "difficulty": "intermediate"
+  },
+  {
+    "id": "u4-q07",
+    "unit": 4,
+    "topic_id": "authentication",
+    "type": "true_false",
+    "prompt": "Salting passwords protects against precomputed Rainbow Table attacks because each user's password is combined with a unique cryptographic random value before hashing.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct_answer": "True",
+    "explanation": "True. A salt is a random string concatenated with the password before hashing. Even if two users choose identical passwords, their stored hashes will differ completely, invalidating precomputed rainbow tables.",
+    "difficulty": "beginner"
+  },
+  {
+    "id": "u4-q08",
+    "unit": 4,
+    "topic_id": "system-threats",
+    "type": "mcq",
+    "prompt": "What is the primary difference between a Computer Virus and a Computer Worm?",
+    "options": [
+      "A worm self-propagates automatically across networks without user action; a virus requires a host file and human activation.",
+      "A virus is hardware-based; a worm is software-based.",
+      "A worm cannot replicate; a virus replicates infinitely.",
+      "A virus targets the kernel; a worm only infects user applications."
+    ],
+    "correct_answer": "A worm self-propagates automatically across networks without user action; a virus requires a host file and human activation.",
+    "explanation": "Viruses attach themselves to host executable files and require human execution to spread. Worms are standalone programs that actively scan networks and exploit remote vulnerabilities to replicate autonomously without user intervention.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u4-q09",
+    "unit": 4,
+    "topic_id": "filesystem-structure",
+    "type": "viva",
+    "prompt": "What is the role of the Virtual File System (VFS) in Linux? How does it support multiple file system types simultaneously?",
+    "options": [
+      "VFS defines standard kernel abstractions and function pointers (file_operations, inode_operations) that individual file system drivers implement.",
+      "VFS stores all files in RAM so the hard disk is never accessed.",
+      "VFS converts all file systems into FAT32.",
+      "VFS is a backup utility that copies files to the cloud."
+    ],
+    "correct_answer": "VFS defines standard kernel abstractions and function pointers (file_operations, inode_operations) that individual file system drivers implement.",
+    "explanation": "The Virtual File System (VFS) layer acts as an object-oriented abstraction within the kernel. It provides uniform system call interfaces (open, read, write) by dispatching calls through tables of function pointers that specific file system drivers (ext4, NTFS, NFS) implement.",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "u4-q10",
+    "unit": 4,
+    "topic_id": "intrusion-detection",
+    "type": "true_false",
+    "prompt": "Anomaly-based Intrusion Detection Systems (IDS) are capable of detecting previously unseen 'Zero-Day' attacks by flagging statistically significant deviations from a baseline profile.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct_answer": "True",
+    "explanation": "True. Unlike signature-based detection (which only catches known attack signatures), anomaly detection monitors behavioral baselines, allowing it to flag novel zero-day attacks, though at the cost of higher false-positive rates.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u4-q11",
+    "unit": 4,
+    "topic_id": "file-system-implementation",
+    "type": "numerical",
+    "prompt": "A Unix file system has 4 KB disk blocks and 4-byte block addresses. An inode contains 12 direct block pointers and 1 single indirect pointer. What is the MAXIMUM file size addressable using only direct and single indirect pointers (in KB)?",
+    "correct_answer": 4144.0,
+    "explanation": "Single indirect block contains (4096 bytes / 4 bytes per pointer) = 1024 block pointers. Total blocks = 12 direct + 1024 indirect = 1036 blocks. Each block is 4 KB. Total max size = 1036 * 4 KB = 4144.0 KB.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u4-q12",
+    "unit": 4,
+    "topic_id": "file-system-implementation",
+    "type": "numerical",
+    "prompt": "A disk partition of size 64 GB is formatted with a block size of 4 KB. A bitmap is used to track free disk blocks. How many Kilobytes (KB) are required to store the free space bitmap?",
+    "correct_answer": 2048.0,
+    "explanation": "Total blocks = 64 GB / 4 KB = (64 * 1024 * 1024 KB) / 4 KB = 16,777,216 blocks. Each block needs 1 bit in bitmap. Total bits = 16,777,216 bits = 2,097,152 bytes = 2048.0 KB (2 MB).",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u4-q13",
+    "unit": 4,
+    "topic_id": "mass-storage-structure",
+    "type": "numerical",
+    "prompt": "A RAID-5 array consists of 6 hard disk drives, each with a capacity of 2 TB. What is the USABLE storage capacity available for user data (in TB)?",
+    "correct_answer": 10.0,
+    "explanation": "In RAID 5 with N disks, the equivalent of 1 disk capacity is dedicated to distributed parity across strips. Usable capacity = (N - 1) * Capacity = (6 - 1) * 2 TB = 5 * 2 TB = 10.0 TB.",
+    "difficulty": "beginner"
+  },
+  {
+    "id": "u4-q14",
+    "unit": 4,
+    "topic_id": "file-system-implementation",
+    "type": "viva",
+    "prompt": "Explain the difference between a Hard Link and a Soft (Symbolic) Link in Unix/Linux file systems.",
+    "options": [
+      "A Hard Link points directly to the file Inode (shares the same inode number) and cannot span across filesystems; A Soft Link is a separate pointer file storing the pathname of the target and can cross filesystem boundaries.",
+      "A Hard link is read-only; A soft link is write-only.",
+      "A Hard link requires superuser sudo privileges; A soft link can be created by any user.",
+      "A Soft link has the same inode number as the original; A hard link gets a newly allocated inode."
+    ],
+    "correct_answer": "A Hard Link points directly to the file Inode (shares the same inode number) and cannot span across filesystems; A Soft Link is a separate pointer file storing the pathname of the target and can cross filesystem boundaries.",
+    "explanation": "Deleting the original target file breaks a symbolic link (dangling link), whereas a hard link keeps the file data alive until all hard links (link count in inode) drop to 0.",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "u4-q15",
+    "unit": 4,
+    "topic_id": "protection-and-security",
+    "type": "numerical",
+    "prompt": "In Unix file permissions, what is the octal permission representation for a file where the Owner has Read, Write, and Execute (rwx), Group has Read and Execute (r-x), and Others have Read only (r--)?",
+    "correct_answer": 754.0,
+    "explanation": "Owner: rwx = 4 + 2 + 1 = 7. Group: r-x = 4 + 0 + 1 = 5. Others: r-- = 4 + 0 + 0 = 4. Combined octal mode = 754.",
+    "difficulty": "beginner"
   }
 ]

@@ -1,0 +1,1198 @@
+--- PAGE 1 ---
+OPERATING SYSTEMS
+ENCS303 - UNIT 3 - PART I
+Virtual Memory
+CLASSROOM-REA
+DY NOTES
+Beginner-friendly notes covering Demand Paging and its performance, Page-Replacement Algorithms,
+Allocation of Frames, Thrashing, page-size considerations, and Demand Segmentation. Every major concept is
+explained using simple language, daily-life examples, technical examples, diagrams, exam points and step-by-step
+numericals.
+B.Tech Computer Science and Engineering
+Unit 3 scope: Part I - Virtual Memory only
+
+
+--- PAGE 2 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 1
+Learning Map. What You Will Learn
+ WHAT YOU WILL
+LEARN
+By the end of this part, students should be able to explain why virtual memory is required, trace a demand-paging
+page fault, calculate effective access time, simulate FIFO/Optimal/LRU replacement, allocate frames, explain
+thrashing and its control, discuss page-size trade-offs, and explain demand segmentation.
+Process virtual address space
+Virtual Memory / Page Table
+Physical RAM
+Secondary Storage / Swap
+ Teaching flow: Why Virtual Memory? -> Demand Paging -> Page Fault -> Performance -> Page Replacement -> Frame Allocation ->
+ Thrashing -> Page Size -> Demand Segmentation
+CONNECTION
+WITH PREVIOUS
+UNIT
+In Unit 2, memory management introduced logical vs physical addresses, swapping, contiguous allocation, paging
+and segmentation. Unit 3 now asks what happens when the entire process does not need to remain in RAM all the
+time.
+
+
+--- PAGE 3 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 2
+1. Virtual Memory - Basic Idea
+ DEFINITION
+Virtual Memory is a memory-management technique that allows a process to execute even when only part of its
+program/data is currently present in physical RAM. The remaining parts can stay on secondary storage until needed.
+IN SIMPLE WORDS
+A program may be larger than the currently available RAM. The OS keeps the currently needed parts in RAM and
+brings other parts only when the program actually uses them.
+Process virtual address space
+Virtual Memory / Page Table
+Physical RAM
+Secondary Storage / Swap
+ Virtual address space: the memory view seen by the process.
+ Physical memory: actual RAM frames.
+ Backing store: disk/SSD area holding pages that are not currently resident in RAM.
+
+
+--- PAGE 4 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 3
+2. Why Do We Need Virtual Memory?
+ DAILY-LIFE
+EXAMPLE
+Imagine preparing for an exam using 10 books, but your study table can hold only 3 books comfortably. You keep the
+3 books you are using now on the table and the remaining books on the shelf. When you need another book, you
+exchange it with one on the table. Table = RAM; shelf = disk; books/chapters = pages.
+TECHNICAL
+EXAMPLE
+A 6 GB application may have a large virtual address space even if only 1.5 GB of its pages are actively being used at
+a moment. The OS does not need to load every page into RAM immediately.
+ Allows programs larger than available free RAM to execute.
+ Improves memory utilization by loading only useful parts.
+ Allows more processes to remain active at the same time.
+ Provides each process a convenient large logical address space.
+IMPORTANT
+Virtual memory does not mean disk is as fast as RAM. Disk/SSD access is much slower. Good virtual-memory
+performance depends on keeping frequently used pages in RAM.
+
+
+--- PAGE 5 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 4
+3. Paging Refresher: Page, Frame and Page Table
+ Term
+Meaning
+Easy analogy
+Page
+Fixed-size block of virtual/logical memory.
+One chapter card from a book.
+Frame
+Fixed-size block of physical RAM; same size as a
+page.
+One slot on the study table.
+Page Table
+Maps virtual page numbers to physical frame numbers.
+Index telling which book is in which table slot.
+Resident Page
+A page currently present in RAM.
+Book currently on the table.
+TECHNICAL
+EXAMPLE
+If virtual page 5 is currently stored in physical frame 12, the page table records a mapping similar to Page 5 -> Frame
+12. If page 5 is not in RAM, its entry indicates that it is not currently resident.
+
+
+--- PAGE 6 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 5
+4. Principle of Locality
+ DEFINITION
+The principle of locality says that programs tend to access a relatively small set of instructions/data repeatedly for
+some period of time.
+DAILY-LIFE
+EXAMPLE
+During one lecture, you repeatedly use the same notebook, pen and textbook chapter. You do not need every book in
+the library on your desk. This is locality.
+TECHNICAL
+EXAMPLE
+A loop may repeatedly execute the same few instructions and access the same array region. Keeping those pages in
+RAM gives good performance.
+ Temporal locality: something used recently is likely to be used again soon.
+ Spatial locality: addresses near a recently used address are likely to be used soon.
+KEY POINT
+Virtual memory works well because most programs usually need only a small active portion of their address space at
+one time.
+
+
+--- PAGE 7 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 6
+5. Demand Paging
+ DEFINITION
+Demand Paging is a virtual-memory technique in which a page is loaded into RAM only when it is actually
+referenced. Pages are not loaded simply because the process has started.
+DAILY-LIFE
+EXAMPLE
+In a restaurant, instead of placing every possible dish on your table in advance, the waiter brings a dish only when
+you order it. Requested dish = demanded page.
+TECHNICAL
+EXAMPLE
+A program contains 100 pages, but during startup it touches only pages 0, 1, 7 and 8. Demand paging may load only
+those pages initially rather than all 100.
+CPU references
+ page
+Page table
+ check
+Page in RAM?
+Use page
+No
+Page fault
+Load from disk
+Update table
+Restart instruction
+Continue
+Yes
+
+
+--- PAGE 8 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 7
+6. Page Fault - What Is It?
+ DEFINITION
+A page fault occurs when a process references a valid virtual page that is not currently present in physical memory.
+DAILY-LIFE
+EXAMPLE
+You are studying and suddenly need Chapter 8, but that book is on the shelf rather than on your table. You pause,
+fetch the book, place it on the table, and then continue reading. That interruption is like a page fault.
+TECHNICAL
+EXAMPLE
+CPU executes an instruction that accesses virtual page 12. The page-table entry says page 12 is not resident.
+Hardware traps to the OS, which loads page 12 from disk into a frame and restarts the instruction.
+Reference page
+Not present
+Trap to OS
+Find free/victim frame
+Read page from disk
+Update page table
+Restart instruction
+
+
+--- PAGE 9 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 8
+7. Page-Fault Handling - Step by Step
+Step 1: CPU generates a memory reference.
+Step 2: MMU/page table discovers that the page is not present.
+Step 3: A trap transfers control to the operating system.
+Step 4: OS checks whether the memory reference is legal.
+Step 5: OS finds a free frame; if none is free, it chooses a victim page.
+Step 6: Required page is read from backing store into the selected frame.
+Step 7: Page-table entry is updated to show the new frame and present/valid state.
+Step 8: The interrupted instruction is restarted.
+IMPORTANT
+A page fault is much more expensive than a normal RAM access because it may require storage I/O. Therefore, even
+a small page-fault rate can strongly affect performance.
+
+
+--- PAGE 10 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 9
+8. Valid/Invalid or Present/Not-Present Information
+ IN SIMPLE WORDS
+The page table needs a way to tell the hardware whether a page is currently usable in RAM. Textbooks often
+describe a valid/invalid bit or present/not-present bit. Exact terminology varies by architecture.
+Status
+Meaning
+What happens on reference
+Present / Valid
+Page is currently resident and legal.
+Memory access proceeds using its frame mapping.
+Not present
+Page belongs to the process but is not currently in
+RAM.
+A page fault occurs; OS may load it.
+Illegal / outside address
+space
+Reference is not a valid address for the process.
+OS treats it as an invalid memory access rather than
+normal demand paging.
+COMMON
+CONFUSION
+“Not in RAM” and “illegal address” are not the same thing. A demanded page may be perfectly valid for the process
+but temporarily absent from RAM.
+
+
+--- PAGE 11 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 10
+9. Performance of Demand Paging
+Let:
+ p = page-fault probability (0 <= p <= 1)
+ ma = normal memory-access time
+ pf = average page-fault service time, including the assumed handling/restart cost for this formula
+Effective Access Time (EAT)
+ EAT = (1 - p) x ma + p x pf
+ MEANING
+Most references are ordinary RAM accesses. A small fraction p cause expensive page-fault service. EAT is the
+weighted average.
+WHY THIS
+MATTERS
+RAM access may take nanoseconds, while storage-based page-fault handling can take milliseconds. A millisecond is
+roughly a million nanoseconds, so page faults must be rare for good performance.
+
+
+--- PAGE 12 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 11
+10. Solved Numerical - Effective Access Time
+ GIVEN
+Memory access time = 100 ns
+Page-fault service time = 8 ms = 8,000,000 ns
+Page-fault rate p = 10^-6
+Step 1: Use EAT = (1 - p) x ma + p x pf
+ EAT = (1 - 0.000001) x 100 + 0.000001 x 8,000,000
+Step 2: Normal-access contribution = 0.999999 x 100 = 99.9999 ns
+Step 3: Page-fault contribution = 0.000001 x 8,000,000 = 8 ns
+ Final: EAT ~ 107.9999 ns ~ 108 ns
+ INTERPRETATION
+Even one page fault per one million memory references increases the average from 100 ns to about 108 ns under
+these assumptions.
+
+
+--- PAGE 13 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 12
+11. Why a Small Page-Fault Rate Still Matters
+ SECOND
+ILLUSTRATION
+Using the same 100 ns memory and 8 ms page-fault service time, let p = 10^-4 (one page fault per 10,000
+references).
+ EAT = (1 - 0.0001) x 100 + 0.0001 x 8,000,000
+ ~ 99.99 + 800 = 899.99 ns ~ 900 ns
+ KEY POINT
+The page-fault rate increased from 10^-6 to 10^-4, and the average access time became about nine times the original
+100 ns memory access. This is why the OS tries hard to keep the process’s useful pages resident.
+
+
+--- PAGE 14 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 13
+12. Why Page Replacement Is Needed
+ SITUATION
+A page fault occurs, but all physical frames are already occupied. The OS must make room for the demanded
+page.
+DAILY-LIFE
+EXAMPLE
+Your study table has three book slots, all occupied. You now need a fourth book from the shelf. You must first choose
+one existing book to return to the shelf. The chosen book is the victim.
+Page fault
+No free frame
+Choose victim page
+If dirty, write back
+Load needed page
+Update page table
+Restart
+PAGE-REPLACEM
+ENT ALGORITHM
+The rule used to decide which resident page should be removed when a new page must be loaded and no free
+frame is available.
+
+
+--- PAGE 15 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 14
+13. Page-Replacement Algorithms - Overview
+Page Replacement
+ Algorithms
+FIFO
+Oldest page
+Optimal
+Farthest future use
+LRU
+Least recent use
+Algorithm
+Decision rule
+Main idea
+FIFO
+Remove the page that entered memory earliest.
+Oldest loaded page leaves first.
+Optimal (OPT)
+Remove the page whose next use is farthest in the future.
+Best theoretical benchmark; future knowledge required.
+LRU
+Remove the page that has not been used for the longest
+time in the past.
+Recent past is used as a prediction of near future.
+
+
+--- PAGE 16 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 15
+14. FIFO - First-In, First-Out Page Replacement
+ DEFINITION
+FIFO replaces the page that has been in memory for the longest time.
+DAILY-LIFE
+EXAMPLE
+A queue of old magazines on a small table: when a new magazine must be placed and the table is full, remove the
+magazine that was placed there first.
+TECHNICAL IDEA
+Maintain the loaded pages in arrival order. On a page fault with full frames, evict the page at the front of the FIFO
+queue.
+ Very simple to understand and implement.
+ Does not consider how frequently or recently a page is used.
+ Can suffer from Belady’s anomaly: adding more frames can sometimes increase page faults.
+
+
+--- PAGE 17 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 16
+15. FIFO Numerical - Given
+ GIVEN
+Reference string: 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2
+Number of frames = 3
+Initially all frames are empty.
+Rule: On every fault, if frames are full, remove the page that entered memory earliest.
+First few references:
+ 7 -> fault -> frames [7, -, -]
+ 0 -> fault -> [7, 0, -]
+ 1 -> fault -> [7, 0, 1]
+ 2 -> fault; oldest page is 7 -> replace 7 -> [2, 0, 1]
+ 0 -> hit; no replacement.
+TEACHING TIP
+Tell students to maintain a small FIFO arrival queue. A hit does not change the FIFO arrival order.
+
+
+--- PAGE 18 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 17
+16. FIFO Numerical - Complete Trace
+Reference
+7
+0
+1
+2
+0
+3
+0
+4
+2
+3
+0
+3
+2
+Frame 1
+7
+7
+7
+2
+2
+2
+2
+4
+4
+4
+0
+0
+0
+Frame 2
+-
+0
+0
+0
+0
+3
+3
+3
+2
+2
+2
+2
+2
+Frame 3
+-
+-
+1
+1
+1
+1
+0
+0
+0
+3
+3
+3
+3
+Result
+F
+F
+F
+F
+H
+F
+F
+F
+F
+F
+F
+H
+H
+Total page faults = 10
+Total hits = 3
+ FINAL ANSWER
+For this reference string with 3 frames, FIFO produces 10 page faults and 3 hits.
+
+
+--- PAGE 19 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 18
+17. Belady’s Anomaly
+ DEFINITION
+Belady’s anomaly is the surprising situation in which increasing the number of page frames can cause more page
+faults for some page-reference strings under FIFO.
+DAILY-LIFE IDEA
+You might expect that a larger study table can never make book swapping worse. FIFO breaks this intuition for some
+access patterns because its replacement decisions depend only on arrival order, not usefulness.
+EXAM POINT
+Belady’s anomaly is associated with FIFO. Stack algorithms such as Optimal and LRU do not exhibit Belady’s
+anomaly.
+
+
+--- PAGE 20 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 19
+18. Optimal (OPT) Page Replacement
+ DEFINITION
+Optimal replacement removes the page whose next use is farthest in the future, or a page that will never be used
+again.
+DAILY-LIFE
+EXAMPLE
+Your study table is full. You know your exact study plan for the rest of the day. Remove the book you will need latest.
+That minimizes unnecessary swapping.
+TECHNICAL
+LIMITATION
+A real operating system normally does not know the exact future reference string. Therefore, OPT is mainly used as a
+theoretical best-case benchmark when evaluating other algorithms.
+
+
+--- PAGE 21 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 20
+19. Optimal Numerical - How to Choose the Victim
+ SAME GIVEN
+Reference string: 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2; frames = 3.
+At reference 2, frames contain 7, 0, 1. Look ahead in the future string:
+ Future: 0, 3, 0, 4, 2, 3, 0, 3, 2
+ Page 0 will be used soon.
+ Page 7 is never used again.
+ Page 1 is never used again.
+ So either 7 or 1 can be selected; the trace here chooses 7.
+RULE
+Do not ask “which page is oldest?” Ask “which resident page is needed farthest in the future?”
+
+
+--- PAGE 22 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 21
+20. Optimal Numerical - Complete Trace
+Reference
+7
+0
+1
+2
+0
+3
+0
+4
+2
+3
+0
+3
+2
+Frame 1
+7
+7
+7
+2
+2
+2
+2
+2
+2
+2
+2
+2
+2
+Frame 2
+-
+0
+0
+0
+0
+0
+0
+4
+4
+4
+0
+0
+0
+Frame 3
+-
+-
+1
+1
+1
+3
+3
+3
+3
+3
+3
+3
+3
+Result
+F
+F
+F
+F
+H
+F
+H
+F
+H
+H
+F
+H
+H
+Total page faults = 7
+Total hits = 6
+ FINAL ANSWER
+Optimal gives 7 page faults for this example, fewer than FIFO’s 10. For a fixed reference string and frame count, no
+other replacement rule can produce fewer faults than the true optimal policy.
+
+
+--- PAGE 23 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 22
+21. LRU - Least Recently Used
+ DEFINITION
+LRU replaces the page that has not been used for the longest time in the recent past.
+DAILY-LIFE
+EXAMPLE
+Your table is full of books. Remove the book you have not touched for the longest time. The idea is that recently used
+books are more likely to be needed again soon.
+TECHNICAL IDEA
+LRU tries to use recent history as a prediction of future behavior. Exact LRU can require hardware/software support
+to track recency.
+COMMON
+CONFUSION
+FIFO asks “Which page entered memory first?” LRU asks “Which page was used least recently?” These are different
+questions.
+
+
+--- PAGE 24 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 23
+22. LRU Numerical - How to Choose the Victim
+ SAME GIVEN
+Reference string: 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2; frames = 3.
+After 7, 0, 1, 2, 0, the frames are [2, 0, 1]. Now reference 3 causes a fault. Look backward:
+ Page 0 was just used at the previous reference.
+ Page 2 was used recently when it entered.
+ Page 1 was used longest ago.
+ Therefore LRU replaces page 1 with page 3.
+TEACHING TIP
+For handwritten numericals, students can write the most recent last-use position beside each resident page before
+choosing the victim.
+
+
+--- PAGE 25 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 24
+23. LRU Numerical - Complete Trace
+Reference
+7
+0
+1
+2
+0
+3
+0
+4
+2
+3
+0
+3
+2
+Frame 1
+7
+7
+7
+2
+2
+2
+2
+4
+4
+4
+0
+0
+0
+Frame 2
+-
+0
+0
+0
+0
+0
+0
+0
+0
+3
+3
+3
+3
+Frame 3
+-
+-
+1
+1
+1
+3
+3
+3
+2
+2
+2
+2
+2
+Result
+F
+F
+F
+F
+H
+F
+H
+F
+F
+F
+F
+H
+H
+Total page faults = 9
+Total hits = 4
+ FINAL ANSWER
+LRU gives 9 page faults and 4 hits for this example.
+
+
+--- PAGE 26 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 25
+24. FIFO vs Optimal vs LRU
+ Point
+FIFO
+Optimal
+LRU
+Victim rule
+Oldest loaded page
+Page used farthest in future
+Page least recently used in past
+Future knowledge
+Not needed
+Required exactly
+Not needed
+History tracking
+Arrival order
+Future reference string
+Recent-use information
+Page faults in our
+example
+10
+7
+9
+Main strength
+Very simple
+Minimum possible faults
+Good practical intuition
+Main weakness
+May remove useful pages; Belady
+anomaly
+Cannot be implemented exactly online
+Recency tracking overhead
+EXAM POINT
+When solving a numerical, always show the reference string, frame contents after every reference, Hit/Fault status,
+and final number of page faults.
+
+
+--- PAGE 27 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 26
+25. Allocation of Frames - Basic Idea
+ DEFINITION
+Frame allocation decides how many physical-memory frames each process receives. Replacement decides
+which page leaves a process’s assigned/available frame set when needed.
+DAILY-LIFE
+EXAMPLE
+A classroom has 30 computers and three student groups. The lab coordinator must decide how many computers
+each group receives. That is similar to frame allocation.
+TECHNICAL
+EXAMPLE
+If RAM has 100 usable frames and processes P1, P2 and P3 are active, the OS needs a policy for dividing those 100
+frames among them.
+
+
+--- PAGE 28 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 27
+26. Equal Allocation
+ IDEA
+Give approximately the same number of frames to each process.
+EXAMPLE
+Suppose 90 frames are available for 3 processes. Equal allocation gives approximately:
+P1 = 30, P2 = 30, P3 = 30 frames.
+ADVANTAGE
+Very simple and easy to implement.
+LIMITATION
+A small process and a very large process receive the same number of frames, which may not match their memory
+needs.
+
+
+--- PAGE 29 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 28
+27. Proportional Allocation - Solved Example
+ GIVEN
+100 frames are available for user processes.
+P1 size = 10 pages, P2 size = 20 pages, P3 size = 20 pages.
+Total process size = 50 pages.
+Proportional allocation formula:
+ Frames for Pi = (size of Pi / total size) x available frames
+P1 = (10/50) x 100 = 20 frames
+P2 = (20/50) x 100 = 40 frames
+P3 = (20/50) x 100 = 40 frames
+FINAL
+Allocation = 20 : 40 : 40. Larger processes receive more frames.
+
+
+--- PAGE 30 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 29
+28. Priority Allocation
+ IDEA
+Frames may be allocated partly according to process priority. A higher-priority process may be given more memory
+resources than a lower-priority process.
+DAILY-LIFE
+EXAMPLE
+In a hospital emergency department, critical patients receive resources before routine cases. Priority allocation uses
+a similar idea for important processes.
+TECHNICAL
+EXAMPLE
+An interactive foreground service may be assigned enough frames to protect responsiveness, while a low-priority
+background batch job receives fewer frames.
+IMPORTANT
+Priority allocation does not mean low-priority processes should receive zero frames. Each process still needs a viable
+minimum working set to make progress.
+
+
+--- PAGE 31 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 30
+29. Global vs Local Page Replacement
+ Point
+Global Replacement
+Local Replacement
+Victim selection
+A process may replace a page belonging to another
+process.
+A process chooses a victim only from its own allocated
+frames.
+Flexibility
+High; frame distribution changes dynamically.
+More controlled and isolated.
+Interference
+One process can affect another’s frame count.
+Less cross-process interference.
+Easy analogy
+Any student may take any free/replaceable lab seat.
+Each group may rearrange only its own assigned
+seats.
+KEY POINT
+Global/local replacement and frame-allocation policy strongly influence page-fault behavior and thrashing.
+
+
+--- PAGE 32 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 31
+30. Thrashing - What Is It?
+ DEFINITION
+Thrashing is a condition in which the system spends a very large amount of time paging (handling page faults and
+moving pages) instead of doing useful CPU work.
+DAILY-LIFE
+EXAMPLE
+Your study table is so small that every few seconds you return one book to the shelf and fetch another. You spend
+more time moving books than studying. That is thrashing.
+TECHNICAL
+EXAMPLE
+A process has too few frames for its active pages. It faults for page A, replaces B; soon needs B, replaces C; soon
+needs C again. Disk I/O dominates execution time.
+
+
+--- PAGE 33 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 32
+31. How Thrashing Develops
+Too many processes
+Too few frames per process
+High page-fault rate
+More disk I/O
+CPU waits / utilization falls
+OS may admit more work
+Even more page faults
+MAIN CAUSE
+The active memory demand of running processes is larger than the frames effectively available to them. Their useful
+pages keep evicting one another.
+SYMPTOMS
+Very high page-fault rate, heavy storage I/O, low CPU utilization, poor response time, and little useful progress.
+
+
+--- PAGE 34 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 33
+32. Working-Set Idea
+ DEFINITION
+The working set of a process is the set of pages it has used in a recent window of references. It approximates the
+pages currently important to that process.
+Recent page-reference window (Delta = 5 references)
+2
+3
+2
+1
+5
+2
+4
+5
+Working set = distinct pages in recent window = {1, 5, 2, 4}
+DAILY-LIFE
+EXAMPLE
+Your working set for today’s OS lecture may be your OS notebook, Unit 3 PDF, pen and calculator. Books from
+unrelated subjects are not part of the current working set.
+THRASHING
+CONTROL
+If a process receives enough frames to hold its active working set, its page-fault rate usually falls. If total working sets
+exceed RAM, the OS may need to reduce the degree of multiprogramming.
+
+
+--- PAGE 35 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 34
+33. Page-Fault Frequency (PFF) Control
+ IDEA
+Page-Fault Frequency control observes how often a process faults and adjusts its frame allocation.
+ If page-fault rate is too high -> process likely needs more frames.
+ If page-fault rate is very low -> some frames may potentially be reassigned.
+ If enough frames are not available for high-fault processes -> suspend/reduce some workload to prevent system-wide thrashing.
+DAILY-LIFE
+EXAMPLE
+If one student keeps walking to the library shelf every minute, give that student a larger table. If another student has
+many unused table slots, some space could be reassigned.
+
+
+--- PAGE 36 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 35
+34. Page Size - Why Does It Matter?
+ IDEA
+Page size is a design choice with trade-offs. There is no single page size that is best for every workload.
+Smaller pages
+Larger pages
+Less internal fragmentation on average.
+Potentially more unused data inside the final page (internal
+fragmentation).
+More page-table entries are required.
+Fewer page-table entries are required.
+Can match fine-grained locality better.
+Each I/O transfer brings more contiguous data.
+More mapping/TLB pressure for same address-space size.
+Can improve TLB reach because one entry covers more bytes.
+EASY ANALOGY
+Packing items into boxes: tiny boxes waste less space inside each box but require many labels; huge boxes need
+fewer labels but may contain more unused space.
+
+
+--- PAGE 37 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 36
+35. Other Virtual-Memory Considerations
+ Consideration
+Simple meaning
+Page-table overhead
+More virtual pages generally mean more page-table entries and memory overhead.
+TLB reach
+Larger pages allow a fixed number of TLB entries to cover a larger memory region.
+I/O efficiency
+Larger transfers can be efficient for sequential disk/SSD access, but may fetch data that is never used.
+Internal fragmentation
+The last page of an allocation may be partly unused.
+Locality
+Page size should work reasonably with the spatial locality of applications.
+Workload characteristics
+Databases, scientific applications and general desktop workloads may prefer different trade-offs.
+
+
+--- PAGE 38 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 37
+36. Demand Segmentation
+ DEFINITION
+Demand Segmentation extends the “load only when needed” idea to logical segments. A segment is brought into
+memory when the process first needs it, rather than loading every segment in advance.
+Program segments (logical view)
+Code
+Data
+Heap
+Stack
+Physical memory / backing store
+Code segment
+loaded in RAM
+Data segment
+loaded in RAM
+Heap segment
+not yet loaded
+Stack segment
+loaded in RAM
+DAILY-LIFE
+EXAMPLE
+A course has separate folders for lectures, labs, assignments and projects. You bring a complete folder to your desk
+only when that activity begins. Each folder is like a segment.
+
+
+--- PAGE 39 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 38
+37. Demand Paging vs Demand Segmentation
+ Point
+Demand Paging
+Demand Segmentation
+Unit loaded
+Fixed-size page
+Variable-size logical segment
+Programmer view
+Usually transparent fixed blocks
+Matches logical units such as code/data/stack modules
+Fault
+Page fault when required page is absent
+Segment-related fault when required segment is absent
+Fragmentation
+tendency
+Internal fragmentation may occur
+External fragmentation may be a concern in pure
+segmentation
+Basic idea
+Load page only on reference
+Load segment only on reference
+KEY POINT
+Both techniques avoid loading everything at process start. The main difference is the unit of memory management:
+fixed-size pages versus logical variable-size segments.
+
+
+--- PAGE 40 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 39
+38. Complete Virtual-Memory Story
+Teach this chain to connect the whole chapter:
+Process generates virtual address -> page table/MMU checks mapping -> if page is present, access RAM -> if absent, page fault -> OS
+loads page -> if no free frame, run replacement algorithm -> update page table -> restart instruction.
+CPU references
+ page
+Page table
+ check
+Page in RAM?
+Use page
+No
+Page fault
+Load from disk
+Update table
+Restart instruction
+Continue
+Yes
+THEN ASK
+If faults become too frequent, what happens? -> Thrashing. How can OS react? -> better frame allocation,
+working-set/PFF ideas, or reducing active workload.
+
+
+--- PAGE 41 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 40
+39. Important Formula and Numerical Checklist
+ EFFECTIVE
+ACCESS TIME
+EAT = (1 - p) x normal memory-access time + p x page-fault service time
+Always convert all time units to the same unit before calculation.
+PAGE-REPLACEM
+ENT NUMERICAL
+1. Write reference string.
+2. Draw given number of frames.
+3. Process references left to right.
+4. Mark Hit/Fault at each step.
+5. On a full-frame fault, apply the exact victim rule.
+6. Count total faults and hits.
+7. Do not change replacement order on a hit unless the chosen algorithm requires recency updates (LRU does).
+
+
+--- PAGE 42 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 41
+40. Common Mistakes Students Make
+ Common mistake
+Correct idea
+“Virtual memory means RAM becomes
+larger physically.”
+No. It gives a larger virtual address-space illusion by keeping only needed parts in RAM.
+“Every absent page is an illegal address.”
+No. A valid demanded page can be absent and cause a normal page fault.
+“Page fault is always an error.”
+No. In demand paging it is an expected event handled by the OS.
+“FIFO and LRU are almost the same.”
+FIFO uses load time; LRU uses last-use time.
+“Optimal can be implemented exactly by a
+normal OS.”
+Not generally; exact future references are unknown.
+“More processes always improve CPU use.”
+Too much memory pressure can cause thrashing and reduce useful CPU work.
+“Larger pages are always better.”
+Page size has multiple trade-offs.
+
+
+--- PAGE 43 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 42
+41. Quick Recap
+ Virtual memory allows partial residency of a process in RAM.
+ Demand paging loads a page only when referenced.
+ An absent required page causes a page fault.
+ Page faults are expensive because storage I/O may be needed.
+ FIFO replaces the oldest loaded page.
+ Optimal replaces the page needed farthest in the future.
+ LRU replaces the least recently used page.
+ Frame allocation decides how RAM frames are divided among processes.
+ Thrashing means paging dominates useful execution.
+ Working-set/PFF ideas help control thrashing.
+ Page size involves fragmentation, page-table, TLB and I/O trade-offs.
+ Demand segmentation loads logical segments only when needed.
+
+
+--- PAGE 44 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 43
+42. Check Your Understanding
+ 1. Define virtual memory in simple words and give one daily-life analogy.
+2. Why can demand paging improve memory utilization?
+3. What exactly causes a page fault?
+4. List the major steps performed by the OS after a page fault.
+5. Why is page-fault service time much larger than ordinary memory access?
+6. Differentiate FIFO, Optimal and LRU replacement.
+7. What is Belady’s anomaly?
+8. Explain equal, proportional and priority frame allocation.
+9. Differentiate global and local replacement.
+10. What is thrashing? State two symptoms.
+11. Explain working set and page-fault frequency at a basic level.
+12. State four page-size trade-offs.
+13. Differentiate demand paging and demand segmentation.
+
+
+--- PAGE 45 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 44
+43. Practice Numericals
+Q1 - EAT: Memory access = 120 ns, page-fault service time = 6 ms, page-fault probability = 2 x 10^-6. Find EAT. State your unit
+conversions.
+Q2 - FIFO: Reference string 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 with 3 frames. Draw the complete frame trace and count page faults.
+Q3 - LRU: Solve the same reference string using LRU and compare the fault count with FIFO.
+Q4 - Optimal: Solve the same reference string using Optimal replacement. Explain each victim choice.
+Q5 - Frame Allocation: 150 user frames are available. P1 has 30 pages, P2 has 45 pages, and P3 has 75 pages. Allocate frames
+proportionally.
+ANSWER-CHECK
+GUIDANCE
+Students should show every intermediate step. For replacement questions, marks should not be awarded only for the
+final fault count if the frame trace is missing.
+
+
+--- PAGE 46 ---
+ENCS303 - Operating Systems | Unit 3 - Part I
+Virtual Memory
+Page 45
+44. Unit 3 - Part I at a Glance
+Page Replacement
+ Algorithms
+FIFO
+Oldest page
+Optimal
+Farthest future use
+LRU
+Least recent use
+Topic
+One-line memory point
+Virtual Memory
+Keep only needed parts in RAM; rest can remain on storage.
+Demand Paging
+Bring a page only when it is referenced.
+Page Fault
+Required valid page is currently absent from RAM.
+Page Replacement
+Choose a victim when no free frame exists.
+Frame Allocation
+Decide how many frames each process gets.
+Thrashing
+Too many faults; system spends time paging instead of computing.
+Page Size
+Trade-off among fragmentation, tables/TLB and I/O.
+Demand Segmentation
+Bring a logical segment only when needed.
+NEXT PART
+Unit 3 - Part II will move to Device Management: dedicated/shared/virtual devices, buffering, independent device
+operation and device allocation considerations.

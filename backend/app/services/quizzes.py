@@ -43,7 +43,8 @@ def get_quiz_questions(
     unit: int | None = None,
     topic_id: str | None = None,
     difficulty: DifficultyLevel | None = None,
-    limit: int = 20,
+    question_type: QuestionType | None = None,
+    limit: int = 50,
 ) -> list[QuizQuestionOut]:
     all_qs = _load_all_questions()
     filtered: list[dict[str, Any]] = []
@@ -55,22 +56,33 @@ def get_quiz_questions(
             continue
         if difficulty is not None and q.get("difficulty") != difficulty:
             continue
+        if question_type is not None and q.get("type") != question_type:
+            continue
         filtered.append(q)
 
     # Convert to public question schema (hide correct_answer & explanation)
     res: list[QuizQuestionOut] = []
     for q in filtered[:limit]:
-        res.append(
-            QuizQuestionOut(
-                id=q["id"],
-                unit=q["unit"],
-                topic_id=q["topic_id"],
-                type=q["type"],
-                prompt=q["prompt"],
-                options=q.get("options"),
-                difficulty=q["difficulty"],
+        try:
+            q_type = q.get("type", "mcq")
+            # Fallback options for true_false if omitted
+            options = q.get("options")
+            if q_type == "true_false" and not options:
+                options = ["True", "False"]
+
+            res.append(
+                QuizQuestionOut(
+                    id=str(q["id"]),
+                    unit=int(q["unit"]),
+                    topic_id=str(q.get("topic_id", "")),
+                    type=q_type,
+                    prompt=str(q["prompt"]),
+                    options=options,
+                    difficulty=q.get("difficulty", "intermediate"),
+                )
             )
-        )
+        except Exception:
+            continue
     return res
 
 
@@ -78,6 +90,7 @@ def grade_quiz(submissions: list[QuizSubmission]) -> QuizGradeResult:
     all_qs = {q["id"]: q for q in _load_all_questions()}
     grading_results: list[QuestionGradingResult] = []
     correct_count = 0
+    import re
 
     for sub in submissions:
         qid = sub.question_id
@@ -94,13 +107,19 @@ def grade_quiz(submissions: list[QuizSubmission]) -> QuizGradeResult:
         q_type = q_data.get("type", "mcq")
 
         is_correct = False
-        if q_type == "mcq":
+        if q_type in ("mcq", "true_false", "viva", "short_answer"):
             is_correct = str(user_ans).strip().lower() == str(correct_ans).strip().lower()
         else:  # numerical
             try:
-                val_u = float(user_ans)
-                val_c = float(correct_ans)
-                is_correct = abs(val_u - val_c) <= 0.05
+                # Clean strings if student typed units like '17 ms' or '$14' or '17.0'
+                cleaned_u = re.sub(r"[^\d.-]", "", str(user_ans))
+                cleaned_c = re.sub(r"[^\d.-]", "", str(correct_ans))
+                val_u = float(cleaned_u)
+                val_c = float(cleaned_c)
+                # Allow 0.15 absolute tolerance or 2% relative tolerance
+                is_correct = abs(val_u - val_c) <= 0.15 or (
+                    abs(val_c) > 0 and abs(val_u - val_c) / abs(val_c) <= 0.02
+                )
             except (ValueError, TypeError):
                 is_correct = False
 

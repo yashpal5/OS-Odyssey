@@ -1,0 +1,687 @@
+--- PAGE 1 ---
+OPERATING SYSTEMS
+ENCS303 - UNIT 2 - PART II
+Inter-Process Communication and Synchronization
+Beginner-friendly classroom notes: IPC background, race conditions, Critical-Section Problem, mu-
+tual exclusion, synchronization hardware, mutex locks, semaphores, Producer-Consumer, Readers-
+Writers, Dining Philosophers, critical regions, monitors, and message passing - explained with
+simple language, diagrams, real-life examples, technical examples, and step-by-step traces.
+B.Tech Computer Science and Engineering
+Unit 2 scope: Part II
+
+--- PAGE 2 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+Part II Learning Map
+WHAT YOU WILL LEARN
+By the end of this part, you should be able to:
+• explain why processes and threads need communication and synchro-
+nization;
+• explain race condition and the Critical-Section Problem;
+• state mutual exclusion, progress, and bounded waiting requirements;
+• explain basic hardware support such as atomic instructions;
+• use mutex locks and semaphores conceptually;
+• explain Producer-Consumer, Readers-Writers, and Dining Philoso-
+phers;
+• explain critical regions, monitors, and message passing;
+• distinguish communication from synchronization.
+Why Processes
+Cooperate IPC Race Condition Critical Section
+Mutex /
+Semaphores
+Classical
+Problems
+Monitors /
+Message Passing
+Figure 1: Learning sequence for Unit 2 - Part II.
+IMPORTANT
+Connection with Part I: Threads allow multiple execution paths. Part II asks the next question:If multiple processes or threads work at the
+same time, how do they exchange data safely and avoid interfering with each other?
+Page 1 of 33
+
+--- PAGE 3 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+1. Background - Why Do Processes Need to Cooperate?
+DEFINITION
+A cooperating processis a process that can affect or be affected by another process executing in the system.
+IN SIMPLE WORDS
+Sometimes one process cannot complete useful work alone. It may need data from another process, may share a resource, or may divide a larger
+task with other processes.
+Why cooperation is useful
+• Information sharing: several processes may need the same data.
+• Computation speed-up: a task may be divided into smaller activi-
+ties.
+• Modularity: a system can be designed as separate cooperating com-
+ponents.
+• Convenience: users may run connected activities at the same time.
+DAILY-LIFE EXAMPLE
+A restaurant has an order-taker, cook, and delivery person. They per-
+form different jobs, but all must cooperate to complete one customer
+order.
+TECHNICAL EXAMPLE
+A web browser process may communicate with helper processes or
+system services. One component obtains network data, another renders
+content, and another handles user interaction. Cooperation lets the
+complete application work smoothly.
+Process A
+Produces Data
+Shared Work /
+Communication
+Process B
+Uses Data
+Figure 2: Cooperating processes exchange information or coordinate work.
+KEY POINT
+Cooperation creates a new problem: if two activities access shared data at the wrong time, the final result may become incorrect. This is why
+synchronization is required.
+Page 2 of 33
+
+--- PAGE 4 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+2. IPC - Inter-Process Communication
+DEFINITION
+IPC - Inter-Process Communicationmeans mechanisms that allow processes to exchange data and coordinate their actions.
+IN SIMPLE WORDS
+IPC is like a communication system between separate processes. The processes may share a memory area or send messages to each other.
+IPC
+Shared Memory Message Passing
+Pipes / Queues
+(examples)
+Sockets
+(example)
+Figure 3: Common IPC ideas. Unit 2 mainly focuses on shared memory and message passing concepts.
+Shared-Memory Model
+Two or more processes access a common memory region.
+• Fast after setup because processes can read/write shared data directly.
+• Requires careful synchronization.
+Message-Passing Model
+Processes use operations such assend and receive.
+• Easier separation between processes.
+• Useful when processes are on different machines or should not share
+memory directly.
+Page 3 of 33
+
+--- PAGE 5 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+3. Shared Memory vs Message Passing
+Point Shared Memory Message Passing
+Basic idea Processes communicate through a common memory area Processes exchange explicit messages
+Data movement Direct reads/writes after shared region is established Data is transferred using send/receive operations
+Synchronization Very important because multiple processes may touch the
+same data
+Often integrated with communication operations, but co-
+ordination is still needed
+Speed idea Can be very efficient on one machine May involve more OS/runtime work
+Separation Processes share a region of memory Processes can remain more isolated
+Typical use High-speed local cooperation Local or distributed communication
+REAL-LIFE ANALOGY
+Shared memory: Two teachers write on the same whiteboard. Both can immediately see the current content, but they must coordinate so they
+do not overwrite each other’s work.
+Message passing: The teachers exchange written notes. Each message is intentionally sent and received.
+EXAM POINT
+A common exam question is: “Differentiate Shared Memory and Message Passing.” Write the basic idea, speed/overhead concept, synchronization
+need, and one example for each.
+Page 4 of 33
+
+--- PAGE 6 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+4. Race Condition
+DEFINITION
+A Race Conditionoccurs when multiple threads/processes access shared data concurrently and the final result depends on the exact order in
+which their operations occur.
+IN SIMPLE WORDS
+The processes are “racing” to read and update the same data. A different timing order can produce a different result.
+Step-by-Step Example - Shared Counter
+Suppose shared variablecount = 5. Two threads both executecount = count + 1 .
+Step Thread T1 Thread T2 Shared count
+1 Reads count = 5 - 5
+2 - Reads count = 5 5
+3 Calculates 6 - 5
+4 - Calculates 6 5
+5 Writes 6 - 6
+6 - Writes 6 6
+Expected result after two increments =7. Actual result here =6. One update is lost.
+DAILY-LIFE EXAMPLE
+Two clerks read a bank account balance of Rs. 1000 at nearly the same time and both update it without coordination. One update may overwrite
+the other.
+KEY POINT
+The problem is not that both threads exist. The problem is uncontrolled access toshared mutable data.
+Page 5 of 33
+
+--- PAGE 7 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+5. Critical Section
+DEFINITION
+A Critical Sectionis the part of a program where shared data or a shared resource is accessed or modified and therefore must be protected from
+unsafe simultaneous access.
+Entry Section
+Ask Permission
+Critical Section
+Access Shared Data
+Exit Section
+Release Permission
+Remainder Section
+Other Work
+Figure 4: General structure around a critical section.
+Simple pseudocode
+repeat forever:
+entry section
+critical section
+exit section
+remainder section
+TECHNICAL EXAMPLE
+Updating a shared bank balance, modifying a shared queue, or incrementing a common counter are typical critical-section activities.
+Page 6 of 33
+
+--- PAGE 8 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+6. Critical-Section Problem
+IN SIMPLE WORDS
+The Critical-Section Problem asks us to design a rule so that cooperating processes can safely enter and leave their critical sections.
+Correct
+Solution
+Mutual Exclusion
+Progress Bounded Waiting
+Figure 5: Three classic requirements of a correct critical-section solution.
+Requirement Meaning in simple words
+1. Mutual Exclusion At most one process at a time can be inside the critical section for the same protected resource.
+2. Progress If the critical section is free and some processes want to enter, the choice of the next entrant should not be postponed
+forever unnecessarily.
+3. Bounded Waiting After a process requests entry, there should be a limit on how many times other processes may enter before it gets its
+turn.
+DAILY-LIFE ANALOGY
+A single-person washroom with one key: only one user enters at a time (mutual exclusion), a waiting user should eventually get the key (bounded
+waiting), and an empty washroom should not remain unusable while someone is waiting (progress).
+Page 7 of 33
+
+--- PAGE 9 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+7. Mutual Exclusion - The Core Idea
+DEFINITION
+Mutual Exclusionmeans only one execution activity at a time is allowed inside a particular protected critical section.
+IN SIMPLE WORDS
+Imagine a shared resource has one logical key. Before entering, a thread must obtain the key. After finishing, it returns the key.
+Thread T1
+Thread T2
+Protected
+Critical Section
+If T1 is already inside, T2
+must wait until T1 exits.
+Figure 6: Mutual exclusion prevents simultaneous entry.
+COMMON CONFUSION
+Mutual exclusion does not mean only one thread can exist. Many threads can run, but only one may access a specific protected critical section at a
+time.
+Page 8 of 33
+
+--- PAGE 10 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+8. Synchronization Hardware - Why Atomic Operations Matter
+IN SIMPLE WORDS
+A lock itself must be updated safely. If two CPUs can both “take the lock” at exactly the same time, the lock is useless. Therefore operating
+systems useatomic operationssupported by hardware.
+DEFINITION
+An atomic operationcompletes as one indivisible action from the viewpoint of other processors/threads. It cannot be observed half-completed.
+Examples of hardware support
+• Test-and-Set: reads a lock value and sets it in one atomic action.
+• Compare-and-Swap (CAS):changes a value only if it still equals an expected old value.
+• Interrupt disabling:historically useful in limited kernel situations on a single processor, but not a general user-level solution for multiprocessor
+systems.
+// Conceptual Test-and-Set idea
+while (TestAndSet(lock) == true)
+; // wait
+// critical section
+lock = false;
+KEY POINT
+You do not need to memorize machine instructions. Understand the purpose: hardware gives the OS a reliable primitive from which locks and
+synchronization tools can be built.
+Page 9 of 33
+
+--- PAGE 11 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+9. Busy Waiting and Spinlocks
+DEFINITION
+Busy Waitingmeans a waiting thread repeatedly checks a condition instead of sleeping.
+IN SIMPLE WORDS
+The thread keeps asking: “Is the lock free now? Is it free now?” This uses CPU time while waiting.
+Check Lock Lock Busy? Enter Critical Section No
+Yes: keep checking
+Figure 7: Busy waiting repeatedly checks the lock.
+SPINLOCK
+A spinlock is a lock where a waiting thread spins (busy-waits) until the lock becomes available.
+IMPORTANT
+Spinlocks can be useful when the expected wait is extremely short, especially inside kernels. For long waits, sleeping/blocking is usually more
+efficient.
+Page 10 of 33
+
+--- PAGE 12 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+10. Mutex Lock
+DEFINITION
+Mutex - Mutual Exclusion Lock:a synchronization tool used to allow only one thread/process at a time to access a protected resource.
+IN SIMPLE WORDS
+Before entering the critical section, calllock/acquire. After leaving, callunlock/release.
+lock(mutex);
+// critical section
+update shared data;
+unlock(mutex);
+REAL-LIFE EXAMPLE
+One laboratory has one physical key. A student takes the key, uses the lab, and returns it. The next student can enter only after the key is returned.
+TECHNICAL EXAMPLE
+Two threads update the same shared linked list. A mutex protects insertion/removal so the internal links do not become inconsistent.
+EXAM POINT
+Mutex = ownership-style lock for mutual exclusion. Semaphore is a more general signaling/counting primitive. They are related but not identical.
+Page 11 of 33
+
+--- PAGE 13 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+11. Semaphore - Basic Idea
+DEFINITION
+A Semaphore is an integer-based synchronization primitive accessed only through atomic operations usually calledwait and signal.
+IN SIMPLE WORDS
+Think of a semaphore as a controlled counter representing available permission/resources.
+wait(S)
+Request / Decrease
+Protected Resource
+or Permission
+signal(S)
+Release / Increase
+Figure 8: Conceptual semaphore flow.
+Two common types
+BINARY SEMAPHORE
+Value conceptually behaves like 0/1. It can be used for mutual
+exclusion or signaling.
+COUNTING SEMAPHORE
+Value represents multiple available instances of a resource.
+Page 12 of 33
+
+--- PAGE 14 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+12. Semaphore Operations - wait() and signal()
+Conceptual meaning
+• wait(S): request permission/resource. If unavailable, the process may need to wait.
+• signal(S): release permission/resource and potentially wake a waiting process.
+wait(S):
+atomically request/decrease available permission
+if permission is unavailable, wait according to implementation
+signal(S):
+atomically release/increase permission
+allow a waiting activity to proceed if appropriate
+IMPORTANT
+Textbooks often useP() / V() or down() / up() for the same basic idea. Your main understanding should be request/wait and release/signal.
+Mini Trace - Counting Semaphore
+Suppose S = 3, representing three identical printers.
+Event Operation New S
+Process A gets printer wait(S) 2
+Process B gets printer wait(S) 1
+Process C gets printer wait(S) 0
+Process D requests printer wait(S) must wait
+Process B releases printer signal(S) permission becomes available
+Page 13 of 33
+
+--- PAGE 15 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+13. Binary Semaphore vs Counting Semaphore vs Mutex
+Point Mutex Binary Semaphore Counting Semaphore
+Main idea Exclusive ownership of a protected re-
+source
+0/1 permission or signaling Count of multiple available resources
+Typical use Protect one critical section Mutual exclusion or event signaling Manage N identical resources
+Value Locked/unlocked concept 0 or 1 concept 0 to N (conceptually)
+Ownership Usually unlocked by owner thread Not necessarily ownership-based Not ownership-based
+Example Protect shared list Signal “data ready” 5 database connections
+COMMON CONFUSION
+Do not write “binary semaphore and mutex are always exactly the same.” Their behavior can look similar for mutual exclusion, but mutexes
+normally have ownership semantics while semaphores are general signaling/counting mechanisms.
+Page 14 of 33
+
+--- PAGE 16 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+14. Producer-Consumer Problem - Concept
+DEFINITION
+The Producer-Consumer Problemmodels producers that place items into a shared buffer and consumers that remove items from it.
+IN SIMPLE WORDS
+We must prevent three problems: producer inserting into a full buffer, consumer removing from an empty buffer, and producer/consumer corrupting
+the buffer by changing it simultaneously.
+Producer Bounded Buffer [ ][ ][ ][ ] Consumerinsert remove
+Figure 9: Producer inserts items; consumer removes them from a shared buffer.
+REAL-LIFE EXAMPLE
+A bakery produces bread trays and a delivery worker removes trays for delivery. If storage is full, production must wait. If storage is empty, delivery
+must wait.
+Page 15 of 33
+
+--- PAGE 17 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+15. Producer-Consumer with Semaphores - Step by Step
+For a buffer of sizeN, use:
+• empty = N: number of empty slots.
+• full = 0: number of filled slots.
+• mutex = 1: protects the buffer update.
+Producer
+produce item
+wait(empty)
+wait(mutex)
+insert item into buffer
+signal(mutex)
+signal(full)
+Consumer
+wait(full)
+wait(mutex)
+remove item from buffer
+signal(mutex)
+signal(empty)
+consume item
+Trace for N = 3
+Initially: empty = 3, f ull = 0.
+Action empty full
+Producer inserts item A 2 1
+Producer inserts item B 1 2
+Consumer removes one item 2 1
+Producer inserts item C 1 2
+Consumer removes one item 2 1
+KEY POINT
+empty/full control buffer capacity.mutex protects the actual buffer manipulation.
+Page 16 of 33
+
+--- PAGE 18 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+16. Readers-Writers Problem
+DEFINITION
+The Readers-Writers Problemmodels a shared data set that can be read by multiple readers, but writers require exclusive access while modifying
+it.
+Shared Database
+Reader 1 Reader 2 Reader 3
+Writer
+Figure 10: Multiple readers may coexist; a writer generally needs exclusive access.
+REAL-LIFE EXAMPLE
+Many students can read a notice board at the same time. But while the administrator is replacing the notice, exclusive control is useful so nobody
+reads a half-updated notice.
+IMPORTANT
+Different policies exist: reader preference, writer preference, or fair solutions. At this level, understand the conflict:read-read can coexist; write
+requires exclusivity.
+Page 17 of 33
+
+--- PAGE 19 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+17. Dining Philosophers Problem
+DEFINITION
+The Dining Philosophers Problemis a classic synchronization problem showing how multiple processes competing for limited resources can lead
+to deadlock or starvation if resources are acquired carelessly.
+TABLE
+P1
+P2
+P3P4
+P5
+Figure 11: Five philosophers share five forks/chopsticks. Each needs two to eat.
+CORE PROBLEM
+If every philosopher picks up the left fork first and then waits for the right fork, everyone may hold one fork and wait forever for another. This
+illustrates why resource acquisition order matters.
+Page 18 of 33
+
+--- PAGE 20 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+18. Dining Philosophers - How Can We Avoid Trouble?
+At introductory level, common solution ideas include:
+• allow at most four philosophers to attempt eating at once;
+• impose an ordering on forks/resources;
+• make one philosopher pick resources in the opposite order;
+• use a monitor or waiter-like coordinator;
+• acquire both needed resources under controlled conditions.
+DAILY-LIFE ANALOGY
+Five people need two shared tools each. If everyone grabs one tool and refuses to release it while waiting for the second, no one can continue. A
+coordinator can prevent this unsafe pattern.
+COMMON CONFUSION
+The Dining Philosophers Problem is used to teach synchronization and resource coordination. Full deadlock characterization and deadlock algorithms
+belong to the next dedicated deadlock section of the syllabus.
+Page 19 of 33
+
+--- PAGE 21 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+19. Starvation vs Deadlock - Basic Distinction
+Point Starvation Deadlock
+Meaning A process waits for an unreasonably long time because
+others keep getting service
+A set of processes are stuck waiting for conditions/resources
+that cannot be satisfied under the current state
+System activity Other processes may continue Involved processes cannot proceed
+Example Low-priority writer repeatedly delayed by readers Philosopher cycle where each holds one fork and waits for
+another
+Main idea Unfairness / indefinite postponement Circular or mutually dependent waiting
+IMPORTANT
+This page gives only the distinction needed for synchronization examples. Deadlock is studied in detail in the dedicated deadlock part of Unit 2.
+Page 20 of 33
+
+--- PAGE 22 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+20. Critical Regions
+DEFINITION
+A Critical Regionis a higher-level language concept that associates shared data with a protected region of code so that access can be controlled
+automatically or structurally.
+IN SIMPLE WORDS
+Instead of manually remembering low-level lock operations everywhere, the language/system can provide a structured region that only permits safe
+access under a condition.
+region shared_resource when condition do
+// safely access shared data
+end region
+REAL-LIFE EXAMPLE
+A secure records room can be treated as a “region.” Only a person with permission enters, performs the required work, and leaves before another
+conflicting operation begins.
+KEY POINT
+The important idea is abstraction: synchronization is attached to the shared resource/region instead of scattered as raw lock instructions throughout
+the program.
+Page 21 of 33
+
+--- PAGE 23 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+21. Monitor - Basic Concept
+DEFINITION
+A Monitor is a high-level synchronization construct that groups shared data, procedures that operate on that data, and automatic mutual exclusion
+inside one protected module.
+IN SIMPLE WORDS
+Only one thread at a time is normally allowed to execute inside the monitor’s protected procedures. The monitor acts like a controlled room around
+shared data.
+MONITOR
+Shared Data Procedure A
+Procedure B
+Thread
+Figure 12: A monitor encapsulates shared state and synchronized operations.
+Page 22 of 33
+
+--- PAGE 24 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+22. Condition Variables in a Monitor
+IN SIMPLE WORDS
+Sometimes a thread enters a monitor but discovers that it cannot continue yet. Acondition variablelets it wait for a specific condition and be
+awakened when that condition may have become true.
+Common conceptual operations:
+• wait(condition): temporarily wait for the condition.
+• signal(condition): notify a waiting thread that the condition may now be satisfied.
+PRODUCER-CONSUMER INSIDE A MONITOR
+Consumer checks “buffer not empty.” If empty, it waits. Producer inserts an item and signals the “not empty” condition. The waiting consumer
+may then continue.
+COMMON CONFUSION
+Condition-variable wait/signal are not identical to semaphore wait/signal even though the words look similar. Condition variables are used
+together with monitor/lock state and represent waiting for a condition.
+Page 23 of 33
+
+--- PAGE 25 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+23. Monitor vs Semaphore
+Point Semaphore Monitor
+Level Lower-level synchronization primitive Higher-level structured synchronization abstraction
+State Integer/permission concept Encapsulates shared data and procedures
+Use Programmer explicitly calls wait/signal Mutual exclusion is tied to monitor procedures
+Risk Incorrect operation order can cause bugs Structure can make correct usage easier
+Condition waiting Separate coordination logic Often uses condition variables
+Main benefit Flexible and general Safer organization and abstraction
+EXAM POINT
+For “Semaphore vs Monitor,” do not write that one is universally better. A monitor is a higher-level programming abstraction; semaphores are
+flexible primitives used to build many synchronization patterns.
+Page 24 of 33
+
+--- PAGE 26 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+24. Message Passing - Basic Idea
+DEFINITION
+Message Passingis an IPC method in which processes communicate by explicitly sending and receiving messages rather than directly sharing the
+same data memory.
+Process A Process B
+send(message)
+reply / receive
+Figure 13: Processes communicate through explicit messages.
+Basic operations
+• send(destination, message)
+• receive(source, message)
+TECHNICAL EXAMPLE
+A client process sends a request to a server process. The server receives the request, processes it, and sends a response.
+Page 25 of 33
+
+--- PAGE 27 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+25. Direct vs Indirect Communication
+Direct Communication
+The sender and receiver explicitly name each other.
+send(ProcessB, message)
+receive(ProcessA, message)
+Indirect Communication
+Messages go through a mailbox/port/message queue.
+send(MailboxM, message)
+receive(MailboxM, message)
+Process A Mailbox Process B
+Figure 14: Indirect communication through a mailbox/queue.
+REAL-LIFE ANALOGY
+Direct = handing a letter directly to a named person. Indirect = putting a letter into a department mailbox that the receiver checks later.
+Page 26 of 33
+
+--- PAGE 28 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+26. Blocking vs Non-Blocking Message Passing
+Operation Blocking / Synchronous Non-Blocking / Asynchronous
+Send Sender may wait until message is accepted/delivered ac-
+cording to the mechanism
+Sender continues after initiating the send
+Receive Receiver waits until a message becomes available Receiver checks and continues even if no message is avail-
+able
+Easy analogy Phone call where you wait for the other person Text message that you send and continue working
+Programming effect Simpler coordination in some cases More concurrency but additional status handling may be
+needed
+IMPORTANT
+Exact behavior depends on the specific IPC API. At syllabus level, understand the conceptual difference:blocking waits; non-blocking
+returns/continues without waiting for the full event.
+Page 27 of 33
+
+--- PAGE 29 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+27. Communication vs Synchronization
+Point Communication Synchronization
+Question answered How do processes exchange information? How do processes coordinate timing and shared-resource
+access?
+Examples Shared memory, messages, pipes, sockets Mutexes, semaphores, monitors, condition variables
+Main risk solved Lack of data exchange Race conditions / unsafe interleavings
+Can overlap? Yes - many IPC systems include synchronization effects Yes - message send/receive can also coordinate ordering
+CLASSROOM ANALOGY
+Two students sharing notes = communication. Deciding that only one student at a time may edit the master answer sheet = synchronization.
+Page 28 of 33
+
+--- PAGE 30 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+28. Common Mistakes Students Make
+Common mistake Correct idea
+“IPC means only message passing.” IPC includes multiple mechanisms; shared memory is also an IPC ap-
+proach.
+“Race condition means two threads simply run together.” Race condition means the result depends incorrectly on timing/order of
+shared-data operations.
+“Critical section is the whole program.” Only the code accessing protected shared state/resource is the critical
+section.
+“Mutual exclusion means only one thread can run in the system.” Only one may enter the specific protected critical section at a time.
+“Semaphore is just a normal integer.” It is accessed through atomic synchronization operations.
+“Binary semaphore and mutex are identical in every way.” They may both protect access, but ownership/semantics differ.
+“Readers and writers can always enter together.” Writers normally require exclusive access to the shared data.
+“Monitor is a hardware device.” It is a high-level programming synchronization construct.
+Page 29 of 33
+
+--- PAGE 31 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+29. Part II Quick Recap
+QUICK RECAP
+• IPC lets processes communicate and coordinate.
+• Shared memory and message passing are two central IPC models.
+• A race condition occurs when timing affects shared-data correctness.
+• A critical section accesses shared data/resource.
+• Correct critical-section solutions aim for mutual exclusion, progress,
+and bounded waiting.
+• Atomic hardware instructions help build locks.
+• Mutexes protect exclusive access.
+• Semaphores support synchronization and counting.
+• Producer-Consumer uses empty/full/mutex ideas.
+• Readers may coexist; writers usually need exclusivity.
+• Dining Philosophers illustrates difficult resource coordination.
+• Monitors provide higher-level structured synchronization.
+• Message passing uses send/receive and may be blocking or non-
+blocking.
+Important Full Forms
+Term Full Form Meaning
+IPC Inter-Process Communication Communication between processes
+CAS Compare-and-Swap Atomic hardware synchronization operation
+CPU Central Processing Unit Executes instructions
+Mutex Mutual Exclusion Exclusive-access lock concept
+Page 30 of 33
+
+--- PAGE 32 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+30. Check Your Understanding
+1. Define IPC. Explain Shared Memory and Message Passing with one example each.
+2. What is a race condition? Explain using a shared counter.
+3. Define critical section and state the three requirements of a correct solution.
+4. Explain mutex lock and busy waiting.
+5. Define semaphore. Differentiate binary and counting semaphores.
+6. Explain Producer-Consumer usingempty, full, and mutex.
+7. Explain Readers-Writers and Dining Philosophers.
+8. What is a monitor? Why are condition variables used?
+9. Differentiate semaphore and monitor.
+10. Differentiate blocking and non-blocking message passing.
+EXAM POINT
+High-value diagrams: IPC models, critical-section structure, mutual-exclusion flow, semaphore flow, Producer-Consumer buffer, Readers-Writers,
+Dining Philosophers, monitor, and message-passing flow.
+Page 31 of 33
+
+--- PAGE 33 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+31. Short Practice - Step-by-Step Answer Check
+A. Race Condition Trace
+Shared x = 10. T1 and T2 both performx=x+1 without synchronization. If both read 10 before either writes, what may happen?
+IMPORTANT
+Answer: both may calculate 11 and both may write 11. Final value can be 11 instead of the expected 12. This is a lost update caused by a race
+condition.
+B. Counting Semaphore
+A pool has 4 identical resources. SemaphoreS = 4. Three processes acquire one resource each. What isS? What happens when a fourth acquires?
+What about a fifth?
+IMPORTANT
+Answer: after three acquisitions,S = 1. Fourth acquisition uses the last available resource, so conceptuallyS = 0. A fifth requester must wait
+until some process releases a resource.
+C. Producer-Consumer
+Buffer size = 2. Initiallyempty = 2, f ull = 0. Producer inserts one item. Then consumer removes it.
+Answer: after insert: empty = 1, f ull = 1. After remove: empty = 2, f ull = 0.
+Page 32 of 33
+
+--- PAGE 34 ---
+ENCS303 - Operating Systems | Unit 2 - Part II IPC and Process Synchronization
+32. Part II at a Glance
+Safe
+Cooperation
+IPC
+Share / Send
+Race Condition
+Problem
+Critical Section
+Protect
+Mutex /
+Semaphores
+Classical
+Problems
+Monitors /
+Message Passing
+Figure 15: Complete learning map for Unit 2 - Part II.
+IMPORTANT
+Next study area in Unit 2:Deadlocks - system model, characterization, prevention, avoidance, detection, and recovery. After that comesMemory
+Management. This Part II intentionally stops before those dedicated topics.
+End of Unit 2 - Part II
+Inter-Process Communication and Synchronization
+Page 33 of 33
