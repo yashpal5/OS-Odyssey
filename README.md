@@ -143,3 +143,16 @@ npm run build
 
 - **[DEMO_SCRIPT.md](DEMO_SCRIPT.md)**: Rehearsed demonstration script with step-by-step instructions for viva and acceptance evaluation.
 - **[TECHNICAL_REPORT.md](TECHNICAL_REPORT.md)**: Architectural specifications, algorithmic invariants, mathematical formulations, and evaluation checklist.
+
+---
+
+## 8. Project Team & Contributions
+
+*OS Odyssey* is a collaborative group project developed by a team of four members.
+
+| S. No. | Team Member | University Roll Number | Role |
+|:---:|---|:---:|---|
+| 1 | *Yashpal* | 2401730026 | *Team Leader* |
+| 2 | Hritesh | 2401730052 | Team Member |
+| 3 | Mohit Sharma | 2401730011 | Team Member |
+| 4 | Kshitiz | 2401730083 | Team Member |
